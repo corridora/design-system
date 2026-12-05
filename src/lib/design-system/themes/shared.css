@@ -1,0 +1,49 @@
+/* Shared palette-to-component mappings; per-theme files define the differences. */
+:root[data-theme="blue"],
+:root[data-theme="navy"],
+:root[data-theme="green"],
+:root[data-theme="yellow"],
+:root[data-theme="red"],
+:root[data-theme="pink"],
+:root[data-theme="wine"],
+:root[data-theme="purple"] {
+  --surface-primary: #ffffff;
+  --status-success: #32966b;
+  --bg: var(--surface-secondary);
+  --surface: var(--surface-primary);
+  --site-blue: var(--brand-900);
+  --site-blue-hover: var(--brand-950);
+  --site-ink: var(--text-primary);
+  --navy: var(--brand-950);
+  --ink: var(--text-primary);
+  --ink-faint: var(--text-secondary);
+  --ink-muted: var(--text-secondary);
+  --muted: var(--text-secondary);
+  --button-ink: var(--brand-900);
+  --button-hover-bg: var(--brand-50);
+  --button-hover-ink: var(--brand-950);
+  --control-border: color-mix(in srgb, var(--brand-900) 40%, var(--color-white));
+  --line-strong: color-mix(in srgb, var(--brand-900) 30%, var(--color-white));
+  --sidebar-muted: var(--muted);
+  --sidebar-heading: var(--muted);
+  --sidebar-link: var(--ink);
+  --sidebar-hover: var(--surface-tertiary);
+  --header-bg: var(--surface-primary);
+  --header-system-bg: color-mix(in srgb, var(--status-error) 22%, var(--color-white));
+  --panel-toggle-bg: var(--brand-900);
+  --table-cool: var(--brand-200);
+  --table-detail-bg: var(--surface-tertiary);
+  --table-edge: var(--line);
+  --warn: color-mix(in srgb, var(--status-warning) 50%, var(--color-black));
+  --relation-trace-soft: var(--brand-50);
+  --disabled-bg: var(--surface-tertiary);
+  --disabled-ink: var(--text-secondary);
+  --readonly-bg: var(--surface-secondary);
+  --readonly-ink: var(--text-secondary);
+  --code-bg: var(--surface-secondary);
+  --token-bg: var(--surface-tertiary);
+  --auth-glow: var(--brand-200);
+  --info-bg: color-mix(in srgb, var(--status-info) 8%, var(--color-white));
+  --info-border: color-mix(in srgb, var(--status-info) 35%, var(--color-white));
+  --info-ink: color-mix(in srgb, var(--status-info) 65%, var(--color-black));
+}

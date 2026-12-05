@@ -1,0 +1,204 @@
+/* telemetry explorers: base rules, then responsive overrides. */
+.explorer-controls {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-bottom: 13px;
+  flex-wrap: wrap;
+}
+.explorer-controls input {
+  flex: 1;
+  min-width: 160px;
+}
+.explorer-controls select {
+  max-width: 280px;
+}
+.log-explorer,
+.error-explorer {
+  --explorer-row-font-size: 12px;
+  --explorer-row-padding: 12px 8px;
+}
+.log-explorer.compact,
+.error-explorer.compact {
+  --explorer-row-font-size: 11px;
+  --explorer-row-padding: 4px 0;
+  --explorer-row-background: transparent;
+  --explorer-row-border: var(--palette-blue-100-4);
+}
+:root .log-explorer,
+:root .error-explorer {
+  --explorer-row-background: var(--surface);
+  --explorer-row-border: var(--line);
+  --explorer-row-hover: var(--table-stripe);
+  --explorer-row-expanded: var(--table-detail-bg);
+}
+.log-row {
+  display: grid;
+  grid-template-columns: 100px 70px 80px 1fr;
+  gap: 10px;
+  align-items: center;
+  border: 0;
+  border-bottom: 1px solid var(--explorer-row-border);
+  background: var(--explorer-row-background);
+  padding: var(--explorer-row-padding);
+  text-align: left;
+  width: 100%;
+  font-size: var(--explorer-row-font-size);
+}
+.log-row:hover {
+  background: var(--explorer-row-hover);
+}
+.log-row .service {
+  font-weight: 700;
+}
+.log-message {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.log-row[aria-expanded="true"] {
+  background: var(--explorer-row-expanded);
+}
+.log-explorer.compact .explorer-controls {
+  gap: 7px;
+  flex-wrap: nowrap;
+  margin: 0 0 4px;
+  padding: 0 0 5px;
+  border-bottom: 1px solid var(--palette-blue-100-5);
+}
+.log-explorer.compact .search-input {
+  padding: 0 6px;
+}
+.log-explorer.compact .search-input input {
+  font-size: 11px;
+  padding: 3px 0;
+  min-width: 0;
+}
+.log-explorer.compact .search-input svg {
+  width: 12px;
+  height: 12px;
+}
+.log-stream-toggle {
+  border: 1px solid var(--palette-blue-100-6);
+  border-radius: 4px;
+  padding: 3px 6px;
+  display: flex;
+  background: transparent;
+}
+.live {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+.live i {
+  background: var(--palette-green-550-2);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.live i.paused {
+  background: var(--palette-orange-450-2);
+}
+.log-explorer.compact .log-row {
+  grid-template-columns: 79px 52px minmax(0, 1fr);
+  gap: 4px;
+  background: var(--explorer-row-background);
+  font-size: var(--explorer-row-font-size);
+  padding: var(--explorer-row-padding);
+  min-height: 23px;
+  border-color: var(--explorer-row-border);
+}
+.log-explorer.compact .log-row:hover {
+  background: var(--explorer-row-hover);
+}
+.log-explorer.compact .log-row[aria-expanded="true"] {
+  background: var(--explorer-row-expanded);
+}
+.log-explorer.compact .log-row .service {
+  display: none;
+}
+.log-explorer.compact .log-row .muted {
+  color: var(--palette-blue-850-2);
+  white-space: nowrap;
+  font-size: 11px;
+}
+.log-explorer.compact .log-row .badge {
+  border-radius: 4px;
+  padding: 4px 6px;
+  font-size: 11px;
+  justify-self: start;
+}
+.log-explorer.compact .badge.critical {
+  color: var(--palette-red-650-3);
+  background: var(--palette-red-50-3);
+}
+.log-explorer.compact .badge.warning {
+  color: var(--palette-orange-600);
+  background: var(--palette-orange-100);
+}
+.log-explorer.compact .badge.info {
+  color: var(--palette-blue-700);
+  background: var(--palette-blue-50-6);
+}
+.metric-explorer.compact .explorer-controls {
+  gap: 6px;
+  flex-wrap: nowrap;
+  margin-bottom: 7px;
+}
+.metric-explorer.compact .chart {
+  padding-left: 37px;
+}
+:root .error-explorer > .table-wrap > table {
+  border: 0;
+  color: var(--ink);
+  font-size: var(--explorer-row-font-size);
+}
+:root .error-explorer > .table-wrap > table > :is(thead, tbody) > tr {
+  height: auto;
+}
+:root .error-explorer > .table-wrap > table > :is(thead, tbody) > tr > :is(th, td) {
+  padding: var(--explorer-row-padding);
+  border-bottom: 1px solid var(--explorer-row-border);
+  font-size: inherit;
+}
+:root .error-explorer > .table-wrap > table > thead > tr > th {
+  background: transparent;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: normal;
+}
+:root .error-explorer > .table-wrap > table > tbody > tr:not(.expanded-content) {
+  background: var(--explorer-row-background);
+}
+:root .error-explorer > .table-wrap > table > tbody > tr:not(.expanded-content):hover {
+  background: var(--explorer-row-hover);
+}
+:root .error-explorer > .table-wrap > table > tbody > tr.expanded-row:not(.expanded-content) {
+  background: var(--explorer-row-expanded);
+}
+:root .error-explorer > .table-wrap > table > :is(thead, tbody) > tr > .expander-col {
+  width: 20px;
+  padding: 0 8px 0 0 !important;
+  color: var(--muted);
+}
+:root .error-explorer > .table-wrap > table > tbody > tr:not(.expanded-content) > td.service-cell {
+  font-weight: 700;
+}
+:root .live {
+  color: var(--ink);
+}
+@media (max-width: 650px) {
+  .log-row {
+    grid-template-columns: 75px 60px 1fr;
+  }
+  .log-row .service {
+    display: none;
+  }
+}
+@media (max-width: 1350px) {
+  .log-explorer.compact .log-row {
+    grid-template-columns: 90px 65px 1fr;
+  }
+}

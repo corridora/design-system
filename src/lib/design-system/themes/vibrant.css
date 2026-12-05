@@ -1,0 +1,77 @@
+/* Vibrant palette and component-token overrides. */
+:root[data-theme="vibrant"] {
+  --vibrant-blue: #2454e6;
+  --vibrant-blue-hover: #1b43c5;
+  --vibrant-navy: #203da4;
+  --vibrant-yellow: #ffe142;
+  --vibrant-yellow-soft: #fff5b5;
+  --vibrant-ink: #151d35;
+  --vibrant-pale: #edf1ff;
+  --vibrant-cool: #d9e3ff;
+
+  --accent: var(--vibrant-blue);
+  --bg: #fdfdfd;
+  --surface: #fff;
+  --site-blue: var(--vibrant-blue);
+  --site-blue-hover: var(--vibrant-blue-hover);
+  --site-ink: var(--vibrant-ink);
+  --site-yellow: var(--vibrant-yellow);
+  --site-yellow-hover: #ffea7b;
+  --navy: var(--vibrant-blue);
+  --ink: var(--vibrant-ink);
+  --ink-faint: #536078;
+  --ink-muted: #536078;
+  --muted: #536078;
+  --link: var(--vibrant-blue);
+  --button-primary-bg: var(--vibrant-blue);
+  --button-primary-hover-bg: var(--vibrant-blue-hover);
+  --button-ink: var(--vibrant-ink);
+  --button-hover-bg: var(--vibrant-yellow);
+  --button-hover-ink: var(--vibrant-ink);
+  --control-border: rgb(21 29 53 / 0.62);
+  --line: #cbd1de;
+  --line-strong: rgb(21 29 53 / 0.38);
+  --focus: var(--vibrant-blue);
+  --disclosure-hover-bg: var(--vibrant-yellow-soft);
+  --sidebar-muted: var(--muted);
+  --sidebar-heading: var(--muted);
+  --sidebar-link: var(--ink);
+  --sidebar-hover: var(--surface-sunken);
+  --header-bg: #fdfdfd;
+  --header-platform-bg: var(--vibrant-cool);
+  --header-system-bg: #ffe1e3;
+  --panel-toggle-bg: var(--vibrant-blue);
+  --table-cool: var(--vibrant-cool);
+  --table-detail-bg: var(--vibrant-pale);
+  --table-edge: var(--line);
+  --table-stripe: #f4f5fb;
+  --relation-trace: var(--vibrant-blue);
+  --relation-trace-soft: var(--vibrant-pale);
+  --disabled-bg: #f4f5fb;
+  --disabled-ink: #536078;
+  --disabled-border: var(--line);
+  --readonly-bg: #f4f5fb;
+  --readonly-ink: #536078;
+  --code-bg: var(--vibrant-pale);
+  --token-bg: var(--vibrant-pale);
+  --badge-bg: var(--vibrant-pale);
+  --auth-glow: var(--vibrant-cool);
+  --info-bg: var(--vibrant-pale);
+  --info-border: #bac8f5;
+  --info-ink: var(--vibrant-navy);
+  --shadow-sm:
+    2px 2px 1px rgb(36 84 230 / 0.22), 5px 5px 3px rgb(36 84 230 / 0.14),
+    8px 8px 8px rgb(255 225 66 / 0.3);
+  --shadow:
+    2px 2px 1px rgb(36 84 230 / 0.22), 5px 5px 3px rgb(36 84 230 / 0.14),
+    8px 8px 8px rgb(255 225 66 / 0.3);
+}
+
+:root[data-theme="vibrant"] .sidebar nav a.is-selected {
+  background: var(--sidebar-selected-background);
+  color: var(--sidebar-selected-ink);
+}
+
+:root[data-theme="vibrant"] .sidebar :focus-visible {
+  outline-color: var(--control-focus-ring-color);
+}

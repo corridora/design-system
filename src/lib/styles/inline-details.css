@@ -1,0 +1,175 @@
+/* inline details: base rules, then responsive overrides. */
+.inline-details {
+  min-width: 0;
+  margin: 8px 12px 14px;
+  padding: 16px;
+  border: 1px solid var(--palette-blue-100-8);
+  border-left: 3px solid var(--palette-blue-350-4);
+  border-radius: var(--radius);
+  background: var(--palette-blue-50-3);
+}
+.inline-details h4 {
+  font-size: 12px;
+  margin: 0 0 12px;
+}
+.inline-detail-field {
+  display: table-row;
+  font-size: 11px;
+}
+:root .inline-details .inline-detail-table {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  table-layout: auto;
+  font-size: var(--font-size-nested);
+  text-align: left;
+}
+.inline-detail-name-column {
+  width: 1%;
+}
+:root .inline-detail-table > tbody > tr {
+  height: auto;
+  background: transparent;
+}
+:root .inline-detail-table > tbody > tr > td {
+  padding: 6px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  vertical-align: top;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:root .inline-detail-table > tbody > tr > .inline-detail-structured {
+  background: var(--code-bg);
+}
+:root .inline-detail-table > tbody > tr > .inline-detail-structured:hover {
+  background: var(--disclosure-hover-bg);
+  color: var(--site-ink);
+}
+:root .inline-detail-table > tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+:root .inline-detail-table > tbody > tr > .inline-detail-name {
+  width: 1%;
+  min-width: 200px;
+  max-width: 350px;
+  white-space: nowrap;
+}
+.inline-detail-name .cx-tooltip {
+  display: inline-flex;
+  width: max-content;
+  max-width: 334px;
+  min-width: 0;
+}
+:root .inline-detail-table .inline-detail-name .detail-property,
+:root .inline-detail-table .inline-detail-structured .detail-property {
+  display: block;
+  box-sizing: border-box;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 400;
+  line-height: inherit;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+:root .inline-detail-table .detail-property:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.inline-detail-value {
+  min-width: 0;
+}
+.inline-detail-value > .detail-value {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.inline-detail-value > .detail-value.missing {
+  color: var(--muted);
+  font-weight: 400;
+}
+:root .inline-detail-table .inline-detail-container {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+:root .inline-detail-table .inline-detail-container > summary {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--purple);
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.inline-detail-container > summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.inline-detail-container .detail-shape {
+  color: var(--muted);
+  font-weight: 400;
+  padding-left: 5px;
+}
+.inline-detail-container .detail-encoded {
+  display: inline-block;
+  margin-left: 7px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--muted);
+  font-size: max(11px, 0.85em);
+}
+.inline-detail-container .detail-children {
+  min-width: 0;
+  margin-top: 6px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+.inline-detail-empty {
+  color: var(--muted);
+  font-size: var(--font-size-nested);
+}
+:root .inline-detail-table .detail-more {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--purple);
+  font: inherit;
+  text-align: left;
+}
+.inline-detail-table .detail-more:hover {
+  text-decoration: underline;
+}
+.inline-detail-table .detail-more span {
+  color: var(--muted);
+}
+:root .inline-details {
+  border-color: var(--line);
+  border-left-color: var(--site-blue);
+}
+:root .inline-details h4 {
+  color: var(--ink);
+}

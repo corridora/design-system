@@ -1,0 +1,6 @@
+<script lang="ts">
+ import Icon from './Icon.svelte';
+ let {title,value,max=100,unit='',status='good',subtitle=''}:{title:string;value:number|null;max?:number;unit?:string;status?:'good'|'warning'|'critical';subtitle?:string}=$props();
+ let pct=$derived(Math.min(100,Math.max(0,max>0?(value??0)/max*100:0)));let color=$derived(status==='good'?'var(--theme-success, #49b564)':status==='warning'?'var(--theme-warning, #e8a63b)':'var(--theme-danger, #e55b6a)');
+</script>
+<div class="gauge-card"><div class="gauge-title">{title}<Icon name="info" size={12}/><span>•••</span></div><div class="gauge-graphic"><svg viewBox="0 0 180 136" role="img" aria-label={`${title}: ${value}${unit}`}><path d="M 25 122 A 75 75 0 1 1 155 122" stroke="var(--theme-gauge-track, #e1e5f0)" stroke-width="11" stroke-linecap="round" fill="none" pathLength="100"/><path d="M 25 122 A 75 75 0 1 1 155 122" stroke={color} stroke-width="11" stroke-linecap="round" fill="none" pathLength="100" stroke-dasharray={`${pct} 100`}/></svg><div class="gauge-reading"><strong>{value==null?'—':value}{value==null?'':unit}</strong><small style={`color:${status==='good'?'var(--theme-success, #15832e)':color}`}>{value==null?'No data':status==='good'?'Good':status==='warning'?'Needs attention':'Poor'}</small></div></div>{#if subtitle}<p class="muted small">{subtitle}</p>{/if}</div>

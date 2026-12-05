@@ -1,0 +1,33 @@
+/* Monokai's warm charcoal surfaces and bright editor accents. */
+:root[data-theme="monokai"] {
+  --bg: #272822;
+  --surface: #2f3029;
+  --surface-raised: #3e3d32;
+  --ink: #f8f8f2;
+  --muted: #c2c0b0;
+  --accent: #a6e22e;
+  --site-blue-hover: #c4f261;
+  --site-yellow: #e6db74;
+  --site-yellow-hover: #f1e9a5;
+  --line: #4e4d40;
+  --line-strong: #797765;
+  --button-primary-ink: #272822;
+  --disabled-ink: #a5a28e;
+  --sidebar-background: #1e1f1c;
+  --info: #66d9ef;
+  --info-bg: #25393d;
+  --info-border: #427780;
+  --success: #a6e22e;
+  --success-bg: #323e24;
+  --success-border: #607d2e;
+  --warning: #e6db74;
+  --warning-bg: #403c27;
+  --warning-border: #82793c;
+  --danger: #ff6b9d;
+  --danger-bg: #442a35;
+  --danger-border: #91425f;
+  --relation-metric: #ae81ff;
+  --relation-metric-soft: #382d48;
+  --theme-chart-danger: #f92672;
+  --chevron-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23f8f8f2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}

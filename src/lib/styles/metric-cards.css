@@ -1,0 +1,118 @@
+/* metric cards: base rules, then responsive overrides. */
+.spark {
+  overflow: hidden;
+  width: 100%;
+}
+.spark .chart-grid,
+.spark .axis {
+  display: none;
+}
+.spark .chart {
+  padding: 0;
+  height: var(--stat-sparkline-height) !important;
+}
+.spark .chart-line {
+  stroke: var(--stat-sparkline-stroke);
+}
+.spark svg line {
+  display: none;
+}
+.metric-subtitle {
+  font-size: var(--font-size-nested);
+  line-height: var(--line-height-caption);
+  color: var(--muted);
+  margin-bottom: var(--space-2);
+}
+/* Stat tile (brand .card + .stat__v / .stat__d / .spark). */
+.metric-card {
+  border: 1px solid var(--line);
+  padding: var(--stat-padding);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: none;
+  position: relative;
+  overflow: hidden;
+}
+.metric-card.compact {
+  padding: var(--stat-padding);
+  min-height: 92px;
+}
+/* Brand .ap-kpi: caption label with an optional status badge at the top right. */
+.metric-label {
+  padding-bottom: 0;
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: 20px;
+  font-weight: var(--font-weight-normal);
+  font-size: var(--stat-label-font-size);
+  line-height: var(--line-height-caption);
+}
+.metric-label-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.metric-status {
+  flex: none;
+  margin-inline-start: auto;
+}
+.metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: var(--stat-gap);
+  position: relative;
+  z-index: 1;
+}
+.metric-row strong {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-stat);
+  font-weight: 600;
+  line-height: var(--line-height-stat);
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}
+.metric-card.compact .metric-row strong {
+  font-size: var(--font-size-stat-sm);
+  line-height: var(--line-height-stat-sm);
+}
+.metric-change {
+  color: var(--muted);
+  font-size: var(--stat-delta-font-size);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-caption);
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin-top: var(--stat-gap);
+}
+.metric-period {
+  font-weight: var(--font-weight-normal);
+  font-size: var(--stat-delta-font-size);
+}
+.spark {
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+:root .metric-label {
+  color: var(--muted);
+}
+:root .metric-row {
+  color: var(--ink);
+}
+:root .metric-change.negative {
+  color: var(--danger);
+}
+@media (max-width: 650px) {
+  .metric-card {
+    padding: var(--space-3);
+  }
+}
+@media (max-width: 700px) {
+  .metric-card.compact .spark {
+    width: 40%;
+  }
+}

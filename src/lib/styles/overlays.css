@@ -1,0 +1,103 @@
+/* overlays: base rules, then responsive overrides. */
+div.expandable-overlay-panel--modal:has(> .modal-body) {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+/* Brand dialog body: 8px 20px 20px, muted copy. */
+div.expandable-overlay-panel--modal > .modal-body {
+  padding: var(--space-2) var(--dialog-padding) var(--dialog-padding);
+}
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--dialog-scrim);
+  z-index: 5;
+}
+.drawer {
+  position: fixed;
+  z-index: 6;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: min(480px, 100vw);
+  border-left: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  overflow: auto;
+}
+.drawer header {
+  padding: var(--dialog-padding);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.drawer header h2 {
+  font-size: var(--dialog-title-font-size);
+  line-height: var(--dialog-title-line-height);
+  font-weight: 600;
+  margin: 0;
+}
+.drawer header button {
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  font-size: var(--font-size-lead);
+}
+.drawer header button:hover {
+  background: var(--menu-hover-bg);
+  color: var(--ink);
+}
+.drawer-body {
+  padding: var(--dialog-padding);
+}
+.drawer-body h3 {
+  font-size: var(--font-size-ui);
+  font-weight: 600;
+  margin: 25px 0 12px;
+}
+.inline-drawer {
+  position: static;
+  width: 100%;
+  height: auto;
+  box-shadow: none;
+  overflow: visible;
+  z-index: auto;
+}
+.inline-drawer header {
+  padding: 8px 0 7px;
+  background: none;
+}
+.inline-drawer header h2 {
+  font-size: var(--font-size-ui);
+  letter-spacing: -0.03em;
+}
+.inline-drawer header button {
+  padding: 0;
+  display: flex;
+  color: var(--muted);
+}
+.inline-drawer .drawer-body {
+  padding: 0;
+}
+.inline-drawer .drawer-body h3 {
+  font-size: var(--font-size-nested);
+  margin: 11px 0 5px;
+  letter-spacing: -0.03em;
+}
+.inline-drawer .drawer-body h3:last-of-type {
+  margin-top: 17px;
+}
+:root .drawer {
+  background: var(--surface);
+}
+:root .inline-drawer {
+  background: transparent;
+}
+@media (max-width: 1050px) {
+  .inline-drawer .drawer-body {
+    display: block;
+  }
+}

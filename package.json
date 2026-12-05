@@ -1,0 +1,1104 @@
+{
+  "name": "@corridora/design-system",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Reusable Svelte 5 components, icons, themes, and design tokens",
+  "engines": {
+    "node": "^24.22.1 || >=26.12.1"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./assets/cbt.svg": "./dist/design-system/assets/cbt.svg",
+    "./assets/corridora-mark.svg": "./dist/design-system/assets/corridora-mark.svg",
+    "./assets/freebin.svg": "./dist/design-system/assets/freebin.svg",
+    "./assets/icons.svg": "./dist/design-system/assets/icons.svg",
+    "./auth-form-context": {
+      "types": "./dist/design-system/auth-form-context.d.ts",
+      "default": "./dist/design-system/auth-form-context.js"
+    },
+    "./auth-form-context.ts": {
+      "types": "./dist/design-system/auth-form-context.d.ts",
+      "default": "./dist/design-system/auth-form-context.js"
+    },
+    "./chat-activity": {
+      "types": "./dist/design-system/chat-activity.d.ts",
+      "default": "./dist/design-system/chat-activity.js"
+    },
+    "./chat-activity.ts": {
+      "types": "./dist/design-system/chat-activity.d.ts",
+      "default": "./dist/design-system/chat-activity.js"
+    },
+    "./combobox": {
+      "types": "./dist/design-system/combobox.d.ts",
+      "default": "./dist/design-system/combobox.js"
+    },
+    "./combobox.ts": {
+      "types": "./dist/design-system/combobox.d.ts",
+      "default": "./dist/design-system/combobox.js"
+    },
+    "./components/AccountMenu.svelte": {
+      "types": "./dist/design-system/components/AccountMenu.svelte.d.ts",
+      "svelte": "./dist/design-system/components/AccountMenu.svelte",
+      "default": "./dist/design-system/components/AccountMenu.svelte"
+    },
+    "./components/ApplicationShell.svelte": {
+      "types": "./dist/design-system/components/ApplicationShell.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ApplicationShell.svelte",
+      "default": "./dist/design-system/components/ApplicationShell.svelte"
+    },
+    "./components/AuthCard.svelte": {
+      "types": "./dist/design-system/components/AuthCard.svelte.d.ts",
+      "svelte": "./dist/design-system/components/AuthCard.svelte",
+      "default": "./dist/design-system/components/AuthCard.svelte"
+    },
+    "./components/AuthFeedback.svelte": {
+      "types": "./dist/design-system/components/AuthFeedback.svelte.d.ts",
+      "svelte": "./dist/design-system/components/AuthFeedback.svelte",
+      "default": "./dist/design-system/components/AuthFeedback.svelte"
+    },
+    "./components/AuthForm.svelte": {
+      "types": "./dist/design-system/components/AuthForm.svelte.d.ts",
+      "svelte": "./dist/design-system/components/AuthForm.svelte",
+      "default": "./dist/design-system/components/AuthForm.svelte"
+    },
+    "./components/BlogArticle.svelte": {
+      "types": "./dist/design-system/components/BlogArticle.svelte.d.ts",
+      "svelte": "./dist/design-system/components/BlogArticle.svelte",
+      "default": "./dist/design-system/components/BlogArticle.svelte"
+    },
+    "./components/BlogIndex.svelte": {
+      "types": "./dist/design-system/components/BlogIndex.svelte.d.ts",
+      "svelte": "./dist/design-system/components/BlogIndex.svelte",
+      "default": "./dist/design-system/components/BlogIndex.svelte"
+    },
+    "./components/BlogPostPreview.svelte": {
+      "types": "./dist/design-system/components/BlogPostPreview.svelte.d.ts",
+      "svelte": "./dist/design-system/components/BlogPostPreview.svelte",
+      "default": "./dist/design-system/components/BlogPostPreview.svelte"
+    },
+    "./components/BrandMark.svelte": {
+      "types": "./dist/design-system/components/BrandMark.svelte.d.ts",
+      "svelte": "./dist/design-system/components/BrandMark.svelte",
+      "default": "./dist/design-system/components/BrandMark.svelte"
+    },
+    "./components/Button.svelte": {
+      "types": "./dist/design-system/components/Button.svelte.d.ts",
+      "svelte": "./dist/design-system/components/Button.svelte",
+      "default": "./dist/design-system/components/Button.svelte"
+    },
+    "./components/ButtonGroup.svelte": {
+      "types": "./dist/design-system/components/ButtonGroup.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ButtonGroup.svelte",
+      "default": "./dist/design-system/components/ButtonGroup.svelte"
+    },
+    "./components/CalendarDateSelect.svelte": {
+      "types": "./dist/design-system/components/CalendarDateSelect.svelte.d.ts",
+      "svelte": "./dist/design-system/components/CalendarDateSelect.svelte",
+      "default": "./dist/design-system/components/CalendarDateSelect.svelte"
+    },
+    "./components/ChatActivity.svelte": {
+      "types": "./dist/design-system/components/ChatActivity.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ChatActivity.svelte",
+      "default": "./dist/design-system/components/ChatActivity.svelte"
+    },
+    "./components/ChatActivityCollapsible.svelte": {
+      "types": "./dist/design-system/components/ChatActivityCollapsible.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ChatActivityCollapsible.svelte",
+      "default": "./dist/design-system/components/ChatActivityCollapsible.svelte"
+    },
+    "./components/ChatActivityCollapsibleContent.svelte": {
+      "types": "./dist/design-system/components/ChatActivityCollapsibleContent.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ChatActivityCollapsibleContent.svelte",
+      "default": "./dist/design-system/components/ChatActivityCollapsibleContent.svelte"
+    },
+    "./components/ChatActivityCollapsibleTrigger.svelte": {
+      "types": "./dist/design-system/components/ChatActivityCollapsibleTrigger.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ChatActivityCollapsibleTrigger.svelte",
+      "default": "./dist/design-system/components/ChatActivityCollapsibleTrigger.svelte"
+    },
+    "./components/ChatActivityDescription.svelte": {
+      "types": "./dist/design-system/components/ChatActivityDescription.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ChatActivityDescription.svelte",
+      "default": "./dist/design-system/components/ChatActivityDescription.svelte"
+    },
+    "./components/ChatActivityIcon.svelte": {
+      "types": "./dist/design-system/components/ChatActivityIcon.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ChatActivityIcon.svelte",
+      "default": "./dist/design-system/components/ChatActivityIcon.svelte"
+    },
+    "./components/ChatActivityItem.svelte": {
+      "types": "./dist/design-system/components/ChatActivityItem.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ChatActivityItem.svelte",
+      "default": "./dist/design-system/components/ChatActivityItem.svelte"
+    },
+    "./components/ChatActivityLine.svelte": {
+      "types": "./dist/design-system/components/ChatActivityLine.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ChatActivityLine.svelte",
+      "default": "./dist/design-system/components/ChatActivityLine.svelte"
+    },
+    "./components/ChatActivityTitle.svelte": {
+      "types": "./dist/design-system/components/ChatActivityTitle.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ChatActivityTitle.svelte",
+      "default": "./dist/design-system/components/ChatActivityTitle.svelte"
+    },
+    "./components/ChatComposer.svelte": {
+      "types": "./dist/design-system/components/ChatComposer.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ChatComposer.svelte",
+      "default": "./dist/design-system/components/ChatComposer.svelte"
+    },
+    "./components/ChatControl.svelte": {
+      "types": "./dist/design-system/components/ChatControl.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ChatControl.svelte",
+      "default": "./dist/design-system/components/ChatControl.svelte"
+    },
+    "./components/ChatHistory.svelte": {
+      "types": "./dist/design-system/components/ChatHistory.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ChatHistory.svelte",
+      "default": "./dist/design-system/components/ChatHistory.svelte"
+    },
+    "./components/ChatMessage.svelte": {
+      "types": "./dist/design-system/components/ChatMessage.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ChatMessage.svelte",
+      "default": "./dist/design-system/components/ChatMessage.svelte"
+    },
+    "./components/ChatQuerySteps.svelte": {
+      "types": "./dist/design-system/components/ChatQuerySteps.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ChatQuerySteps.svelte",
+      "default": "./dist/design-system/components/ChatQuerySteps.svelte"
+    },
+    "./components/ChatThread.svelte": {
+      "types": "./dist/design-system/components/ChatThread.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ChatThread.svelte",
+      "default": "./dist/design-system/components/ChatThread.svelte"
+    },
+    "./components/CheckboxField.svelte": {
+      "types": "./dist/design-system/components/CheckboxField.svelte.d.ts",
+      "svelte": "./dist/design-system/components/CheckboxField.svelte",
+      "default": "./dist/design-system/components/CheckboxField.svelte"
+    },
+    "./components/Combobox.svelte": {
+      "types": "./dist/design-system/components/Combobox.svelte.d.ts",
+      "svelte": "./dist/design-system/components/Combobox.svelte",
+      "default": "./dist/design-system/components/Combobox.svelte"
+    },
+    "./components/CtaBand.svelte": {
+      "types": "./dist/design-system/components/CtaBand.svelte.d.ts",
+      "svelte": "./dist/design-system/components/CtaBand.svelte",
+      "default": "./dist/design-system/components/CtaBand.svelte"
+    },
+    "./components/DataTable.svelte": {
+      "types": "./dist/design-system/components/DataTable.svelte.d.ts",
+      "svelte": "./dist/design-system/components/DataTable.svelte",
+      "default": "./dist/design-system/components/DataTable.svelte"
+    },
+    "./components/DataUpdating.svelte": {
+      "types": "./dist/design-system/components/DataUpdating.svelte.d.ts",
+      "svelte": "./dist/design-system/components/DataUpdating.svelte",
+      "default": "./dist/design-system/components/DataUpdating.svelte"
+    },
+    "./components/DismissibleMessage.svelte": {
+      "types": "./dist/design-system/components/DismissibleMessage.svelte.d.ts",
+      "svelte": "./dist/design-system/components/DismissibleMessage.svelte",
+      "default": "./dist/design-system/components/DismissibleMessage.svelte"
+    },
+    "./components/DistributionCard.svelte": {
+      "types": "./dist/design-system/components/DistributionCard.svelte.d.ts",
+      "svelte": "./dist/design-system/components/DistributionCard.svelte",
+      "default": "./dist/design-system/components/DistributionCard.svelte"
+    },
+    "./components/EvidenceList.svelte": {
+      "types": "./dist/design-system/components/EvidenceList.svelte.d.ts",
+      "svelte": "./dist/design-system/components/EvidenceList.svelte",
+      "default": "./dist/design-system/components/EvidenceList.svelte"
+    },
+    "./components/EvidencePanel.svelte": {
+      "types": "./dist/design-system/components/EvidencePanel.svelte.d.ts",
+      "svelte": "./dist/design-system/components/EvidencePanel.svelte",
+      "default": "./dist/design-system/components/EvidencePanel.svelte"
+    },
+    "./components/ExpandableOverlay.svelte": {
+      "types": "./dist/design-system/components/ExpandableOverlay.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ExpandableOverlay.svelte",
+      "default": "./dist/design-system/components/ExpandableOverlay.svelte"
+    },
+    "./components/ExperienceActivityChart.svelte": {
+      "types": "./dist/design-system/components/ExperienceActivityChart.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ExperienceActivityChart.svelte",
+      "default": "./dist/design-system/components/ExperienceActivityChart.svelte"
+    },
+    "./components/FeatureCard.svelte": {
+      "types": "./dist/design-system/components/FeatureCard.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FeatureCard.svelte",
+      "default": "./dist/design-system/components/FeatureCard.svelte"
+    },
+    "./components/FeatureFlow.svelte": {
+      "types": "./dist/design-system/components/FeatureFlow.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FeatureFlow.svelte",
+      "default": "./dist/design-system/components/FeatureFlow.svelte"
+    },
+    "./components/FeatureGrid.svelte": {
+      "types": "./dist/design-system/components/FeatureGrid.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FeatureGrid.svelte",
+      "default": "./dist/design-system/components/FeatureGrid.svelte"
+    },
+    "./components/FeatureSection.svelte": {
+      "types": "./dist/design-system/components/FeatureSection.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FeatureSection.svelte",
+      "default": "./dist/design-system/components/FeatureSection.svelte"
+    },
+    "./components/FileField.svelte": {
+      "types": "./dist/design-system/components/FileField.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FileField.svelte",
+      "default": "./dist/design-system/components/FileField.svelte"
+    },
+    "./components/Filter.svelte": {
+      "types": "./dist/design-system/components/Filter.svelte.d.ts",
+      "svelte": "./dist/design-system/components/Filter.svelte",
+      "default": "./dist/design-system/components/Filter.svelte"
+    },
+    "./components/FilterBuilder.svelte": {
+      "types": "./dist/design-system/components/FilterBuilder.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FilterBuilder.svelte",
+      "default": "./dist/design-system/components/FilterBuilder.svelte"
+    },
+    "./components/FilterCheckboxGroup.svelte": {
+      "types": "./dist/design-system/components/FilterCheckboxGroup.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FilterCheckboxGroup.svelte",
+      "default": "./dist/design-system/components/FilterCheckboxGroup.svelte"
+    },
+    "./components/FilterGroup.svelte": {
+      "types": "./dist/design-system/components/FilterGroup.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FilterGroup.svelte",
+      "default": "./dist/design-system/components/FilterGroup.svelte"
+    },
+    "./components/FilterGroupBy.svelte": {
+      "types": "./dist/design-system/components/FilterGroupBy.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FilterGroupBy.svelte",
+      "default": "./dist/design-system/components/FilterGroupBy.svelte"
+    },
+    "./components/FilterInput.svelte": {
+      "types": "./dist/design-system/components/FilterInput.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FilterInput.svelte",
+      "default": "./dist/design-system/components/FilterInput.svelte"
+    },
+    "./components/FilterList.svelte": {
+      "types": "./dist/design-system/components/FilterList.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FilterList.svelte",
+      "default": "./dist/design-system/components/FilterList.svelte"
+    },
+    "./components/FilterSelect.svelte": {
+      "types": "./dist/design-system/components/FilterSelect.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FilterSelect.svelte",
+      "default": "./dist/design-system/components/FilterSelect.svelte"
+    },
+    "./components/FilterSortBy.svelte": {
+      "types": "./dist/design-system/components/FilterSortBy.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FilterSortBy.svelte",
+      "default": "./dist/design-system/components/FilterSortBy.svelte"
+    },
+    "./components/FilterTrim.svelte": {
+      "types": "./dist/design-system/components/FilterTrim.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FilterTrim.svelte",
+      "default": "./dist/design-system/components/FilterTrim.svelte"
+    },
+    "./components/FilteredDataTable.svelte": {
+      "types": "./dist/design-system/components/FilteredDataTable.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FilteredDataTable.svelte",
+      "default": "./dist/design-system/components/FilteredDataTable.svelte"
+    },
+    "./components/FormActions.svelte": {
+      "types": "./dist/design-system/components/FormActions.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FormActions.svelte",
+      "default": "./dist/design-system/components/FormActions.svelte"
+    },
+    "./components/FormField.svelte": {
+      "types": "./dist/design-system/components/FormField.svelte.d.ts",
+      "svelte": "./dist/design-system/components/FormField.svelte",
+      "default": "./dist/design-system/components/FormField.svelte"
+    },
+    "./components/GaugeCard.svelte": {
+      "types": "./dist/design-system/components/GaugeCard.svelte.d.ts",
+      "svelte": "./dist/design-system/components/GaugeCard.svelte",
+      "default": "./dist/design-system/components/GaugeCard.svelte"
+    },
+    "./components/HarWaterfall.svelte": {
+      "types": "./dist/design-system/components/HarWaterfall.svelte.d.ts",
+      "svelte": "./dist/design-system/components/HarWaterfall.svelte",
+      "default": "./dist/design-system/components/HarWaterfall.svelte"
+    },
+    "./components/Histogram.svelte": {
+      "types": "./dist/design-system/components/Histogram.svelte.d.ts",
+      "svelte": "./dist/design-system/components/Histogram.svelte",
+      "default": "./dist/design-system/components/Histogram.svelte"
+    },
+    "./components/Icon.svelte": {
+      "types": "./dist/design-system/components/Icon.svelte.d.ts",
+      "svelte": "./dist/design-system/components/Icon.svelte",
+      "default": "./dist/design-system/components/Icon.svelte"
+    },
+    "./components/IconSet.svelte": {
+      "types": "./dist/design-system/components/IconSet.svelte.d.ts",
+      "svelte": "./dist/design-system/components/IconSet.svelte",
+      "default": "./dist/design-system/components/IconSet.svelte"
+    },
+    "./components/InlineDetailField.svelte": {
+      "types": "./dist/design-system/components/InlineDetailField.svelte.d.ts",
+      "svelte": "./dist/design-system/components/InlineDetailField.svelte",
+      "default": "./dist/design-system/components/InlineDetailField.svelte"
+    },
+    "./components/InlineDetails.svelte": {
+      "types": "./dist/design-system/components/InlineDetails.svelte.d.ts",
+      "svelte": "./dist/design-system/components/InlineDetails.svelte",
+      "default": "./dist/design-system/components/InlineDetails.svelte"
+    },
+    "./components/InvestigationFinding.svelte": {
+      "types": "./dist/design-system/components/InvestigationFinding.svelte.d.ts",
+      "svelte": "./dist/design-system/components/InvestigationFinding.svelte",
+      "default": "./dist/design-system/components/InvestigationFinding.svelte"
+    },
+    "./components/LinkCardList.svelte": {
+      "types": "./dist/design-system/components/LinkCardList.svelte.d.ts",
+      "svelte": "./dist/design-system/components/LinkCardList.svelte",
+      "default": "./dist/design-system/components/LinkCardList.svelte"
+    },
+    "./components/LogoutForm.svelte": {
+      "types": "./dist/design-system/components/LogoutForm.svelte.d.ts",
+      "svelte": "./dist/design-system/components/LogoutForm.svelte",
+      "default": "./dist/design-system/components/LogoutForm.svelte"
+    },
+    "./components/MarketingActions.svelte": {
+      "types": "./dist/design-system/components/MarketingActions.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MarketingActions.svelte",
+      "default": "./dist/design-system/components/MarketingActions.svelte"
+    },
+    "./components/MarketingDisclosure.svelte": {
+      "types": "./dist/design-system/components/MarketingDisclosure.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MarketingDisclosure.svelte",
+      "default": "./dist/design-system/components/MarketingDisclosure.svelte"
+    },
+    "./components/MarketingFooter.svelte": {
+      "types": "./dist/design-system/components/MarketingFooter.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MarketingFooter.svelte",
+      "default": "./dist/design-system/components/MarketingFooter.svelte"
+    },
+    "./components/MarketingHeader.svelte": {
+      "types": "./dist/design-system/components/MarketingHeader.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MarketingHeader.svelte",
+      "default": "./dist/design-system/components/MarketingHeader.svelte"
+    },
+    "./components/MarketingHero.svelte": {
+      "types": "./dist/design-system/components/MarketingHero.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MarketingHero.svelte",
+      "default": "./dist/design-system/components/MarketingHero.svelte"
+    },
+    "./components/MarketingHighlight.svelte": {
+      "types": "./dist/design-system/components/MarketingHighlight.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MarketingHighlight.svelte",
+      "default": "./dist/design-system/components/MarketingHighlight.svelte"
+    },
+    "./components/MarketingNote.svelte": {
+      "types": "./dist/design-system/components/MarketingNote.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MarketingNote.svelte",
+      "default": "./dist/design-system/components/MarketingNote.svelte"
+    },
+    "./components/MarketingQuote.svelte": {
+      "types": "./dist/design-system/components/MarketingQuote.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MarketingQuote.svelte",
+      "default": "./dist/design-system/components/MarketingQuote.svelte"
+    },
+    "./components/MarketingStepList.svelte": {
+      "types": "./dist/design-system/components/MarketingStepList.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MarketingStepList.svelte",
+      "default": "./dist/design-system/components/MarketingStepList.svelte"
+    },
+    "./components/MarketingTextLink.svelte": {
+      "types": "./dist/design-system/components/MarketingTextLink.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MarketingTextLink.svelte",
+      "default": "./dist/design-system/components/MarketingTextLink.svelte"
+    },
+    "./components/MetricAggregationControls.svelte": {
+      "types": "./dist/design-system/components/MetricAggregationControls.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MetricAggregationControls.svelte",
+      "default": "./dist/design-system/components/MetricAggregationControls.svelte"
+    },
+    "./components/MetricAxisControls.svelte": {
+      "types": "./dist/design-system/components/MetricAxisControls.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MetricAxisControls.svelte",
+      "default": "./dist/design-system/components/MetricAxisControls.svelte"
+    },
+    "./components/MetricCard.svelte": {
+      "types": "./dist/design-system/components/MetricCard.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MetricCard.svelte",
+      "default": "./dist/design-system/components/MetricCard.svelte"
+    },
+    "./components/MetricCardGroup.svelte": {
+      "types": "./dist/design-system/components/MetricCardGroup.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MetricCardGroup.svelte",
+      "default": "./dist/design-system/components/MetricCardGroup.svelte"
+    },
+    "./components/MetricCatalog.svelte": {
+      "types": "./dist/design-system/components/MetricCatalog.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MetricCatalog.svelte",
+      "default": "./dist/design-system/components/MetricCatalog.svelte"
+    },
+    "./components/MetricChartBuilder.svelte": {
+      "types": "./dist/design-system/components/MetricChartBuilder.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MetricChartBuilder.svelte",
+      "default": "./dist/design-system/components/MetricChartBuilder.svelte"
+    },
+    "./components/MetricChartPlot.svelte": {
+      "types": "./dist/design-system/components/MetricChartPlot.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MetricChartPlot.svelte",
+      "default": "./dist/design-system/components/MetricChartPlot.svelte"
+    },
+    "./components/MetricChartPreview.svelte": {
+      "types": "./dist/design-system/components/MetricChartPreview.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MetricChartPreview.svelte",
+      "default": "./dist/design-system/components/MetricChartPreview.svelte"
+    },
+    "./components/MetricFormulaControls.svelte": {
+      "types": "./dist/design-system/components/MetricFormulaControls.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MetricFormulaControls.svelte",
+      "default": "./dist/design-system/components/MetricFormulaControls.svelte"
+    },
+    "./components/MetricInlineDetails.svelte": {
+      "types": "./dist/design-system/components/MetricInlineDetails.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MetricInlineDetails.svelte",
+      "default": "./dist/design-system/components/MetricInlineDetails.svelte"
+    },
+    "./components/MetricMetadata.svelte": {
+      "types": "./dist/design-system/components/MetricMetadata.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MetricMetadata.svelte",
+      "default": "./dist/design-system/components/MetricMetadata.svelte"
+    },
+    "./components/MetricSelector.svelte": {
+      "types": "./dist/design-system/components/MetricSelector.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MetricSelector.svelte",
+      "default": "./dist/design-system/components/MetricSelector.svelte"
+    },
+    "./components/MetricSeriesControls.svelte": {
+      "types": "./dist/design-system/components/MetricSeriesControls.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MetricSeriesControls.svelte",
+      "default": "./dist/design-system/components/MetricSeriesControls.svelte"
+    },
+    "./components/MetricSmallMultiples.svelte": {
+      "types": "./dist/design-system/components/MetricSmallMultiples.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MetricSmallMultiples.svelte",
+      "default": "./dist/design-system/components/MetricSmallMultiples.svelte"
+    },
+    "./components/MetricTrimControls.svelte": {
+      "types": "./dist/design-system/components/MetricTrimControls.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MetricTrimControls.svelte",
+      "default": "./dist/design-system/components/MetricTrimControls.svelte"
+    },
+    "./components/MixedChart.svelte": {
+      "types": "./dist/design-system/components/MixedChart.svelte.d.ts",
+      "svelte": "./dist/design-system/components/MixedChart.svelte",
+      "default": "./dist/design-system/components/MixedChart.svelte"
+    },
+    "./components/Modal.svelte": {
+      "types": "./dist/design-system/components/Modal.svelte.d.ts",
+      "svelte": "./dist/design-system/components/Modal.svelte",
+      "default": "./dist/design-system/components/Modal.svelte"
+    },
+    "./components/NumberField.svelte": {
+      "types": "./dist/design-system/components/NumberField.svelte.d.ts",
+      "svelte": "./dist/design-system/components/NumberField.svelte",
+      "default": "./dist/design-system/components/NumberField.svelte"
+    },
+    "./components/PageHeader.svelte": {
+      "types": "./dist/design-system/components/PageHeader.svelte.d.ts",
+      "svelte": "./dist/design-system/components/PageHeader.svelte",
+      "default": "./dist/design-system/components/PageHeader.svelte"
+    },
+    "./components/Panel.svelte": {
+      "types": "./dist/design-system/components/Panel.svelte.d.ts",
+      "svelte": "./dist/design-system/components/Panel.svelte",
+      "default": "./dist/design-system/components/Panel.svelte"
+    },
+    "./components/PasswordConfirmationFields.svelte": {
+      "types": "./dist/design-system/components/PasswordConfirmationFields.svelte.d.ts",
+      "svelte": "./dist/design-system/components/PasswordConfirmationFields.svelte",
+      "default": "./dist/design-system/components/PasswordConfirmationFields.svelte"
+    },
+    "./components/PasswordField.svelte": {
+      "types": "./dist/design-system/components/PasswordField.svelte.d.ts",
+      "svelte": "./dist/design-system/components/PasswordField.svelte",
+      "default": "./dist/design-system/components/PasswordField.svelte"
+    },
+    "./components/PlanCard.svelte": {
+      "types": "./dist/design-system/components/PlanCard.svelte.d.ts",
+      "svelte": "./dist/design-system/components/PlanCard.svelte",
+      "default": "./dist/design-system/components/PlanCard.svelte"
+    },
+    "./components/PricingTable.svelte": {
+      "types": "./dist/design-system/components/PricingTable.svelte.d.ts",
+      "svelte": "./dist/design-system/components/PricingTable.svelte",
+      "default": "./dist/design-system/components/PricingTable.svelte"
+    },
+    "./components/ProductPreviewWindow.svelte": {
+      "types": "./dist/design-system/components/ProductPreviewWindow.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ProductPreviewWindow.svelte",
+      "default": "./dist/design-system/components/ProductPreviewWindow.svelte"
+    },
+    "./components/ProductWindow.svelte": {
+      "types": "./dist/design-system/components/ProductWindow.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ProductWindow.svelte",
+      "default": "./dist/design-system/components/ProductWindow.svelte"
+    },
+    "./components/RequestWaterfall.svelte": {
+      "types": "./dist/design-system/components/RequestWaterfall.svelte.d.ts",
+      "svelte": "./dist/design-system/components/RequestWaterfall.svelte",
+      "default": "./dist/design-system/components/RequestWaterfall.svelte"
+    },
+    "./components/SearchInput.svelte": {
+      "types": "./dist/design-system/components/SearchInput.svelte.d.ts",
+      "svelte": "./dist/design-system/components/SearchInput.svelte",
+      "default": "./dist/design-system/components/SearchInput.svelte"
+    },
+    "./components/SecretField.svelte": {
+      "types": "./dist/design-system/components/SecretField.svelte.d.ts",
+      "svelte": "./dist/design-system/components/SecretField.svelte",
+      "default": "./dist/design-system/components/SecretField.svelte"
+    },
+    "./components/SelectField.svelte": {
+      "types": "./dist/design-system/components/SelectField.svelte.d.ts",
+      "svelte": "./dist/design-system/components/SelectField.svelte",
+      "default": "./dist/design-system/components/SelectField.svelte"
+    },
+    "./components/SessionTraces.svelte": {
+      "types": "./dist/design-system/components/SessionTraces.svelte.d.ts",
+      "svelte": "./dist/design-system/components/SessionTraces.svelte",
+      "default": "./dist/design-system/components/SessionTraces.svelte"
+    },
+    "./components/Sidebar.svelte": {
+      "types": "./dist/design-system/components/Sidebar.svelte.d.ts",
+      "svelte": "./dist/design-system/components/Sidebar.svelte",
+      "default": "./dist/design-system/components/Sidebar.svelte"
+    },
+    "./components/SignupForm.svelte": {
+      "types": "./dist/design-system/components/SignupForm.svelte.d.ts",
+      "svelte": "./dist/design-system/components/SignupForm.svelte",
+      "default": "./dist/design-system/components/SignupForm.svelte"
+    },
+    "./components/StatusBadge.svelte": {
+      "types": "./dist/design-system/components/StatusBadge.svelte.d.ts",
+      "svelte": "./dist/design-system/components/StatusBadge.svelte",
+      "default": "./dist/design-system/components/StatusBadge.svelte"
+    },
+    "./components/StepWalkthrough.svelte": {
+      "types": "./dist/design-system/components/StepWalkthrough.svelte.d.ts",
+      "svelte": "./dist/design-system/components/StepWalkthrough.svelte",
+      "default": "./dist/design-system/components/StepWalkthrough.svelte"
+    },
+    "./components/StitchCard.svelte": {
+      "types": "./dist/design-system/components/StitchCard.svelte.d.ts",
+      "svelte": "./dist/design-system/components/StitchCard.svelte",
+      "default": "./dist/design-system/components/StitchCard.svelte"
+    },
+    "./components/StitchExplorer.svelte": {
+      "types": "./dist/design-system/components/StitchExplorer.svelte.d.ts",
+      "svelte": "./dist/design-system/components/StitchExplorer.svelte",
+      "default": "./dist/design-system/components/StitchExplorer.svelte"
+    },
+    "./components/StitchForm.svelte": {
+      "types": "./dist/design-system/components/StitchForm.svelte.d.ts",
+      "svelte": "./dist/design-system/components/StitchForm.svelte",
+      "default": "./dist/design-system/components/StitchForm.svelte"
+    },
+    "./components/SubPanel.svelte": {
+      "types": "./dist/design-system/components/SubPanel.svelte.d.ts",
+      "svelte": "./dist/design-system/components/SubPanel.svelte",
+      "default": "./dist/design-system/components/SubPanel.svelte"
+    },
+    "./components/SuggestionCard.svelte": {
+      "types": "./dist/design-system/components/SuggestionCard.svelte.d.ts",
+      "svelte": "./dist/design-system/components/SuggestionCard.svelte",
+      "default": "./dist/design-system/components/SuggestionCard.svelte"
+    },
+    "./components/Tabs.svelte": {
+      "types": "./dist/design-system/components/Tabs.svelte.d.ts",
+      "svelte": "./dist/design-system/components/Tabs.svelte",
+      "default": "./dist/design-system/components/Tabs.svelte"
+    },
+    "./components/TextAreaField.svelte": {
+      "types": "./dist/design-system/components/TextAreaField.svelte.d.ts",
+      "svelte": "./dist/design-system/components/TextAreaField.svelte",
+      "default": "./dist/design-system/components/TextAreaField.svelte"
+    },
+    "./components/TextField.svelte": {
+      "types": "./dist/design-system/components/TextField.svelte.d.ts",
+      "svelte": "./dist/design-system/components/TextField.svelte",
+      "default": "./dist/design-system/components/TextField.svelte"
+    },
+    "./components/ThemeSwitcher.svelte": {
+      "types": "./dist/design-system/components/ThemeSwitcher.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ThemeSwitcher.svelte",
+      "default": "./dist/design-system/components/ThemeSwitcher.svelte"
+    },
+    "./components/ThreadTimelineCard.svelte": {
+      "types": "./dist/design-system/components/ThreadTimelineCard.svelte.d.ts",
+      "svelte": "./dist/design-system/components/ThreadTimelineCard.svelte",
+      "default": "./dist/design-system/components/ThreadTimelineCard.svelte"
+    },
+    "./components/TimeSeriesChart.svelte": {
+      "types": "./dist/design-system/components/TimeSeriesChart.svelte.d.ts",
+      "svelte": "./dist/design-system/components/TimeSeriesChart.svelte",
+      "default": "./dist/design-system/components/TimeSeriesChart.svelte"
+    },
+    "./components/Tooltip.svelte": {
+      "types": "./dist/design-system/components/Tooltip.svelte.d.ts",
+      "svelte": "./dist/design-system/components/Tooltip.svelte",
+      "default": "./dist/design-system/components/Tooltip.svelte"
+    },
+    "./components/TraceWaterfall.svelte": {
+      "types": "./dist/design-system/components/TraceWaterfall.svelte.d.ts",
+      "svelte": "./dist/design-system/components/TraceWaterfall.svelte",
+      "default": "./dist/design-system/components/TraceWaterfall.svelte"
+    },
+    "./components/VitalsFilterTrim.svelte": {
+      "types": "./dist/design-system/components/VitalsFilterTrim.svelte.d.ts",
+      "svelte": "./dist/design-system/components/VitalsFilterTrim.svelte",
+      "default": "./dist/design-system/components/VitalsFilterTrim.svelte"
+    },
+    "./components/Wordmark.svelte": {
+      "types": "./dist/design-system/components/Wordmark.svelte.d.ts",
+      "svelte": "./dist/design-system/components/Wordmark.svelte",
+      "default": "./dist/design-system/components/Wordmark.svelte"
+    },
+    "./components/filtering/AdvancedFilterRows.svelte": {
+      "types": "./dist/design-system/components/filtering/AdvancedFilterRows.svelte.d.ts",
+      "svelte": "./dist/design-system/components/filtering/AdvancedFilterRows.svelte",
+      "default": "./dist/design-system/components/filtering/AdvancedFilterRows.svelte"
+    },
+    "./components/filtering/TokenFilterInput.svelte": {
+      "types": "./dist/design-system/components/filtering/TokenFilterInput.svelte.d.ts",
+      "svelte": "./dist/design-system/components/filtering/TokenFilterInput.svelte",
+      "default": "./dist/design-system/components/filtering/TokenFilterInput.svelte"
+    },
+    "./conformance": {
+      "types": "./dist/design-system/conformance.d.ts",
+      "default": "./dist/design-system/conformance.js"
+    },
+    "./conformance.ts": {
+      "types": "./dist/design-system/conformance.d.ts",
+      "default": "./dist/design-system/conformance.js"
+    },
+    "./context": {
+      "types": "./dist/design-system/context.d.ts",
+      "default": "./dist/design-system/context.js"
+    },
+    "./context.ts": {
+      "types": "./dist/design-system/context.d.ts",
+      "default": "./dist/design-system/context.js"
+    },
+    "./contracts/dropped-range": {
+      "types": "./dist/design-system/contracts/dropped-range.d.ts",
+      "default": "./dist/design-system/contracts/dropped-range.js"
+    },
+    "./contracts/dropped-range.ts": {
+      "types": "./dist/design-system/contracts/dropped-range.d.ts",
+      "default": "./dist/design-system/contracts/dropped-range.js"
+    },
+    "./custom-range-history": {
+      "types": "./dist/design-system/custom-range-history.d.ts",
+      "default": "./dist/design-system/custom-range-history.js"
+    },
+    "./custom-range-history.ts": {
+      "types": "./dist/design-system/custom-range-history.d.ts",
+      "default": "./dist/design-system/custom-range-history.js"
+    },
+    "./date-format-context": {
+      "types": "./dist/design-system/date-format-context.d.ts",
+      "default": "./dist/design-system/date-format-context.js"
+    },
+    "./date-format-context.ts": {
+      "types": "./dist/design-system/date-format-context.d.ts",
+      "default": "./dist/design-system/date-format-context.js"
+    },
+    "./date-input": {
+      "types": "./dist/design-system/date-input.d.ts",
+      "default": "./dist/design-system/date-input.js"
+    },
+    "./date-input.ts": {
+      "types": "./dist/design-system/date-input.d.ts",
+      "default": "./dist/design-system/date-input.js"
+    },
+    "./date-time": {
+      "types": "./dist/design-system/date-time.d.ts",
+      "default": "./dist/design-system/date-time.js"
+    },
+    "./date-time.ts": {
+      "types": "./dist/design-system/date-time.d.ts",
+      "default": "./dist/design-system/date-time.js"
+    },
+    "./dialog-lifecycle": {
+      "types": "./dist/design-system/dialog-lifecycle.d.ts",
+      "default": "./dist/design-system/dialog-lifecycle.js"
+    },
+    "./dialog-lifecycle.ts": {
+      "types": "./dist/design-system/dialog-lifecycle.d.ts",
+      "default": "./dist/design-system/dialog-lifecycle.js"
+    },
+    "./distribution-comparison": {
+      "types": "./dist/design-system/distribution-comparison.d.ts",
+      "default": "./dist/design-system/distribution-comparison.js"
+    },
+    "./distribution-comparison.ts": {
+      "types": "./dist/design-system/distribution-comparison.d.ts",
+      "default": "./dist/design-system/distribution-comparison.js"
+    },
+    "./documentation-navigation": {
+      "types": "./dist/design-system/documentation-navigation.d.ts",
+      "default": "./dist/design-system/documentation-navigation.js"
+    },
+    "./documentation-navigation.ts": {
+      "types": "./dist/design-system/documentation-navigation.d.ts",
+      "default": "./dist/design-system/documentation-navigation.js"
+    },
+    "./filter-pills": {
+      "types": "./dist/design-system/filter-pills.d.ts",
+      "default": "./dist/design-system/filter-pills.js"
+    },
+    "./filter-pills.ts": {
+      "types": "./dist/design-system/filter-pills.d.ts",
+      "default": "./dist/design-system/filter-pills.js"
+    },
+    "./filter-state": {
+      "types": "./dist/design-system/filter-state.d.ts",
+      "default": "./dist/design-system/filter-state.js"
+    },
+    "./filter-state.ts": {
+      "types": "./dist/design-system/filter-state.d.ts",
+      "default": "./dist/design-system/filter-state.js"
+    },
+    "./filter-values": {
+      "types": "./dist/design-system/filter-values.d.ts",
+      "default": "./dist/design-system/filter-values.js"
+    },
+    "./filter-values.ts": {
+      "types": "./dist/design-system/filter-values.d.ts",
+      "default": "./dist/design-system/filter-values.js"
+    },
+    "./format-fraction": {
+      "types": "./dist/design-system/format-fraction.d.ts",
+      "default": "./dist/design-system/format-fraction.js"
+    },
+    "./format-fraction.ts": {
+      "types": "./dist/design-system/format-fraction.d.ts",
+      "default": "./dist/design-system/format-fraction.js"
+    },
+    "./forms": {
+      "types": "./dist/design-system/forms.d.ts",
+      "default": "./dist/design-system/forms.js"
+    },
+    "./forms.ts": {
+      "types": "./dist/design-system/forms.d.ts",
+      "default": "./dist/design-system/forms.js"
+    },
+    "./header-measurements": {
+      "types": "./dist/design-system/header-measurements.d.ts",
+      "default": "./dist/design-system/header-measurements.js"
+    },
+    "./header-measurements.ts": {
+      "types": "./dist/design-system/header-measurements.d.ts",
+      "default": "./dist/design-system/header-measurements.js"
+    },
+    "./histogram": {
+      "types": "./dist/design-system/histogram.d.ts",
+      "default": "./dist/design-system/histogram.js"
+    },
+    "./histogram.ts": {
+      "types": "./dist/design-system/histogram.d.ts",
+      "default": "./dist/design-system/histogram.js"
+    },
+    "./icons": {
+      "types": "./dist/design-system/icons.d.ts",
+      "default": "./dist/design-system/icons.js"
+    },
+    "./icons.ts": {
+      "types": "./dist/design-system/icons.d.ts",
+      "default": "./dist/design-system/icons.js"
+    },
+    "./inline-detail": {
+      "types": "./dist/design-system/inline-detail.d.ts",
+      "default": "./dist/design-system/inline-detail.js"
+    },
+    "./inline-detail.ts": {
+      "types": "./dist/design-system/inline-detail.d.ts",
+      "default": "./dist/design-system/inline-detail.js"
+    },
+    "./marketing": {
+      "types": "./dist/design-system/marketing.d.ts",
+      "default": "./dist/design-system/marketing.js"
+    },
+    "./marketing.ts": {
+      "types": "./dist/design-system/marketing.d.ts",
+      "default": "./dist/design-system/marketing.js"
+    },
+    "./messages": {
+      "types": "./dist/design-system/messages.d.ts",
+      "default": "./dist/design-system/messages.js"
+    },
+    "./messages.ts": {
+      "types": "./dist/design-system/messages.d.ts",
+      "default": "./dist/design-system/messages.js"
+    },
+    "./metric-chart": {
+      "types": "./dist/design-system/metric-chart.d.ts",
+      "default": "./dist/design-system/metric-chart.js"
+    },
+    "./metric-chart.ts": {
+      "types": "./dist/design-system/metric-chart.d.ts",
+      "default": "./dist/design-system/metric-chart.js"
+    },
+    "./metric-explorer": {
+      "types": "./dist/design-system/metric-explorer.d.ts",
+      "default": "./dist/design-system/metric-explorer.js"
+    },
+    "./metric-explorer.ts": {
+      "types": "./dist/design-system/metric-explorer.d.ts",
+      "default": "./dist/design-system/metric-explorer.js"
+    },
+    "./mixed-chart": {
+      "types": "./dist/design-system/mixed-chart.d.ts",
+      "default": "./dist/design-system/mixed-chart.js"
+    },
+    "./mixed-chart.ts": {
+      "types": "./dist/design-system/mixed-chart.d.ts",
+      "default": "./dist/design-system/mixed-chart.js"
+    },
+    "./navigation-types": {
+      "types": "./dist/design-system/navigation-types.d.ts",
+      "default": "./dist/design-system/navigation-types.js"
+    },
+    "./navigation-types.ts": {
+      "types": "./dist/design-system/navigation-types.d.ts",
+      "default": "./dist/design-system/navigation-types.js"
+    },
+    "./observe-list-navigation": {
+      "types": "./dist/design-system/observe-list-navigation.d.ts",
+      "default": "./dist/design-system/observe-list-navigation.js"
+    },
+    "./observe-list-navigation.ts": {
+      "types": "./dist/design-system/observe-list-navigation.d.ts",
+      "default": "./dist/design-system/observe-list-navigation.js"
+    },
+    "./public-blog": {
+      "types": "./dist/design-system/public-blog.d.ts",
+      "default": "./dist/design-system/public-blog.js"
+    },
+    "./public-blog.ts": {
+      "types": "./dist/design-system/public-blog.d.ts",
+      "default": "./dist/design-system/public-blog.js"
+    },
+    "./replay-schema": {
+      "types": "./dist/design-system/replay-schema.d.ts",
+      "default": "./dist/design-system/replay-schema.js"
+    },
+    "./replay-schema.ts": {
+      "types": "./dist/design-system/replay-schema.d.ts",
+      "default": "./dist/design-system/replay-schema.js"
+    },
+    "./request-activity.svelte": {
+      "types": "./dist/design-system/request-activity.svelte.d.ts",
+      "svelte": "./dist/design-system/request-activity.svelte.js"
+    },
+    "./reveal": {
+      "types": "./dist/design-system/reveal.d.ts",
+      "default": "./dist/design-system/reveal.js"
+    },
+    "./reveal.ts": {
+      "types": "./dist/design-system/reveal.d.ts",
+      "default": "./dist/design-system/reveal.js"
+    },
+    "./session-playback": {
+      "types": "./dist/design-system/session-playback.d.ts",
+      "default": "./dist/design-system/session-playback.js"
+    },
+    "./session-playback.ts": {
+      "types": "./dist/design-system/session-playback.d.ts",
+      "default": "./dist/design-system/session-playback.js"
+    },
+    "./shell-context": {
+      "types": "./dist/design-system/shell-context.d.ts",
+      "default": "./dist/design-system/shell-context.js"
+    },
+    "./shell-context.ts": {
+      "types": "./dist/design-system/shell-context.d.ts",
+      "default": "./dist/design-system/shell-context.js"
+    },
+    "./table-filter-schema": {
+      "types": "./dist/design-system/table-filter-schema.d.ts",
+      "default": "./dist/design-system/table-filter-schema.js"
+    },
+    "./table-filter-schema.ts": {
+      "types": "./dist/design-system/table-filter-schema.d.ts",
+      "default": "./dist/design-system/table-filter-schema.js"
+    },
+    "./table-filtering": {
+      "types": "./dist/design-system/table-filtering.d.ts",
+      "default": "./dist/design-system/table-filtering.js"
+    },
+    "./table-filtering.ts": {
+      "types": "./dist/design-system/table-filtering.d.ts",
+      "default": "./dist/design-system/table-filtering.js"
+    },
+    "./table-layout": {
+      "types": "./dist/design-system/table-layout.d.ts",
+      "default": "./dist/design-system/table-layout.js"
+    },
+    "./table-layout.ts": {
+      "types": "./dist/design-system/table-layout.d.ts",
+      "default": "./dist/design-system/table-layout.js"
+    },
+    "./table-panel": {
+      "types": "./dist/design-system/table-panel.d.ts",
+      "default": "./dist/design-system/table-panel.js"
+    },
+    "./table-panel.ts": {
+      "types": "./dist/design-system/table-panel.d.ts",
+      "default": "./dist/design-system/table-panel.js"
+    },
+    "./tabs": {
+      "types": "./dist/design-system/tabs.d.ts",
+      "default": "./dist/design-system/tabs.js"
+    },
+    "./tabs.ts": {
+      "types": "./dist/design-system/tabs.d.ts",
+      "default": "./dist/design-system/tabs.js"
+    },
+    "./theme-colors": {
+      "types": "./dist/design-system/theme-colors.d.ts",
+      "default": "./dist/design-system/theme-colors.js"
+    },
+    "./theme-colors.ts": {
+      "types": "./dist/design-system/theme-colors.d.ts",
+      "default": "./dist/design-system/theme-colors.js"
+    },
+    "./theme-logo": {
+      "types": "./dist/design-system/theme-logo.d.ts",
+      "default": "./dist/design-system/theme-logo.js"
+    },
+    "./theme-logo.ts": {
+      "types": "./dist/design-system/theme-logo.d.ts",
+      "default": "./dist/design-system/theme-logo.js"
+    },
+    "./threads": {
+      "types": "./dist/design-system/threads.d.ts",
+      "default": "./dist/design-system/threads.js"
+    },
+    "./threads.ts": {
+      "types": "./dist/design-system/threads.d.ts",
+      "default": "./dist/design-system/threads.js"
+    },
+    "./time-series": {
+      "types": "./dist/design-system/time-series.d.ts",
+      "default": "./dist/design-system/time-series.js"
+    },
+    "./time-series.ts": {
+      "types": "./dist/design-system/time-series.d.ts",
+      "default": "./dist/design-system/time-series.js"
+    },
+    "./tooltip": {
+      "types": "./dist/design-system/tooltip.d.ts",
+      "default": "./dist/design-system/tooltip.js"
+    },
+    "./tooltip.ts": {
+      "types": "./dist/design-system/tooltip.d.ts",
+      "default": "./dist/design-system/tooltip.js"
+    },
+    "./trace-waterfall": {
+      "types": "./dist/design-system/trace-waterfall.d.ts",
+      "default": "./dist/design-system/trace-waterfall.js"
+    },
+    "./trace-waterfall.ts": {
+      "types": "./dist/design-system/trace-waterfall.d.ts",
+      "default": "./dist/design-system/trace-waterfall.js"
+    },
+    "./types": {
+      "types": "./dist/design-system/types.d.ts",
+      "default": "./dist/design-system/types.js"
+    },
+    "./types.ts": {
+      "types": "./dist/design-system/types.d.ts",
+      "default": "./dist/design-system/types.js"
+    },
+    "./ui/ModalLayout.svelte": {
+      "types": "./dist/design-system/ui/ModalLayout.svelte.d.ts",
+      "svelte": "./dist/design-system/ui/ModalLayout.svelte",
+      "default": "./dist/design-system/ui/ModalLayout.svelte"
+    },
+    "./vitals-chart": {
+      "types": "./dist/design-system/vitals-chart.d.ts",
+      "default": "./dist/design-system/vitals-chart.js"
+    },
+    "./vitals-chart.ts": {
+      "types": "./dist/design-system/vitals-chart.d.ts",
+      "default": "./dist/design-system/vitals-chart.js"
+    },
+    "./vitals-filters": {
+      "types": "./dist/design-system/vitals-filters.d.ts",
+      "default": "./dist/design-system/vitals-filters.js"
+    },
+    "./vitals-filters.ts": {
+      "types": "./dist/design-system/vitals-filters.d.ts",
+      "default": "./dist/design-system/vitals-filters.js"
+    }
+  },
+  "files": [
+    "dist",
+    "NOTICE.md",
+    "licenses"
+  ],
+  "scripts": {
+    "dev": "vite --config vite.gallery.config.ts --host 127.0.0.1 --port 8111",
+    "gallery": "npm run dev -- --open /design-system/",
+    "build": "svelte-kit sync && svelte-package",
+    "build:gallery": "vite build --config vite.gallery.config.ts",
+    "preview": "vite preview --config vite.gallery.config.ts --host 127.0.0.1 --port 8111",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "evals": "node evals/components.mjs",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "svelte": "^5.57.3"
+  },
+  "dependencies": {
+    "@corridora/waterfall": "0.1.1",
+    "bits-ui": "2.22.0",
+    "marked": "18.1.2",
+    "sanitize-html": "2.18.1"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "3.0.11",
+    "@sveltejs/kit": "2.70.3",
+    "@sveltejs/package": "3.0.3",
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@types/node": "26.6.5",
+    "@types/sanitize-html": "2.16.2",
+    "postcss": "8.5.32",
+    "postcss-selector-parser": "7.1.0",
+    "svelte": "5.57.3",
+    "svelte-check": "4.7.9",
+    "typescript": "6.0.3",
+    "vite": "8.3.5"
+  },
+  "allowScripts": {
+    "fsevents@2.3.3": true
+  },
+  "license": "UNLICENSED",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "svelte": "./dist/index.js"
+}

@@ -1,0 +1,1 @@
+<script lang="ts">import type {Tone} from '../types.js';let {tone='neutral',label,dot=true}: {tone?:Tone;label:string;dot?:boolean}=$props();</script><span class:good={tone==='good'} class:warning={tone==='warning'} class:critical={tone==='critical'} class:info={tone==='info'} class="badge">{#if dot}<span class="badge-dot"></span>{/if}{label}</span>

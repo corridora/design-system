@@ -1,0 +1,194 @@
+/* filters: Brand Pack V4 .input-wrap (search with icon/affix), filter pills, time range — base rules, then states. */
+.filter-clear {
+  border: 0;
+  background: none;
+  color: var(--link);
+  font-size: var(--font-size-meta);
+}
+.search-input button {
+  border: 0;
+  background: transparent;
+  font-size: var(--font-size-title);
+  height: calc(var(--control-height) - 2px);
+  min-height: 0;
+  padding: 0;
+  box-shadow: none;
+}
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  align-items: center;
+}
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-compact);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-nested);
+  font-weight: var(--font-weight-label);
+  border: var(--control-border-width) solid transparent;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  gap: var(--space-1);
+  line-height: var(--line-height-meta);
+}
+.filter-pill b {
+  font-weight: var(--font-weight-normal);
+}
+.filter-pill button {
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  width: var(--check-size);
+  height: var(--check-size);
+  min-height: 0;
+  padding: 0;
+  line-height: 1;
+  font-size: var(--font-size-control);
+  box-shadow: none;
+}
+.filter-pill button:hover {
+  background: var(--button-hover-bg);
+}
+/* Time range = brand .segmented: sunken track, raised white selected segment. */
+.time-range {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--control-radius);
+  padding: var(--segmented-padding);
+  background: var(--segmented-bg);
+  color: var(--muted);
+  box-shadow: none;
+  height: auto;
+  min-height: calc(var(--segmented-item-height) + 2 * var(--segmented-padding));
+}
+.time-range select {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--font-size-ui);
+  padding: 0 var(--space-2);
+  color: var(--ink);
+  max-width: 135px;
+}
+/* Search = brand .input-wrap: 36px, input border, radius-md, leading icon, xs shadow. */
+.search-input {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  box-sizing: border-box;
+  border: var(--control-border-width) solid var(--control-border);
+  border-radius: var(--control-radius);
+  height: var(--control-height);
+  min-height: var(--control-height);
+  min-width: 0;
+  background: var(--surface);
+  color: var(--muted);
+  box-shadow: var(--shadow-xs);
+  gap: var(--space-2);
+  padding: 0 var(--space-2) 0 var(--input-icon-inset);
+  transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+}
+.search-input:hover:not(:focus-within) {
+  border-color: var(--control-border-hover);
+}
+.search-input input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+:root .search-input > input[type="search"] {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+:root .search-input button {
+  color: var(--muted);
+}
+:root .filter-pill {
+  background: var(--filter-pill-bg);
+  border-color: var(--line);
+  color: var(--filter-pill-ink);
+}
+:root .filter-pill button {
+  color: var(--muted);
+}
+.search-input input {
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  outline: none;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  color: var(--ink);
+  font-size: var(--font-size-control);
+  line-height: var(--line-height-control);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+}
+.search-input:has(input:focus-visible) {
+  outline: none;
+  border-color: var(--control-focus-ring-color);
+  box-shadow: var(--control-focus-ring);
+}
+
+/* Page filter row: compact selects, actions and cross-links below the shared
+   operator scope and time-range toolbar. */
+.page-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--page-filters-height);
+}
+.page-filters form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+:root .page-filters .form-field {
+  flex: 0 1 var(--page-filters-select-width);
+  width: var(--page-filters-select-width);
+  min-width: 0;
+}
+:root .page-filters .combobox .combobox-control > input[role="combobox"] {
+  height: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+  font-size: var(--font-size-ui);
+}
+.page-filters .form-field > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.page-filters .page-filters-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding-inline-start: var(--space-2);
+  font-size: var(--font-size-ui);
+}
+.page-filters .page-filters-links a {
+  color: var(--link);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.page-filters .page-filters-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

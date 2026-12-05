@@ -1,0 +1,79 @@
+/* status badges: base rules, then responsive overrides. */
+/* Banners follow the brand alert: tinted status fill, 30% status border, large radius. */
+.banner-warning,
+.banner-warn {
+  background: var(--warning-bg);
+  border-color: color-mix(in srgb, var(--warning) var(--alert-border-mix), transparent);
+  color: var(--warning);
+}
+.banner-danger {
+  background: var(--danger-bg);
+  border-color: color-mix(in srgb, var(--danger) var(--alert-border-mix), transparent);
+  color: var(--danger);
+}
+.banner-success {
+  background: var(--success-bg);
+  border-color: color-mix(in srgb, var(--success) var(--alert-border-mix), transparent);
+  color: var(--success);
+}
+/* Brand badge: 22px pill, 0 8px, 500 12px, 1px transparent border, 6px status dot. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--badge-height);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0 var(--badge-padding-inline);
+  font-family: var(--font-sans);
+  font-size: var(--badge-font-size);
+  line-height: 1;
+  gap: var(--badge-gap);
+  font-weight: var(--font-weight-label);
+  white-space: nowrap;
+}
+.badge-dot {
+  flex-shrink: 0;
+  width: var(--badge-dot-size);
+  height: var(--badge-dot-size);
+  border-radius: var(--radius-sm);
+  background: currentColor;
+}
+:root .badge {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+:root .badge.good {
+  background: var(--success-bg);
+  color: var(--success);
+}
+:root .badge.warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+:root .badge.critical {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+:root .badge.info {
+  background: var(--info-bg);
+  color: var(--info);
+}
+/* Brand-only variants, available as CSS modifiers on existing badge markup. */
+:root .badge.signal {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+:root .badge.outline {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.badge.mono {
+  font-family: var(--font-mono);
+  font-size: var(--badge-mono-font-size);
+  border-radius: var(--radius-sm);
+}
+:root .live i.paused {
+  background: var(--site-yellow);
+}

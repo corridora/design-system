@@ -1,0 +1,104 @@
+/* tabs: base rules, then responsive overrides.
+   Brand .tabs: underlined tab row; header tabs use the brand .segmented control. */
+.cx-tabs {
+  min-width: 0;
+}
+.cx-tabs > .cx-tab-list {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  margin-bottom: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--tab-border);
+  border-radius: 0;
+  background: transparent;
+}
+.cx-tab {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--tab-height);
+  min-height: var(--tab-height);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--font-size-ui);
+  font-weight: var(--font-weight-label);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cx-tab::after {
+  content: "";
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: 0;
+  height: var(--tab-indicator-height);
+  border-radius: var(--tab-indicator-height);
+  background: transparent;
+}
+.cx-tab.is-selected {
+  color: var(--ink);
+}
+.cx-tab.is-selected::after {
+  background: var(--tab-selected-indicator);
+}
+.cx-tab:hover:not(:disabled):not(.is-selected) {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+.cx-tab:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+.cx-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* Header tabs: brand .segmented (sunken track, raised white selection). */
+:root .panel > header .cx-tabs > .cx-tab-list {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+}
+:root .panel > header .cx-tabs .cx-tab {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+}
+:root .panel > header .cx-tabs .cx-tab::after {
+  content: none;
+}
+:root .panel > header .cx-tabs .cx-tab.is-selected {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-xs);
+}
+:root .panel > header .cx-tabs .cx-tab:hover:not(:disabled):not(.is-selected) {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+.cx-tab-panel {
+  min-width: 0;
+  padding-top: var(--tab-panel-padding-top);
+}
+.cx-tab-panel[hidden] {
+  display: none;
+}
+[role="tablist"] {
+  border-bottom: 1px solid var(--tab-border);
+}

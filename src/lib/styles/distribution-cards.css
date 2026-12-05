@@ -1,0 +1,103 @@
+/* distribution cards: base rules, then responsive overrides. */
+.distribution-chart {
+  display: flex;
+  gap: 16px;
+  height: 108px;
+  padding-top: 7px;
+}
+.distribution-plot {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  padding: 0 0 20px 39px;
+}
+.distribution-labels {
+  position: absolute;
+  left: 0;
+  top: -3px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 11px;
+}
+.distribution-bars {
+  display: flex;
+  gap: 5px;
+  align-items: stretch;
+  height: 100%;
+  border-bottom: 1px solid var(--palette-blue-150-2);
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent 49%,
+    var(--palette-blue-100-3) 50%
+  );
+}
+.distribution-bar {
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.distribution-bar span {
+  display: block;
+}
+.distribution-poor {
+  flex: 1;
+}
+.distribution-axis {
+  position: absolute;
+  left: 35px;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+}
+.distribution-key {
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+  line-height: 1.1;
+}
+.distribution-key span {
+  position: relative;
+  padding-left: 17px;
+}
+.distribution-key i {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+:root .distribution-labels,
+:root .distribution-axis,
+:root .distribution-key {
+  color: var(--ink);
+}
+:root .distribution-good {
+  background: var(--success);
+}
+:root .distribution-warning {
+  background: var(--site-yellow);
+}
+:root .distribution-poor {
+  background: var(--danger);
+}
+:root .distribution-bars,
+:root .distribution-plot {
+  border-color: var(--line);
+}
+:root .distribution-key span:nth-child(1) i {
+  background: var(--success) !important;
+}
+:root .distribution-key span:nth-child(2) i {
+  background: var(--site-yellow) !important;
+}
+:root .distribution-key span:nth-child(3) i {
+  background: var(--danger) !important;
+}

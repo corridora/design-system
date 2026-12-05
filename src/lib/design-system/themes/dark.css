@@ -1,0 +1,263 @@
+/* Dark foundations are shared by both dark palettes (monokai.css re-tints the surfaces it needs).
+   Brand Pack V4 dark: neutral ink, not navy — dark mode reads like a calm terminal, not a blueprint.
+   Navy and yellow stay the brand; only the canvas changes.
+   Elevation is luminance + hairline, not shadow:
+     sunken  #0b0c0e (ink-950)  wells, code, sidebar, footer
+     canvas  #101114 (ink-900)  page (--bg)
+     surface #17191d (ink-850)  cards, panels, preview windows
+     raised  #1c1f23            popovers, panel headers, hover fills
+   Hairlines: --line #222529 (decorative), --line-strong #2c3036 (card/window edges),
+   control borders #6b717b (ink-500, 3.58:1 non-text). Raised edges carry a 4% white top highlight. */
+:root[data-theme="dark"],
+:root[data-theme="monokai"] {
+  color-scheme: dark;
+  /* Ink primitives (brand pack) */
+  --ink-950: #0b0c0e;
+  --ink-900: #101114;
+  --ink-850: #17191d;
+  --ink-800: #1f2226;
+  --ink-700: #2a2d33;
+  --ink-600: #343840;
+  --ink-500: #6b717b;
+  --ink-400: #a1a6ae;
+  --ink-100: #ecedef;
+  --bg: var(--ink-900);
+  --surface: var(--ink-850);
+  --surface-raised: #1c1f23;
+  --surface-sunken: var(--ink-950);
+  --surface-primary: var(--surface);
+  --surface-secondary: var(--bg);
+  --surface-tertiary: var(--surface-raised);
+  --surface-soft: var(--surface-raised);
+  --edge-highlight: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --ink: var(--ink-100);
+  --muted: var(--ink-400);
+  --ink-muted: var(--muted);
+  /* Tertiary text: ≥5:1 on every surface up to ink-800 (captions, footnotes, meta). */
+  --ink-faint: #8b919a;
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --accent: #8fb0ff;
+  --purple: var(--accent);
+  --primary: var(--accent);
+  --link: #8fb0ff;
+  --site-blue: var(--accent);
+  --site-blue-hover: #b3c9ff;
+  --site-ink: var(--ink);
+  /* Signal yellow-400, a hair calmer on the dark canvas (yellow reads louder on ink than on white). */
+  --site-yellow: #f5ca3e;
+  --site-yellow-hover: #ffdb55;
+  --tab-selected-indicator: var(--ink);
+  --signal-ink: #14273f;
+  --light-blue: var(--info-bg);
+  --navy: var(--ink-950);
+  --line: #222529;
+  --line-strong: #2c3036;
+  --border: var(--line);
+  --control-border: var(--ink-500);
+  --control-border-hover: var(--muted);
+  --focus: #7ea2f5;
+  --control-focus-ring-color: #7ea2f5;
+  /* Brand pack dark: primary is the ink color (near-white), blue stays for links only. */
+  --button-primary-bg: var(--ink-100);
+  --button-primary-hover-bg: #ffffff;
+  --button-primary-ink: var(--ink-950);
+  --button-blue-bg: var(--info-bg);
+  --button-blue-hover-bg: var(--surface-raised);
+  --button-ink: var(--ink);
+  --button-hover-bg: var(--ink-800);
+  --button-hover-ink: var(--ink);
+  --button-outline-border: var(--line-strong);
+  --button-face: none;
+  --button-edge: var(--line-strong);
+  --button-shadow: var(--edge-highlight), 0 1px 2px rgb(0 0 0 / 0.4);
+  --button-hover-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.5);
+  --button-pressed-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5);
+  --button-active-filter: brightness(0.92);
+  --disabled-bg: var(--ink-800);
+  --disabled-ink: var(--ink-faint);
+  --disabled-border: var(--line);
+  --readonly-bg: var(--bg);
+  --readonly-ink: var(--muted);
+  --header-bg: var(--bg);
+  --header-platform-bg: var(--info-bg);
+  --header-system-bg: var(--danger-bg);
+  --panel-header-bg: var(--surface);
+  --panel-toggle-bg: var(--surface-raised);
+  --panel-toggle-ink: var(--ink);
+  --disclosure-hover-bg: var(--surface-raised);
+  --table-header-ink: var(--muted);
+  --table-header-bg: var(--surface-raised);
+  --table-cool: var(--ink-800);
+  --table-detail-bg: var(--bg);
+  --table-hover: var(--surface-raised);
+  --table-stripe: color-mix(in srgb, var(--surface-raised) 50%, var(--surface));
+  --sidebar-background: var(--surface-sunken);
+  --sidebar-selected-background: var(--ink-800);
+  --sidebar-muted: var(--muted);
+  --sidebar-heading: var(--muted);
+  --sidebar-link: var(--ink);
+  --sidebar-hover: var(--surface-raised);
+  --code-bg: var(--surface-sunken);
+  --token-bg: var(--ink-800);
+  --badge-bg: var(--ink-800);
+  --auth-glow: var(--surface-raised);
+  /* Status: 300-level ink on 10% fills, borders at 28% (brand pack dark). */
+  --info: #8fb0ff;
+  --info-bg: rgb(143 176 255 / 0.1);
+  --info-border: rgb(143 176 255 / 0.28);
+  --info-ink: var(--info);
+  --success: #6fcf9b;
+  --success-bg: rgb(111 207 155 / 0.1);
+  --success-border: rgb(111 207 155 / 0.28);
+  --success-ink: var(--success);
+  --warning: #f6b36b;
+  --warning-bg: rgb(246 179 107 / 0.1);
+  --warning-border: rgb(246 179 107 / 0.28);
+  --danger: #f28b82;
+  --danger-bg: rgb(242 139 130 / 0.1);
+  --danger-border: rgb(242 139 130 / 0.28);
+  --critical: var(--danger);
+  --status-success: var(--success);
+  --status-warning: var(--warning);
+  --status-error: var(--danger);
+  --status-info: var(--info);
+  --relation-metric: #a795f0;
+  --relation-metric-soft: rgb(167 149 240 / 0.12);
+  --theme-chart-accent: var(--accent);
+  --theme-chart-info: var(--info);
+  --theme-good: var(--success);
+  --theme-needs-improvement: var(--warning);
+  --theme-bad: var(--danger);
+  --shadow-xs: none;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow: 0 6px 16px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 18px 44px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --selected: rgb(126 162 245 / 0.12);
+  --selected-ink: #8fb0ff;
+  --highlight: rgb(255 210 63 / 0.14);
+  --chart-1: #d9dce1;
+  --chart-2: #7ea2f5;
+  --chart-3: #4fc1b9;
+  --chart-4: #a795f0;
+  --chart-5: #7d838d;
+  --chart-callout: #ffd23f;
+  --segmented-selected-bg: var(--ink-800);
+  --switch-thumb-bg: var(--ink-100);
+  --tooltip-bg: var(--ink-800);
+  --tooltip-ink: var(--ink);
+  --dialog-scrim: rgb(0 0 0 / 0.6);
+  --avatar-bg: var(--ink-800);
+  --wordmark-ink: #ffffff;
+  /* Send is the primary action, so it takes the primary-button ink treatment. */
+  --chat-send-bg: var(--button-primary-bg);
+  --chat-send-hover-bg: var(--button-primary-hover-bg);
+  --chat-send-border: var(--button-primary-bg);
+  --chat-send-ink: var(--button-primary-ink);
+  --chevron-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23ecedef' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  /* Marketing in dark: one canvas, one sunken band, cards one luminance step up. Brand navy is
+     kept as light (a radial wash and tinted edges), never as a navy slab on a near-navy page. */
+  --marketing-canvas: var(--bg);
+  --marketing-band: var(--surface-sunken);
+  --marketing-band-border: var(--line);
+  --marketing-navy-ink: var(--ink);
+  --marketing-navy-muted: var(--muted);
+  --marketing-navy-line: var(--line-strong);
+  --marketing-navy-edge: #2b4567;
+  --marketing-cta-bg:
+    linear-gradient(90deg, transparent 15%, rgb(255 210 63 / 0.32) 50%, transparent 85%) top / 100% 1px no-repeat,
+    radial-gradient(ellipse 55% 85% at 50% 0%, rgb(43 69 103 / 0.42), transparent 72%),
+    var(--bg);
+  --marketing-cta-button-bg: var(--surface-raised);
+  --marketing-cta-button-border: var(--line-strong);
+  --marketing-navy-card-bg:
+    radial-gradient(ellipse 90% 60% at 0% 0%, rgb(43 69 103 / 0.38), transparent 70%),
+    var(--surface);
+  --marketing-navy-card-border: #24364d;
+  --marketing-navy-card-shadow: inset 0 1px 0 rgb(143 176 255 / 0.12);
+  --marketing-highlight-opacity: 0.82;
+  --marketing-swipe: color-mix(in srgb, var(--marketing-highlight-ink) 30%, transparent);
+  --product-window-bg: var(--surface);
+  --product-window-chrome: #141619;
+  --product-window-border: var(--line-strong);
+  --product-window-shadow: 0 24px 56px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.35);
+  --product-window-highlight: var(--edge-highlight);
+}
+
+/* Light-on-dark type blooms with subpixel smoothing; grayscale AA keeps Saira display and small
+   captions crisp (no weight change needed: Saira ships 500 as its lightest loaded weight). */
+:root[data-theme="dark"] body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Adapt legacy component surfaces that still use fixed light palette values. */
+:root:is([data-theme="dark"], [data-theme="monokai"]) .sidebar {
+  background: var(--sidebar-background);
+  color: var(--ink);
+}
+
+:root:is([data-theme="dark"], [data-theme="monokai"]) .sidebar :is(button, a):hover {
+  background: var(--sidebar-hover);
+}
+
+:root:is([data-theme="dark"], [data-theme="monokai"]) .sidebar :is(button, a).active {
+  background: var(--sidebar-selected-background);
+  color: var(--ink);
+}
+
+:root:is([data-theme="dark"], [data-theme="monokai"]) :is(.panel > header, .modal-header, .modal-actions) {
+  background: var(--surface-raised);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+:root:is([data-theme="dark"], [data-theme="monokai"]) :is(.pagination button, .span-row) {
+  background: var(--surface);
+}
+
+:root:is([data-theme="dark"], [data-theme="monokai"]) :is(
+  .expanded-row, .expanded-content td, .inline-details, .tree-label.selected,
+  .span-row[aria-expanded="true"]
+) {
+  background: var(--table-detail-bg);
+}
+
+:root:is([data-theme="dark"], [data-theme="monokai"]) :is(.span-row:hover, .tree-label:hover) {
+  background: var(--table-hover);
+}
+
+:root:is([data-theme="dark"], [data-theme="monokai"]) :is(.tree-label, .tree-label svg, .cell-toggle svg) {
+  color: var(--accent);
+}
+
+:root:is([data-theme="dark"], [data-theme="monokai"]) :is(.pagination, .waterfall-head, .tree-expand) {
+  color: var(--muted);
+}
+
+:root:is([data-theme="dark"], [data-theme="monokai"]) :is(.span-row, .waterfall-head, .trace-summary, .inline-details) {
+  border-color: var(--line);
+}
+
+:root:is([data-theme="dark"], [data-theme="monokai"]) :is(
+  .banner-danger, .callout.danger, .badge-danger, .btn-danger, button.danger,
+  .btn.danger, .log-explorer.compact .badge.critical
+) {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+:root:is([data-theme="dark"], [data-theme="monokai"]) :is(
+  .banner-warning, .banner-warn, .log-explorer.compact .badge.warning
+) {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+  color: var(--warning);
+}
+
+:root:is([data-theme="dark"], [data-theme="monokai"]) .log-explorer.compact .badge.info {
+  background: var(--info-bg);
+  color: var(--info);
+}

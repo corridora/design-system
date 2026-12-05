@@ -1,0 +1,40 @@
+/* wine palette and component-token overrides. */
+:root[data-theme="wine"] {
+  --brand-950: #310f22;
+  --brand-900: #4c1931;
+  --brand-800: #682240;
+  --brand-700: #863352;
+  --brand-600: #a54c6b;
+  --brand-400: #c58a9f;
+  --brand-200: #e5c4cf;
+  --brand-100: #f0dfe6;
+  --brand-50: #f8eff3;
+  --accent-gold: #e8c77a;
+  --surface-secondary: #f7f4f5;
+  --surface-tertiary: #f0dfe6;
+  --text-primary: #35232c;
+  --text-secondary: #79656f;
+  --status-warning: #e5a52e;
+  --status-error: #d92f36;
+  --status-info: #4285c5;
+  --accent: var(--brand-700);
+  --site-yellow: var(--accent-gold);
+  --link: var(--brand-800);
+  --button-primary-bg: var(--brand-800);
+  --button-primary-hover-bg: var(--brand-900);
+  --line: color-mix(in srgb, var(--brand-200) 60%, var(--surface-secondary));
+  --focus: var(--brand-700);
+  --header-platform-bg: var(--brand-100);
+  --table-stripe: var(--brand-50);
+  --green: color-mix(in srgb, var(--status-success) 70%, var(--color-black));
+  --red: color-mix(in srgb, var(--status-error) 85%, var(--color-black));
+  --relation-log: var(--green);
+  --relation-log-soft: color-mix(in srgb, var(--status-success) 10%, var(--color-white));
+  --disabled-border: var(--brand-200);
+  --badge-bg: var(--brand-100);
+  --success-bg: var(--relation-log-soft);
+  --success-border: color-mix(in srgb, var(--status-success) 30%, var(--color-white));
+  --success-ink: var(--green);
+  --shadow-sm: 0 2px 4px #310f2210;
+  --shadow: 0 8px 24px #310f221a;
+}

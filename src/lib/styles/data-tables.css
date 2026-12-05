@@ -1,0 +1,248 @@
+/* data tables: base rules, then responsive overrides. */
+table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+  border-bottom: 1px solid var(--table-header-border, var(--table-edge));
+}
+table > :is(thead, tbody, tfoot) > tr:not(.detail-row, .row-details) {
+  height: var(--table-row-height);
+}
+:root table:has(> thead) > tbody > tr:not(.detail-row, .row-details) > :is(th, td) {
+  & > .badge,
+  & > :is(div, span) > .badge {
+    padding-block: 0;
+    vertical-align: middle;
+  }
+}
+table > :is(thead, tbody, tfoot):last-child > tr:last-child > :is(th, td) {
+  border-bottom: 0;
+}
+:root table th {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-meta);
+  font-style: normal;
+  line-height: var(--line-height-meta);
+  letter-spacing: var(--tracking-table-header);
+  text-transform: uppercase;
+  color: var(--table-header-ink);
+  font-weight: 600;
+  border-color: var(--line);
+}
+:root table th :is(button, a) {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+:root table :is(th, td).disclosure-col {
+  width: var(--disclosure-col-width, 1%);
+  padding: 4px;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.table-wrap > table {
+  border: 0;
+}
+.row-details > td,
+.detail-row > td {
+  padding: var(--space-3) !important;
+  background: var(--table-detail-bg);
+}
+:root .row-details .panel,
+:root .detail-row .panel,
+:root .row-details details.panel:not([open]),
+:root .detail-row details.panel:not([open]) {
+  --panel-radius: 0px;
+  --panel-gutter-inline: 5px;
+  --panel-gutter-block: 5px;
+  padding: 5px;
+  margin: 0;
+}
+.row-details > td > :is(div, section, article),
+.detail-row > td > :is(div, section, article) {
+  contain: inline-size;
+  min-width: 0;
+  max-width: 100%;
+}
+:root table > :is(tbody, tfoot) > tr > :is(th, td) {
+  & > form {
+    margin: 0;
+  }
+}
+.table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: auto;
+}
+table {
+  border: 1px solid var(--table-edge);
+  border-inline: 0;
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+td,
+th {
+  border-bottom: 1px solid var(--palette-blue-50);
+  white-space: nowrap;
+}
+.sort {
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  padding: 0;
+  font-weight: 600;
+}
+.sort:hover {
+  color: var(--ink);
+}
+/* Table footer (brand .table-ft) with the pager (brand .pager). */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  font-size: var(--font-size-nested);
+  line-height: var(--line-height-caption);
+  padding: var(--table-footer-padding);
+  color: var(--muted);
+}
+.pagination button {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  height: var(--button-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-xs);
+  font-size: var(--font-size-ui);
+  font-weight: var(--font-weight-label);
+}
+.pagination button:hover:not(:disabled) {
+  background: var(--table-hover);
+}
+.pagination button[aria-current="page"] {
+  border-color: var(--site-blue);
+  background: var(--site-blue);
+  color: var(--button-primary-ink);
+}
+.expander-col {
+  width: 34px;
+  text-align: center;
+  padding: 7px !important;
+}
+.cell-toggle {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.expanded-row {
+  background: var(--selected);
+}
+.expanded-content td {
+  padding: 0 var(--space-4) var(--space-3);
+  white-space: normal;
+  background: var(--palette-blue-50-3);
+}
+.cell-toggle svg {
+  color: var(--palette-blue-450);
+}
+.pagination > span:first-child {
+  margin-right: auto;
+}
+.trend-cell,
+.trend-cell button {
+  color: var(--palette-green-650) !important;
+}
+.trend-negative,
+.trend-negative button {
+  color: var(--palette-red-400) !important;
+}
+:root :is(.trend-cell, .trend-cell button) {
+  color: var(--success) !important;
+}
+:root :is(.trend-negative, .trend-negative button) {
+  color: var(--danger) !important;
+}
+:root table thead th {
+  white-space: nowrap;
+}
+:root table {
+  font-size: var(--font-size-ui);
+}
+:root td {
+  padding: var(--table-cell-padding);
+  border-color: var(--line);
+  vertical-align: middle;
+}
+:root th {
+  padding: var(--table-header-padding);
+  background: var(--table-header-bg);
+  border-color: var(--line);
+  color: var(--table-header-ink);
+  font-size: var(--font-size-meta);
+  font-weight: 600;
+}
+/* Rows: hover and selected (brand .table tbody tr:hover / [aria-selected]). */
+:root table > tbody > tr:not(.detail-row, .row-details, .expanded-content):hover > :is(td, th) {
+  background: var(--table-hover);
+}
+:root table > tbody > tr:is([aria-selected="true"], .selected-row) > :is(td, th) {
+  background: var(--selected);
+}
+/* Numeric cells (brand .table .num) and identifiers (brand .table .id). */
+:root table :is(td, th):is(.num, .numeric, [data-numeric]) {
+  text-align: right;
+}
+:root table td:is(.num, .numeric, [data-numeric]),
+:root table td.id {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-code);
+  font-variant-numeric: tabular-nums;
+}
+:root table td.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+:root table td.numeric .cell-toggle { text-align: right; }
+:root table th.numeric .sort { justify-content: flex-end; width: 100%; }
+/* Density changes row height and padding without changing pagination. */
+.table-wrap[data-density="compact"] { --table-row-height: var(--table-row-height-compact); }
+:root :is(.table-wrap, table)[data-density="compact"] td,
+:root .table-wrap[data-density="compact"] table td {
+  padding: var(--table-cell-padding-compact);
+}
+:root :is(.table-wrap, table)[data-density="compact"] th,
+:root .table-wrap[data-density="compact"] table th {
+  padding: var(--table-header-padding-compact);
+}
+
+/* Narrow containers (e.g. half-width overview cards) fall back to compact density
+   so the brand's roomier cells don't force horizontal scrolling. */
+:root .panel {
+  container-type: inline-size;
+}
+@container (max-width: 720px) {
+  :root table td {
+    padding: var(--table-cell-padding-compact);
+  }
+  :root table th {
+    padding: var(--table-header-padding-compact);
+    letter-spacing: normal;
+    white-space: normal;
+  }
+}

@@ -1,0 +1,286 @@
+/* foundations: base rules, then responsive overrides. */
+html {
+  scrollbar-gutter: stable;
+}
+/* Brand links: --link color, underline on hover only; running prose keeps its underline. */
+a:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+summary:focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: 0px;
+}
+li {
+  line-height: inherit;
+}
+.help,
+.hint {
+  color: var(--muted);
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-meta);
+}
+small {
+  font-size: var(--font-size-nested);
+  line-height: var(--line-height-caption);
+}
+.full {
+  grid-column: 1 / -1;
+}
+code,
+kbd {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-code);
+  font-weight: var(--font-weight-label);
+  overflow-wrap: anywhere;
+}
+pre {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-code);
+  line-height: var(--line-height-code);
+  padding: var(--panel-padding);
+  border: 1px solid var(--line);
+  background: var(--code-bg);
+  border-radius: var(--radius-lg);
+  overflow: auto;
+  white-space: pre;
+}
+img {
+  max-width: 100%;
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 24px 0;
+}
+* {
+  box-sizing: border-box;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+/* Brand type scale (.t-display, .t-h1-.t-h4): h1 is the page-level display heading;
+   h2-h4 are the in-app section, card and group headings. */
+h1,
+.t-h1 {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  line-height: var(--line-height-display-sm);
+  font-size: var(--font-size-display-sm);
+  margin: 0 0 var(--space-2);
+  letter-spacing: var(--display-track);
+}
+.t-display {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: var(--font-size-hero);
+  line-height: var(--line-height-hero);
+  letter-spacing: var(--display-track);
+}
+.t-h1 {
+  font-size: var(--font-size-display);
+  line-height: var(--line-height-display);
+}
+.t-h2 {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: var(--font-size-display-sm);
+  line-height: var(--line-height-display-sm);
+  letter-spacing: var(--display-track);
+}
+h2,
+.t-h3 {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-h4);
+  font-weight: 600;
+  line-height: var(--line-height-h4);
+  letter-spacing: var(--tracking-h4);
+  margin-top: 0;
+}
+.t-h3 {
+  font-size: var(--font-size-h3);
+  line-height: var(--line-height-h3);
+  letter-spacing: var(--tracking-h3);
+}
+h3,
+h4,
+.t-h4 {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-card-title);
+  font-weight: 600;
+  line-height: var(--line-height-card-title);
+  letter-spacing: var(--tracking-h4);
+  margin-top: 0;
+}
+.t-h4 {
+  font-size: var(--font-size-h4);
+  line-height: var(--line-height-h4);
+}
+.t-body-lg {
+  font-size: var(--font-size-lead);
+  line-height: var(--line-height-lead);
+}
+.t-small {
+  font-size: var(--font-size-ui);
+  line-height: var(--line-height-small);
+}
+.t-caption {
+  font-size: var(--font-size-nested);
+  font-weight: var(--font-weight-label);
+  line-height: var(--line-height-caption);
+  color: var(--muted);
+}
+.t-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-meta);
+  font-weight: 600;
+  line-height: var(--line-height-meta);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.t-code {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-code);
+  font-weight: var(--font-weight-label);
+  line-height: var(--line-height-code);
+}
+.t-num {
+  font-variant-numeric: tabular-nums;
+}
+.t-muted {
+  color: var(--muted);
+}
+p {
+  line-height: inherit;
+  margin-top: 0;
+}
+button {
+  touch-action: manipulation;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+a {
+  color: var(--link);
+  text-decoration: none;
+  text-underline-offset: 3px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(p, dd, blockquote) > a:where(:not([class])) {
+  text-decoration: underline;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--palette-blue-350);
+  outline-offset: 3px;
+}
+svg {
+  flex-shrink: 0;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  font-weight: var(--font-weight-normal);
+  line-height: calc(20 / 14);
+  margin: 0;
+  font-size: var(--font-size-ui);
+  color: var(--ink);
+}
+button.danger {
+  color: var(--palette-red-650);
+  border-color: var(--palette-red-250);
+  background: var(--palette-red-50);
+}
+.error {
+  color: var(--danger);
+  font-size: var(--font-size-ui);
+  line-height: var(--line-height-ui);
+}
+.section-title {
+  margin: var(--space-4) 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-meta);
+  font-weight: 600;
+  line-height: var(--line-height-meta);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.muted {
+  color: var(--disabled-ink);
+}
+.small {
+  font-size: var(--font-size-nested);
+  line-height: var(--line-height-caption);
+}
+.empty {
+  --panel-gutter-inline: var(--panel-padding);
+  --panel-gutter-block: 40px;
+  padding: 30px;
+  text-align: center;
+  color: var(--disabled-ink);
+}
+footer {
+  text-align: center;
+  font-size: var(--font-size-meta);
+  color: var(--palette-slate-350);
+  padding-top: 16px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.dot {
+  display: inline-block;
+  border-radius: 50%;
+  margin-right: 7px;
+  background: var(--palette-green-450);
+  width: 10px;
+  height: 10px;
+}
+.compact .browser-chrome {
+  min-height: 20px;
+  padding: 1px 7px;
+  font-size: 11px;
+}
+.compact .browser-chrome > span:nth-child(2) {
+  visibility: hidden;
+}
+.compact .replay-page {
+  height: 80px;
+  border-radius: 0 0 4px 4px;
+}
+:root body {
+  background: var(--bg);
+}
+:where(button) {
+  color: inherit;
+}
+:root button:focus-visible,
+:root a:focus-visible {
+  outline-color: var(--site-yellow);
+}
+@media (max-width: 700px) {
+  h1 {
+    line-height: var(--line-height-title);
+  }
+  .compact img {
+    width: 28px;
+  }
+}
+@media (min-width: 1700px) {
+  .compact .replay-page {
+    height: 110px;
+  }
+}

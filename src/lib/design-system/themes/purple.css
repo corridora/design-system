@@ -1,0 +1,40 @@
+/* purple palette and component-token overrides. */
+:root[data-theme="purple"] {
+  --brand-950: #251c40;
+  --brand-900: #38265e;
+  --brand-800: #503681;
+  --brand-700: #6849a0;
+  --brand-600: #805fba;
+  --brand-400: #a58bcf;
+  --brand-200: #cdbde5;
+  --brand-100: #eae2f4;
+  --brand-50: #f6f2fa;
+  --accent-gold: #f0cb60;
+  --surface-secondary: #f6f4f8;
+  --surface-tertiary: #eae2f4;
+  --text-primary: #30283b;
+  --text-secondary: #766e80;
+  --status-warning: #e5a52e;
+  --status-error: #d9534f;
+  --status-info: #4285c5;
+  --accent: var(--brand-700);
+  --site-yellow: var(--accent-gold);
+  --link: var(--brand-800);
+  --button-primary-bg: var(--brand-800);
+  --button-primary-hover-bg: var(--brand-900);
+  --line: color-mix(in srgb, var(--brand-200) 60%, var(--surface-secondary));
+  --focus: var(--brand-700);
+  --header-platform-bg: var(--brand-100);
+  --table-stripe: var(--brand-50);
+  --green: color-mix(in srgb, var(--status-success) 70%, var(--color-black));
+  --red: color-mix(in srgb, var(--status-error) 78%, var(--color-black));
+  --relation-log: var(--green);
+  --relation-log-soft: color-mix(in srgb, var(--status-success) 10%, var(--color-white));
+  --disabled-border: var(--brand-200);
+  --badge-bg: var(--brand-100);
+  --success-bg: var(--relation-log-soft);
+  --success-border: color-mix(in srgb, var(--status-success) 30%, var(--color-white));
+  --success-ink: var(--green);
+  --shadow-sm: 0 2px 4px #251c4010;
+  --shadow: 0 8px 24px #251c401a;
+}

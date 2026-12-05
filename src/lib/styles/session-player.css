@@ -1,0 +1,125 @@
+/* session player: base rules, then responsive overrides. */
+.player-controls button {
+  border: 1px solid var(--disabled-border);
+  background: var(--color-white);
+  padding: 7px 10px;
+  border-radius: 7px;
+}
+.replay {
+  max-width: 850px;
+  margin: auto;
+}
+.event-list {
+  display: grid;
+  gap: 4px;
+}
+.event-list button {
+  border: 1px solid var(--palette-blue-50-9);
+  border-radius: 6px;
+  background: var(--surface);
+  padding: 9px;
+  text-align: left;
+  font-size: 11px;
+  display: flex;
+  gap: 12px;
+}
+.event-list button.active {
+  background: var(--palette-blue-50-10);
+  border-color: var(--palette-blue-250);
+}
+.event-list button span {
+  color: var(--palette-slate-400);
+}
+.browser-chrome {
+  color: var(--palette-blue-100-9);
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 9px;
+  border-radius: 4px 4px 0 0;
+  font-size: 11px;
+}
+.browser-chrome > span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.browser-chrome i {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--palette-slate-450-4);
+}
+.browser-chrome i:first-child {
+  background: var(--palette-red-300);
+}
+.browser-chrome i:nth-child(2) {
+  background: var(--palette-gold-250);
+}
+.browser-chrome i:nth-child(3) {
+  background: var(--palette-green-300);
+}
+.replay-page {
+  position: relative;
+  padding: 0;
+  height: 245px;
+  background: linear-gradient(115deg, var(--surface), var(--palette-blue-50-11));
+  border: 1px solid var(--palette-blue-100-10);
+  overflow: hidden;
+}
+.player-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0 0;
+}
+.player-controls .play-button {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(120deg, var(--palette-blue-300-3), var(--palette-blue-400-3));
+  color: var(--color-white);
+  flex-shrink: 0;
+}
+.player-controls select {
+  padding: 4px 7px;
+  font-size: 11px;
+  border-color: var(--palette-blue-150-3);
+  border-radius: 5px;
+  background: transparent;
+}
+.player-controls input {
+  flex: 1;
+  padding: 0;
+  min-width: 25px;
+  height: 4px;
+}
+.player-controls span {
+  white-space: nowrap;
+  font-size: 11px;
+}
+.player-controls .fullscreen-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+}
+.replay:fullscreen {
+  background: var(--palette-blue-50-12);
+  padding: 35px;
+  max-width: none;
+}
+.replay:fullscreen .replay-page {
+  height: 75vh;
+}
+:root .browser-chrome {
+  background: var(--site-blue);
+}
+:root .player-controls input {
+  accent-color: var(--button-primary-bg);
+}

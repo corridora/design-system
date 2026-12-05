@@ -1,0 +1,211 @@
+/* buttons: Brand Pack V4 .btn — base rules, variants, sizes, states. */
+.editor-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* Base anatomy: 36px, 14px inline padding, radius-md, 1px border, 500 14/1. */
+button[type="submit"],
+button:not([class]),
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-ghost,
+.btn-danger,
+.btn-signal,
+.primary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--control-gap);
+  box-sizing: border-box;
+  height: var(--button-height);
+  min-height: var(--button-height);
+  padding: 0 var(--button-padding-inline);
+  border: var(--control-border-width) solid transparent;
+  border-radius: var(--control-radius);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-label);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Outline (default / secondary): surface fill, strong border, xs shadow. */
+button[type="submit"].btn-secondary,
+button:not([class]),
+.btn,
+.btn-secondary {
+  background-color: var(--surface);
+  color: var(--button-ink);
+  border-color: var(--button-outline-border);
+}
+:is(button:not([class]), .btn, .btn-secondary):hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--button-hover-bg);
+  color: var(--button-hover-ink);
+}
+
+/* Primary: navy fill. */
+.btn.primary,
+.btn-primary,
+button[type="submit"]:not(.btn-secondary):not(.danger):not(.btn-ghost):not(.btn-danger) {
+  background-color: var(--button-primary-bg);
+  border-color: var(--button-primary-bg);
+  color: var(--button-primary-ink);
+}
+:is(.btn.primary, .btn-primary,
+  button[type="submit"]:not(.btn-secondary):not(.danger):not(.btn-ghost):not(.btn-danger)
+):hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--button-primary-hover-bg);
+  border-color: var(--button-primary-hover-bg);
+  color: var(--button-primary-ink);
+}
+
+/* Signal: yellow fill, navy ink — the single most important action. */
+.btn.signal,
+.btn-signal {
+  background-color: var(--button-signal-bg);
+  border-color: var(--button-signal-bg);
+  color: var(--button-signal-ink);
+}
+:is(.btn.signal, .btn-signal):hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--button-signal-hover-bg);
+  border-color: var(--button-signal-hover-bg);
+  color: var(--button-signal-ink);
+}
+
+/* Ghost: no fill or border until hover. */
+.btn-ghost {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--button-ink);
+}
+.btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--button-hover-bg);
+  color: var(--button-hover-ink);
+}
+
+/* Destructive: solid danger fill. */
+.btn-danger,
+.btn.danger,
+button[type="submit"].danger {
+  background-color: var(--button-danger-bg);
+  border-color: var(--button-danger-bg);
+  color: var(--button-danger-ink);
+}
+:is(.btn-danger, .btn.danger, button[type="submit"].danger):hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--button-danger-bg);
+  color: var(--button-danger-ink);
+  filter: var(--button-danger-hover-filter);
+}
+
+/* Sizes. */
+:is(.btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-signal, .primary-action).btn-sm {
+  --button-height: var(--control-height-sm);
+  height: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+  max-height: var(--control-height-sm);
+  padding: 0 var(--button-padding-inline-sm);
+  gap: var(--control-gap-sm);
+  font-size: var(--font-size-ui);
+}
+:is(.btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-signal, .primary-action).btn-lg {
+  --button-height: var(--control-height-lg);
+  height: var(--control-height-lg);
+  min-height: var(--control-height-lg);
+  max-height: var(--control-height-lg);
+  padding: 0 var(--button-padding-inline-lg);
+  font-size: var(--font-size-control-lg);
+}
+:is(.btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-signal, .primary-action):is(.btn-icon, .icon-only) {
+  width: var(--button-height);
+  min-width: var(--button-height);
+  padding: 0;
+}
+:is(.btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-signal, .primary-action).btn-sm:is(.btn-icon, .icon-only) {
+  width: var(--control-height-sm);
+  min-width: var(--control-height-sm);
+}
+
+/* Disabled: brand keeps the variant and drops to 45% opacity. */
+:is(button, .btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-signal, .primary-action, .button-group > a[href]):is(:disabled, [aria-disabled="true"]):not(.sidebar button) {
+  opacity: var(--control-disabled-opacity);
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+  filter: none;
+}
+:is(a.btn, a.btn-primary, a.btn-secondary, a.btn-ghost, a.btn-danger, a.btn-signal, a.primary-action, .button-group > a[href])[aria-disabled="true"] {
+  pointer-events: none;
+}
+
+.primary-action {
+  background-color: var(--button-primary-bg);
+  border-color: var(--button-primary-bg);
+  color: var(--button-primary-ink);
+}
+.run-query {
+  padding: 0 var(--button-padding-inline-sm);
+  border-radius: var(--control-radius);
+  font-size: var(--font-size-ui);
+}
+:root :is(.primary-action, .player-controls .play-button) {
+  background-color: var(--button-primary-bg);
+  border-color: var(--button-primary-bg);
+  color: var(--button-primary-ink);
+}
+:root :is(.primary-action, .player-controls .play-button):hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--button-primary-hover-bg);
+  border-color: var(--button-primary-hover-bg);
+}
+
+/* Focus ring: 2px link-blue outline, 2px offset. */
+:is(.btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-signal, .primary-action,
+  button[type="submit"], button:not([class]),
+  .button-group > :is(button, a[href])
+):focus-visible {
+  outline: var(--control-focus-outline);
+  outline-offset: var(--control-focus-offset);
+}
+
+/* Depth & motion: outline buttons carry shadow-xs; fills stay flat. */
+:is(.btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-signal, .primary-action,
+  button[type="submit"], button:not([class]),
+  .button-group > :is(button, a[href])
+):not(:disabled):not([aria-disabled="true"]) {
+  transition: background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease);
+}
+:is(.btn:not(.primary):not(.danger):not(.signal), .btn-secondary,
+  button:not([class]):not([aria-label]), button[type="submit"].btn-secondary
+):not(:disabled):not([aria-disabled="true"]) {
+  background-image: var(--button-face);
+  box-shadow: var(--button-shadow);
+}
+:is(.btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-signal, .primary-action,
+  button[type="submit"], button:not([class]):not([aria-label]),
+  .button-group > :is(button, a[href])
+):active:not(:disabled):not([aria-disabled="true"]) {
+  background-image: none;
+  transform: translateY(1px);
+  filter: var(--button-active-filter);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-signal, .primary-action,
+    button[type="submit"], button:not([class]),
+    .button-group > :is(button, a[href])
+  ) {
+    transition: none;
+  }
+}

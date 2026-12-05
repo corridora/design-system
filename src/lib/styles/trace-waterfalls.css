@@ -1,0 +1,146 @@
+/* trace waterfalls: base rules, then responsive overrides. */
+.span-row:hover {
+  background: var(--palette-blue-50-7);
+}
+.waterfall-head {
+  display: grid;
+  grid-template-columns: 1fr 90px;
+  border-bottom: 1px solid var(--palette-blue-50);
+  padding: 10px;
+  font-size: 11px;
+  color: var(--palette-slate-450-2);
+}
+.span-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 180px 70px 1fr;
+  gap: 10px;
+  align-items: center;
+  background: var(--color-white);
+  border: 0;
+  border-bottom: 1px solid var(--palette-blue-50);
+  padding: 11px 9px;
+  text-align: left;
+}
+.span-name b {
+  display: block;
+  font-size: 12px;
+}
+.span-name small {
+  display: block;
+  font-size: 11px;
+  color: var(--disabled-ink);
+}
+.duration {
+  font-size: 11px;
+}
+.span-track {
+  height: 13px;
+  background: var(--palette-blue-50-8);
+  position: relative;
+  border-radius: 4px;
+}
+.waterfall-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-left: 260px;
+  font-size: 11px;
+  padding-top: 8px;
+}
+.span-row[aria-expanded="true"] {
+  background: var(--palette-blue-50-2);
+}
+.trace-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 11px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--palette-blue-100-7);
+  padding: 4px 1px 9px;
+}
+.trace-summary > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trace-summary b {
+  font-size: 11px;
+  font-weight: 500;
+}
+.trace-summary strong {
+  font-weight: 600;
+}
+.trace-summary small {
+  font-size: 11px;
+}
+.trace-summary .badge {
+  font-size: 11px;
+  padding: 3px 5px;
+  gap: 3px;
+}
+.trace-summary .badge-dot {
+  width: 6px;
+  height: 6px;
+}
+.waterfall.compact .span-row {
+  grid-template-columns: minmax(0, 1.3fr) 38px 1fr;
+  gap: 4px;
+  padding: 3px 0;
+  background: transparent;
+  border-color: var(--palette-blue-100-4);
+  min-height: 20px;
+}
+.waterfall.compact .span-name b {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 400;
+}
+.waterfall.compact .duration {
+  font-size: 11px;
+  text-align: right;
+  color: var(--palette-blue-850-3);
+}
+.waterfall.compact .span-track {
+  height: 6px;
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--palette-blue-alpha-50-2),
+    var(--palette-blue-alpha-50-2)
+  );
+}
+.span-bar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 2px;
+  min-width: 2px;
+}
+.waterfall.compact .waterfall-axis {
+  margin-left: 59%;
+  font-size: 11px;
+  padding-top: 4px;
+  color: var(--palette-blue-850-4);
+}
+:root .trace-summary,
+:root .duration,
+:root .waterfall-axis {
+  color: var(--ink);
+}
+:root :is(.span-track, .waterfall.compact .span-track) {
+  background: var(--table-detail-bg);
+}
+:root .span-bar {
+  background: var(--site-blue);
+}
+@media (max-width: 650px) {
+  .span-row {
+    grid-template-columns: 110px 50px 1fr;
+  }
+  .waterfall-axis {
+    margin-left: 160px;
+  }
+}

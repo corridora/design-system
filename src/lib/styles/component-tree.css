@@ -1,0 +1,54 @@
+/* component tree: base rules, then responsive overrides. */
+.tree-label:hover {
+  background: var(--palette-blue-50-13);
+  color: var(--palette-blue-400-4);
+}
+.component-tree {
+  padding: 0;
+}
+.tree-node {
+  display: flex;
+  align-items: center;
+  min-height: 15px;
+  height: 15px;
+}
+.tree-expand {
+  background: transparent;
+  border: 0;
+  color: var(--palette-slate-550-3);
+  width: 15px;
+  padding: 0;
+  font-size: 11px;
+}
+.tree-label {
+  flex: 1;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  font-size: 11px;
+  padding: 1px 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 4px;
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--palette-blue-800-2);
+}
+.tree-label.selected {
+  background: var(--palette-blue-50-14);
+  color: var(--palette-blue-800-3);
+}
+.tree-label svg {
+  color: var(--palette-blue-550-3);
+}
+.tree-label.selected svg {
+  color: var(--palette-teal-650);
+}
+@media (max-width: 700px) {
+  .tree-node {
+    height: 18px;
+  }
+}

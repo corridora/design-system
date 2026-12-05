@@ -1,0 +1,43 @@
+/* auth cards: base rules, then responsive overrides. */
+.auth-card {
+  background: var(--surface);
+  padding: 36px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 16px 45px var(--palette-blue-alpha-800-3);
+  width: min(100%, 480px);
+}
+.auth-card h1 {
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+  margin-bottom: 12px;
+}
+.auth-card form {
+  display: grid;
+  gap: 18px;
+}
+.auth-card .form-actions {
+  margin: 0;
+}
+.auth-card .form-actions > button,
+.auth-card .form-actions > .button-group > button {
+  width: 100%;
+}
+.auth-card .field {
+  gap: 7px;
+}
+.auth-links {
+  font-size: 14px;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.auth-card .muted {
+  font-size: 14px;
+}
+@media (max-width: 700px) {
+  .auth-card {
+    padding: 28px 24px;
+  }
+}

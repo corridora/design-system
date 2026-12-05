@@ -1,0 +1,373 @@
+/* form fields: Brand Pack V4 .field / .input / .select / .textarea / .check — base rules, then states. */
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-top: var(--space-4);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--field-gap);
+  min-width: 0;
+}
+.field-inline {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.field-inline > label {
+  flex: 0 0 auto;
+}
+.field-inline
+  > :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+label {
+  display: block;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-ui);
+  font-style: normal;
+  font-weight: var(--font-weight-label);
+  line-height: var(--line-height-ui);
+  letter-spacing: normal;
+  text-transform: none;
+}
+label:has(> input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])),
+label:has(> select),
+label:has(> textarea) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--field-gap);
+  min-width: 0;
+}
+label:has(> input:is([type="checkbox"], [type="radio"])) {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--check-gap);
+  min-width: 0;
+  min-height: var(--control-height);
+  overflow-wrap: anywhere;
+}
+label > input:is([type="checkbox"], [type="radio"]) {
+  margin-block-start: calc((var(--line-height-ui) - var(--check-size)) / 2);
+}
+label :is(input, select, textarea) {
+  font-size: var(--font-size-control);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-control);
+}
+/* Help text: 400 12/16 muted; errors switch to danger. */
+.field small {
+  font-size: var(--font-size-nested);
+  line-height: var(--line-height-meta);
+  color: var(--muted);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="search"]) {
+  height: var(--control-height);
+  width: 100%;
+  min-width: 0;
+  border: var(--control-border-width) solid var(--control-border);
+  border-radius: var(--control-radius);
+  padding: 0 var(--input-padding-inline);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+:root
+  :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+    select,
+    button[type="submit"],
+    button:not([class]),
+    .btn, .btn-secondary, .btn-ghost, .btn-danger, .primary-action,
+    .button-group > a[href]
+  ) {
+  box-sizing: border-box;
+  height: var(--control-height);
+  min-height: var(--control-height);
+  max-height: var(--control-height);
+  margin: 0;
+  padding: 0 var(--input-padding-inline);
+  border-width: var(--control-border-width);
+  font-size: var(--font-size-control);
+  line-height: var(--line-height-control);
+}
+select:not([multiple]) {
+  appearance: none;
+  padding-right: var(--input-icon-padding);
+  background-image: var(--chevron-icon);
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px 12px;
+  overflow: visible;
+  cursor: pointer;
+}
+@supports (appearance: base-select) {
+  select:not([multiple]) {
+    align-items: center;
+    appearance: base-select;
+  }
+  select:not([multiple])::picker-icon {
+    content: none;
+  }
+  select:not([multiple]):open {
+    outline: none;
+    border-color: var(--control-focus-ring-color);
+    border-bottom-color: var(--line);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  select:not([multiple])::picker(select) {
+    appearance: base-select;
+    margin: 0;
+    min-width: anchor-size(width);
+    max-height: var(--control-menu-max-height);
+    overflow: auto;
+    padding: var(--space-1);
+    border: var(--control-border-width) solid var(--control-focus-ring-color);
+    border-top: 0;
+    border-radius: 0 0 var(--control-radius) var(--control-radius);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-lg);
+    font: inherit;
+  }
+  select:not([multiple]) option {
+    display: block;
+    padding: var(--control-option-padding);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--font-size-ui);
+    line-height: var(--line-height-ui);
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  select:not([multiple]) option:not(:disabled):is(:hover, :focus) {
+    outline: none;
+    background: var(--table-hover);
+  }
+  select:not([multiple]) option:disabled {
+    color: var(--ink-muted);
+    cursor: not-allowed;
+  }
+  select:not([multiple]) option::checkmark {
+    content: none;
+  }
+  select:not([multiple]) optgroup > legend {
+    padding: var(--control-option-padding);
+    color: var(--ink-muted);
+    font-size: var(--font-size-meta);
+    line-height: var(--line-height-meta);
+  }
+}
+textarea {
+  font: inherit;
+  font-size: var(--font-size-ui);
+  font-weight: var(--font-weight-normal);
+  touch-action: manipulation;
+  min-width: 0;
+  width: 100%;
+  padding: var(--textarea-padding-block) var(--input-padding-inline);
+  border: var(--control-border-width) solid var(--control-border);
+  background: var(--surface);
+  border-radius: var(--control-radius);
+  color: var(--ink);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+  line-height: var(--line-height-control);
+  resize: vertical;
+  min-height: var(--textarea-min-height);
+}
+textarea {
+  font-size: var(--font-size-control);
+}
+input[type="file"] {
+  padding: 2px !important;
+}
+/* Checkbox · radio: 18px box, radius-sm, navy fill when checked. */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--site-blue);
+  padding: 0;
+  width: var(--check-size);
+  height: var(--check-size);
+  flex-shrink: 0;
+  margin-inline: 0;
+  margin-block-end: 0;
+}
+:root input[type="checkbox"]:not([role="switch"]),
+:root input[type="radio"] {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--check-size);
+  height: var(--check-size);
+  min-height: 0;
+  max-height: none;
+  border: var(--control-border-width) solid var(--control-border);
+  border-radius: var(--check-radius);
+  background-color: var(--surface);
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
+}
+:root input[type="radio"] {
+  border-radius: var(--radius-full);
+}
+:root input[type="checkbox"]:not([role="switch"]):is(:checked, :indeterminate) {
+  background-color: var(--button-primary-bg);
+  border-color: var(--button-primary-bg);
+}
+:root input[type="checkbox"]:not([role="switch"]):checked::after {
+  content: "";
+  width: var(--check-mark-width);
+  height: var(--check-mark-height);
+  border: 2px solid var(--button-primary-ink);
+  border-top: 0;
+  border-right: 0;
+  transform: translateY(-1px) rotate(-45deg);
+}
+:root input[type="checkbox"]:not([role="switch"]):indeterminate::after {
+  content: "";
+  width: var(--check-mark-width);
+  height: 0;
+  border-top: 2px solid var(--button-primary-ink);
+}
+:root input[type="radio"]:checked {
+  background-color: var(--surface);
+  border: var(--radio-checked-border) solid var(--button-primary-bg);
+}
+:root input:is([type="checkbox"], [type="radio"]):focus-visible {
+  outline: var(--control-focus-outline);
+  outline-offset: var(--control-focus-offset);
+  box-shadow: none;
+}
+:root input:is([type="checkbox"], [type="radio"]):disabled {
+  opacity: var(--control-disabled-opacity);
+  cursor: not-allowed;
+}
+input[readonly] {
+  background-color: var(--readonly-bg) !important;
+  color: var(--readonly-ink);
+}
+input:not([type="checkbox"]):not([type="radio"]):disabled,
+select:disabled,
+textarea:disabled {
+  background-color: var(--surface-sunken) !important;
+  color: var(--readonly-ink);
+  opacity: var(--input-disabled-opacity);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+fieldset:disabled {
+  opacity: 0.7;
+}
+.form-error {
+  display: flex;
+  align-items: center;
+  gap: var(--help-gap);
+  color: var(--danger);
+  font-size: var(--font-size-nested);
+  line-height: var(--line-height-meta);
+}
+select {
+  touch-action: manipulation;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  height: var(--control-height);
+  width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  border: var(--control-border-width) solid var(--control-border);
+  background: var(--surface);
+  border-radius: var(--control-radius);
+  padding: 0 var(--input-padding-inline);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+  outline: none;
+  min-width: 0;
+}
+input {
+  touch-action: manipulation;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  border: var(--control-border-width) solid var(--control-border);
+  background: var(--surface);
+  border-radius: var(--control-radius);
+  padding: 0 var(--input-padding-inline);
+  outline: none;
+  min-width: 0;
+}
+/* States: hover darkens the border; focus = link border + 3px soft ring; invalid = danger. */
+:root :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):hover:not(:disabled):not(:focus):not([readonly]):not([aria-invalid="true"]) {
+  border-color: var(--control-border-hover);
+}
+:root input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+:root select:focus-visible,
+:root textarea:focus-visible {
+  outline: none;
+  border-color: var(--control-focus-ring-color);
+  box-shadow: var(--control-focus-ring);
+}
+:root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea)[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+:root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea)[aria-invalid="true"]:focus-visible {
+  border-color: var(--danger);
+  box-shadow: var(--control-danger-ring);
+}
+:root input,
+:root select {
+  border-color: var(--control-border);
+  background-color: var(--surface);
+  color: var(--ink);
+  accent-color: var(--button-primary-bg);
+}
+:root input:not([type="checkbox"]):not([type="radio"]):focus,
+:root select:focus,
+:root textarea:focus {
+  border-color: var(--control-focus-ring-color);
+}
+:root :is(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+@media (forced-colors: active) {
+  select:not([multiple]) {
+    appearance: auto;
+    background-image: none;
+    cursor: default;
+  }
+  select:not([multiple]):open {
+    border-radius: var(--control-radius);
+    border-color: ButtonText;
+    outline: 1px solid Highlight;
+  }
+}

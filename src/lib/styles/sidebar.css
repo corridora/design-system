@@ -1,0 +1,282 @@
+/* sidebar: base rules, then responsive overrides. */
+:root .sidebar {
+  --sidebar-hover: color-mix(in srgb, var(--site-yellow) 18%, var(--sidebar-background));
+  background: var(--sidebar-background);
+  color: var(--sidebar-link);
+}
+:root .brand small {
+  color: var(--palette-blue-200);
+}
+:root .nav-label {
+  color: var(--sidebar-heading);
+}
+:root .sidebar :is(button, a) {
+  color: var(--sidebar-link);
+}
+:root .sidebar :is(button, a) > svg:first-child {
+  color: var(--sidebar-icon);
+}
+:root .sidebar :is(button, a):hover {
+  background: var(--sidebar-hover);
+}
+/* Brand-yellow hover keeps each theme's navigation foreground. */
+:root .dashboard-sidebar :is(.nav-page, .flyout-page):hover:not(.active):not(:disabled):not([aria-disabled="true"]) {
+  background: var(--sidebar-hover);
+}
+/* Current page: brand raised pill (brand .sidenav a[aria-current]). */
+:root .sidebar.dashboard-sidebar :is(button, a).active,
+:root .sidebar.dashboard-sidebar :is(button, a).active:hover {
+  background: var(--sidebar-selected-background);
+  color: var(--sidebar-selected-ink);
+  box-shadow: var(--sidebar-selected-shadow);
+}
+:root .sidebar.dashboard-sidebar :is(button, a).active > svg:first-child {
+  color: var(--sidebar-selected-ink);
+}
+:root .sidebar-divider,
+:root .sidebar-bottom {
+  border-color: var(--sidebar-border);
+}
+:root .sidebar-bottom small {
+  color: var(--palette-blue-200);
+}
+.brand img {
+  width: 29px;
+  height: 29px;
+}
+.brand:hover {
+  color: inherit;
+}
+.nav-group {
+  margin-bottom: var(--space-6);
+}
+.sidebar nav a:not(.nav-page):not(.flyout-page) {
+  display: flex;
+  color: var(--sidebar-link);
+  text-decoration: none;
+  padding: 0 var(--sidebar-item-padding-inline);
+  border-radius: var(--radius);
+  font-size: var(--font-size-nav);
+  font-weight: var(--font-weight-label);
+}
+.sidebar nav a:hover,
+.sidebar nav a:focus-visible {
+  background: var(--sidebar-hover);
+  color: var(--sidebar-link-hover);
+}
+.sidebar nav a.is-selected {
+  background: var(--sidebar-selected-background);
+  color: var(--ink);
+  box-shadow: var(--sidebar-selected-shadow);
+}
+.sidebar :is(button, a):hover {
+  color: var(--sidebar-link-hover);
+}
+.sidebar {
+  overflow: auto;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: var(--sidebar-width);
+  gap: 2px;
+}
+.brand {
+  font-size: var(--font-size-h3);
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  padding: 0 10px 24px;
+  gap: 10px;
+}
+.brand b {
+  display: block;
+  color: var(--color-white);
+  font-size: var(--font-size-title);
+  letter-spacing: -0.03em;
+}
+.brand small {
+  display: block;
+  font-size: var(--font-size-meta);
+  margin-top: 4px;
+  white-space: nowrap;
+}
+/* Section heading (brand .sidenav .sec). */
+.nav-label {
+  font-size: var(--font-size-nested);
+  line-height: var(--line-height-caption);
+  letter-spacing: 0;
+  font-weight: var(--font-weight-label);
+  margin: 0;
+  padding: var(--sidebar-section-padding);
+}
+/* Item (brand .sidenav a). */
+.sidebar :is(button, a) {
+  border: 0;
+  background: none;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--sidebar-item-gap);
+  border-radius: var(--radius);
+  font-size: var(--font-size-nav);
+  font-weight: var(--font-weight-label);
+  padding: 0 var(--sidebar-item-padding-inline);
+  white-space: nowrap;
+  text-decoration: none;
+}
+/* A loading lock must not repaint the persistent navigation. */
+.sidebar :is(button, a):disabled {
+  opacity: 1;
+  cursor: wait;
+}
+.sidebar-divider {
+  border-top: 1px solid var(--sidebar-border);
+  margin: var(--space-3) var(--space-1) 0;
+}
+.sidebar .nav-group {
+  font-size: var(--font-size-nav);
+  font-weight: 600;
+  padding: 0 var(--sidebar-item-padding-inline);
+  margin-top: var(--space-2);
+  margin-bottom: 0;
+}
+.nav-group > svg:last-child {
+  margin-left: auto;
+}
+/* Expanded group header: the brand pack's quiet section label (brand .sidenav .sec),
+   still a button that opens and closes its group. */
+:root .sidebar:not(.collapsed) .nav-group {
+  font-size: var(--font-size-nested);
+  line-height: var(--line-height-caption);
+  font-weight: var(--font-weight-label);
+  color: var(--sidebar-heading);
+  margin-top: var(--space-2);
+}
+:root .sidebar:not(.collapsed) .nav-group:first-child {
+  margin-top: 0;
+}
+:root .sidebar:not(.collapsed) .nav-group > svg:first-child {
+  display: none;
+}
+:root .sidebar:not(.collapsed) .nav-group > svg:last-child {
+  color: var(--sidebar-icon);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+:root .sidebar:not(.collapsed) .nav-group:is(:hover, :focus-visible, [aria-expanded="false"]) > svg:last-child {
+  opacity: 1;
+}
+:root .sidebar:not(.collapsed) .nav-group:hover {
+  background: var(--sidebar-hover);
+  color: var(--sidebar-link);
+}
+.nav-children {
+  display: grid;
+  margin: 0 0 var(--space-1);
+}
+.nav-children :is(button, a) {
+  font-size: var(--font-size-nav);
+  padding: 0 var(--sidebar-item-padding-inline);
+  min-height: var(--sidebar-item-height);
+}
+.sidebar-bottom {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--sidebar-border);
+  padding: var(--space-3) var(--space-2) 0;
+  font-size: var(--font-size-ui);
+  gap: 2px;
+}
+.sidebar-bottom small {
+  display: block;
+  font-size: var(--font-size-nested);
+  margin-top: var(--space-1);
+}
+@media (min-width: 701px) {
+  :root .request-boundary:has(> .cx-shell) > .navigation-progress {
+    left: var(--sidebar-width);
+  }
+  :root .request-boundary:has(> .cx-shell > .shell-navigation > .dashboard-sidebar.collapsed) > .navigation-progress {
+    left: 55px;
+  }
+}
+@media (max-width: 900px) {
+  .sidebar {
+    padding-left: 12px;
+  }
+}
+@media (max-width: 650px) {
+  .sidebar {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .sidebar .brand {
+    width: 100%;
+    padding: 6px;
+  }
+  .sidebar .nav-label {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .sidebar.is-expanded {
+    display: flex;
+  }
+  .sidebar {
+    z-index: 50;
+    left: 0;
+    position: static;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .sidebar .brand {
+    width: 100%;
+    padding: 4px 8px 12px;
+  }
+  .sidebar .nav-label,
+  .sidebar-bottom,
+  .sidebar-divider,
+  .nav-group {
+    display: none;
+  }
+  .sidebar :is(button, a) {
+    font-size: var(--font-size-meta);
+    gap: 6px;
+    padding: 6px 8px;
+  }
+  .sidebar :is(button, a) svg {
+    width: 12px;
+  }
+  .sidebar .nav-group {
+    display: flex;
+    min-width: 110px;
+  }
+  .nav-children {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    margin: 0;
+  }
+  .sidebar .nav-group svg {
+    width: 14px;
+  }
+  .nav-children :is(button, a) {
+    padding: 6px 9px;
+  }
+}
+@media (min-width: 901px) {
+  :root[data-sidebar-collapsed="true"] {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+}

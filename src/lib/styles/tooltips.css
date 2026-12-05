@@ -1,0 +1,106 @@
+/* tooltips: base rules, then responsive overrides. */
+.cx-tooltip {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  vertical-align: middle;
+}
+/* Help (?) trigger: small and quiet so it never competes with the label it explains. */
+.cx-tooltip-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--help-icon-size);
+  min-width: var(--help-icon-size);
+  height: var(--help-icon-size);
+  min-height: var(--help-icon-size);
+  margin: 0;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-full);
+  background: transparent;
+  box-shadow: none;
+  color: var(--help-icon-ink);
+  font: inherit;
+  font-size: var(--font-size-meta);
+  font-weight: var(--font-weight-label);
+  line-height: 1;
+  cursor: default;
+  transition: color var(--duration-fast) var(--ease);
+}
+.cx-tooltip-trigger:hover,
+.cx-tooltip-trigger:focus-visible {
+  color: var(--help-icon-hover-ink);
+}
+.cx-tooltip-trigger:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* Brand tooltip: inverse ink fill, 500 12px/16px, 6px 8px, radius-md, shadow-md. */
+.cx-tooltip-popup {
+  position: fixed;
+  inset: auto;
+  z-index: 1100;
+  display: block;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--tooltip-radius);
+  background: var(--tooltip-bg);
+  color: var(--tooltip-ink);
+  box-shadow: var(--shadow);
+  font-family: var(--font-sans);
+  font-size: var(--tooltip-font-size);
+  font-weight: var(--font-weight-label);
+  line-height: var(--tooltip-line-height);
+  text-align: left;
+  white-space: normal;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.cx-tooltip-popup a {
+  color: inherit;
+  text-decoration: underline;
+}
+.cx-tooltip-popup[hidden] {
+  display: none !important;
+}
+.cx-tooltip-header {
+  display: block;
+  padding: var(--tooltip-padding);
+  border-bottom: 1px solid var(--tooltip-rule);
+  font-weight: 600;
+}
+.cx-tooltip-body {
+  display: block;
+  padding: var(--tooltip-padding);
+  white-space: pre-line;
+}
+.cx-tooltip-body.is-html {
+  white-space: normal;
+}
+.cx-tooltip-body > :first-child {
+  margin-top: 0;
+}
+.cx-tooltip-body > :last-child {
+  margin-bottom: 0;
+}
+.cx-tooltip-body :is(ul, ol) {
+  padding-left: 18px;
+}
+.cx-tooltip-body code {
+  font-family: var(--font-mono);
+}
+.cx-tooltip-footer {
+  display: block;
+  padding: var(--tooltip-padding);
+  border-top: 1px solid var(--tooltip-rule);
+  color: var(--tooltip-muted);
+  font-size: var(--font-size-meta);
+}
