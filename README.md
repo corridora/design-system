@@ -33,5 +33,5 @@ The split workspace uses the reviewed Waterfall candidate tarball in
 See [the release guide](RELEASE.md) for the local install procedure and future
 publishing steps.
 
-Publishing requires the Corridora license selection and asset rights review.
-Third-party attribution is recorded in [NOTICE.md](NOTICE.md).
+Corridora-authored source is licensed under the [MIT License](LICENSE).
+Third-party licenses and attribution are documented in [NOTICE.md](NOTICE.md).

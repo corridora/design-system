@@ -1,5 +1,8 @@
 # Third-party notices
 
+The [MIT License](LICENSE) covers Corridora-authored source. Third-party material
+retains its original licenses.
+
 Chat activity components adapt shadcn-svelte's Trace components. The attribution
 and MIT notice travel with the packaged source in
 `dist/design-system/chat-activity.NOTICE`.
