@@ -137,7 +137,7 @@ function replay() {
 
 {#if foundation.id === "color"}
   <section class="token-section" aria-label="Brand usage rules">
-    <div class="section-heading"><h3>V4 Signal · Echo</h3><p>Navy, signal yellow, and blue each have a job. Saira leads; Inter explains; JetBrains Mono aligns the data.</p></div>
+    <div class="section-heading"><h3>V4 Signal</h3><p>Navy, signal yellow, and blue each have a job. System sans-serif carries headings and interface text; system monospace aligns the data.</p></div>
     <dl class="brand-rules">
       {#each brandRules as rule}<div><dt>{rule.title}</dt><dd>{rule.description}</dd></div>{/each}
     </dl>
@@ -180,7 +180,7 @@ function replay() {
   <section class="token-section" aria-labelledby="type-families">
     <div class="section-heading">
       <h3 id="type-families">Typefaces</h3>
-      <p>Three families, each with one job. Weights listed are the ones the system ships.</p>
+      <p>System fonts follow your device. These examples show the CSS weights used for each role; their appearance depends on the fonts your operating system provides. No font downloads are required.</p>
     </div>
     <div class="font-grid">
       {#each fontFamilies as font}

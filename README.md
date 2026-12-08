@@ -1,6 +1,7 @@
 # Corridora design system
 
 Svelte 5 components, semantic tokens, themes, icons, and a local gallery.
+Typography uses system sans-serif and monospace fonts without font downloads.
 Applications own their page compositions, data loading, navigation, and account
 actions. Components accept the state and callbacks supplied by the application.
 

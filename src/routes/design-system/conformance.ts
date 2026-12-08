@@ -1,4 +1,6 @@
+import { components } from '../../gallery/catalog';
+
 export const conformance = {
   purpose: 'Explore shared components with synthetic examples',
-  components: ['Panel', 'DataTable', 'Tabs', 'StatusBadge', 'Button', 'Modal', 'ThemeSwitcher'],
+  components: components.map(component => component.name),
 } as const;

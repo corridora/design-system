@@ -31,8 +31,8 @@ export const foundations: Foundation[] = [
     id: "typography",
     name: "Typography",
     icon: "file",
-    description: "Saira for display, Inter for interface text, JetBrains Mono for code, and the shared type scale.",
-    keywords: "type font fonts saira inter jetbrains mono display heading body text scale size line height weight",
+    description: "System sans-serif for headings and interface text, system monospace for code, and the shared type scale.",
+    keywords: "type font fonts system sans serif monospace display heading body text scale size line height weight",
   },
   {
     id: "spacing",
@@ -176,38 +176,30 @@ export interface FontFamily {
   weights: number[];
 }
 
-const weightsFor = (family: string) =>
-  [...tokensSource.matchAll(/@font-face\s*\{([^}]*)\}/g)]
-    .map((match) => match[1])
-    .filter((body) => body.includes(`"${family}"`))
-    .map((body) => Number(/font-weight:\s*(\d+)/.exec(body)?.[1]))
-    .filter(Boolean)
-    .sort((a, b) => a - b);
-
 export const fontFamilies: FontFamily[] = [
   {
     token: "--font-display",
-    family: "Saira",
+    family: "System sans-serif",
     role: "Display",
     usage: "Page titles, hero and section headlines, stat numbers. Medium (500) by default with slight tracking; never for body copy.",
     specimen: "Find the cause, not the noise.",
-    weights: weightsFor("Saira"),
+    weights: [500, 600, 700],
   },
   {
     token: "--font-sans",
-    family: "Inter",
+    family: "System sans-serif",
     role: "Body & interface",
     usage: "All interface text: labels, controls, tables, body copy. 400 for reading, 500 for labels, 600–700 for emphasis.",
     specimen: "Every span, log and session in one thread.",
-    weights: weightsFor("Inter"),
+    weights: [400, 500, 600, 700],
   },
   {
     token: "--font-mono",
-    family: "JetBrains Mono",
+    family: "System monospace",
     role: "Code & data",
     usage: "Code, identifiers, attribute keys, trace IDs and eyebrow labels. Keep it to values people copy or compare.",
     specimen: "trace_id=4bf92f3577b34da6",
-    weights: weightsFor("JetBrains Mono"),
+    weights: [400, 500, 600],
   },
 ];
 
