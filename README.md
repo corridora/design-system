@@ -21,8 +21,9 @@ Projects using a custom foundation can import
 Account menu links and actions are opt-in. Supply an avatar URL directly when
 needed.
 
-Use a Node version allowed by `package.json`. Once the versioned Waterfall
-dependency is available, run `npm ci`, `npm run check`, and `npm run evals`.
+Use a Node version allowed by `package.json`. Run `npm ci`, `npm run check`,
+and `npm run evals`. The `@corridora/waterfall` dependency is installed from npm;
+no sibling checkout or separate Waterfall build is required.
 Start the local gallery with `npm run gallery`. Run `npm run build` and
 `npm pack` to validate the package. `npm run build:gallery` emits a separate
 static gallery in `dist-gallery/` for a static host or a Workers assets

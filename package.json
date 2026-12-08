@@ -1071,7 +1071,7 @@
     "svelte": "^5.57.3"
   },
   "dependencies": {
-    "@corridora/waterfall": "0.1.1",
+    "@corridora/waterfall": "0.1.2",
     "bits-ui": "2.22.0",
     "marked": "18.1.2",
     "sanitize-html": "2.18.1"
