@@ -1,7 +1,7 @@
 # Trace waterfall
 
-`TraceWaterfall` adapts Telescope's `@corridora/waterfall` presentation to
-OpenTelemetry spans. It imports the existing vendored waterfall stylesheet and
+`TraceWaterfall` adapts `@corridora/waterfall` presentation to
+OpenTelemetry spans. It imports `@corridora/waterfall/waterfall.css` from npm and
 uses its `wf-*` grid, ruler, overlays, scrubber, row controls, and `wb` bar styles.
 Svelte owns the span rows and disclosures; span data retains its original shape.
 
