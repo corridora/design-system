@@ -1,17 +1,7 @@
 /* Shared Corridora design tokens: Classic theme, restyled to Brand Pack V4 · Signal. */
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/inter-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("./fonts/inter-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("./fonts/inter-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("./fonts/inter-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Saira"; font-style: normal; font-weight: 500; font-display: swap; src: url("./fonts/saira-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Saira"; font-style: normal; font-weight: 600; font-display: swap; src: url("./fonts/saira-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Saira"; font-style: normal; font-weight: 700; font-display: swap; src: url("./fonts/saira-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("./fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("./fonts/jetbrains-mono-latin-600-normal.woff2") format("woff2"); }
 :root {
-  /* Brand pack V4 · Signal (Echo type). Added tokens; existing names keep their roles. */
-  --font-display: Saira, var(--font-sans);
+  /* Brand pack V4 · Signal with system typography. */
+  --font-display: var(--font-sans);
   --display-weight: 500;
   --display-track: 0.005em;
   --font-size-lead: 16px;
@@ -38,7 +28,7 @@
   --chart-5: #8792a2;
   --chart-callout: #ffd23f;
   --marketing-max-width: 1136px;
-  --panel-header-bg: var(--surface);
+  --panel-header-bg: var(--highlight);
   --panel-header-border: var(--line);
   --panel-header-ink: var(--ink);
 
@@ -109,8 +99,8 @@
   --filter-priority-width: 216px;
   --filter-priority-gap: 44px;
 
-  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-size-ui: 13px;
   --line-height-ui: 19px;
   --font-size-nested: 12px;

@@ -9,6 +9,3 @@ and MIT notice travel with the packaged source in
 
 The project uses the independently distributed Corridora Waterfall package.
 Its license and attribution are carried in that distribution.
-
-Bundled Inter, JetBrains Mono, and Saira fonts are distributed under the SIL
-Open Font License. See the corresponding notices in `licenses/`.

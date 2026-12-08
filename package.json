@@ -1054,8 +1054,7 @@
   },
   "files": [
     "dist",
-    "NOTICE.md",
-    "licenses"
+    "NOTICE.md"
   ],
   "scripts": {
     "dev": "vite --config vite.gallery.config.ts --host 127.0.0.1 --port 8111",

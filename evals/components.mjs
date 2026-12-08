@@ -15,4 +15,17 @@ const gallery = await readFile(new URL('../dist-gallery/design-system/index.html
 assert.match(gallery, /Corridora component gallery/);
 assert.match(gallery, /Fields and actions/);
 assert.doesNotMatch(gallery, /gravatar\.com|auth-api|app\.corridora\.ai/);
-console.log('Component isolation and static gallery smoke check passed.');
+
+// Use the actual library inventory, independently of the gallery registry. Every
+// component must be discoverable and have a working, prerendered live example.
+let count = 0;
+for (const entry of await readdir(new URL('../src/lib/design-system/', import.meta.url), { recursive: true, withFileTypes: true })) {
+  if (!entry.isFile() || !entry.name.endsWith('.svelte')) continue;
+  const name = entry.name.replace('.svelte', '');
+  assert.ok(gallery.includes(`href="/design-system/${name}/"`), `${name} is listed in the catalog`);
+  const preview = await readFile(new URL(`../dist-gallery/design-system/${name}/index.html`, import.meta.url), 'utf8');
+  assert.ok(preview.includes(`data-component-preview="${name}"`), `${name} has its own preview`);
+  assert.doesNotMatch(preview, /No preview is registered/, `${name} has a registered example`);
+  count++;
+}
+console.log(`Component isolation and gallery coverage passed for ${count} components.`);
