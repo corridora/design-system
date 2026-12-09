@@ -22,6 +22,10 @@ Projects using a custom foundation can import
 Account menu links and actions are opt-in. Supply an avatar URL directly when
 needed.
 
+Form fields accept `hintDisplay="tooltip"` to place help beside the label using
+the Tooltip component. Inline help remains the default; field descriptions remain
+available to assistive technology and validation errors remain visible.
+
 Use a Node version allowed by `package.json`. Run `npm ci`, `npm run check`,
 and `npm run evals`. The `@corridora/waterfall` dependency is installed from npm;
 no sibling checkout or separate Waterfall build is required.
