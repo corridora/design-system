@@ -9,7 +9,7 @@ function category(name: string) {
   if (/^(Marketing|Feature|Product|Blog|Cta|Plan|Pricing|Signup|Step|LinkCard|RequestWaterfall)/.test(name)) return 'Marketing and content';
   if (/^(Filter|VitalsFilter|AdvancedFilter|TokenFilter)/.test(name)) return 'Filters and tables';
   if (/^(Metric|Gauge|Distribution|Histogram|MixedChart|TimeSeries|Experience|TraceWaterfall|Har|SessionTraces)/.test(name)) return 'Metrics and telemetry';
-  if (/(Field|Form)$/.test(name) || /^(Auth|Calendar|Combobox|SearchInput)/.test(name)) return 'Forms and authentication';
+  if (/(Field|Form)$/.test(name) || /^(Auth|Calendar|Combobox|DestinationHeaders|SearchInput)/.test(name)) return 'Forms and authentication';
   return 'Layout and controls';
 }
 

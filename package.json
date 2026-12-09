@@ -202,6 +202,11 @@
       "svelte": "./dist/design-system/components/DataUpdating.svelte",
       "default": "./dist/design-system/components/DataUpdating.svelte"
     },
+    "./components/DestinationHeaders.svelte": {
+      "types": "./dist/design-system/components/DestinationHeaders.svelte.d.ts",
+      "svelte": "./dist/design-system/components/DestinationHeaders.svelte",
+      "default": "./dist/design-system/components/DestinationHeaders.svelte"
+    },
     "./components/DismissibleMessage.svelte": {
       "types": "./dist/design-system/components/DismissibleMessage.svelte.d.ts",
       "svelte": "./dist/design-system/components/DismissibleMessage.svelte",

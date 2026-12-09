@@ -38,3 +38,10 @@ See [the release guide](RELEASE.md) for package validation and publishing checks
 
 Corridora-authored source is licensed under the [MIT License](LICENSE).
 Third-party licenses and attribution are documented in [NOTICE.md](NOTICE.md).
+
+`DestinationHeaders` edits a bindable `rows: DestinationHeaderRow[]` list with
+add/remove controls, sensitive-value masking, and Keep/Replace for stored secrets.
+Supply the host's `hint`, `label`, `disabled`, and `maxHeaders` as needed. Hosts
+own serialization, validation, and storage; `sensitive` masks the input and does
+not itself encrypt or persist values. Stored `valueMode: 'keep'` rows should have
+an empty `value`; choosing Replace clears the value before editing.

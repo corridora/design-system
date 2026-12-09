@@ -29,6 +29,11 @@
   import type { FilterCondition, FilterTrimRange } from '../lib/design-system/filter-state';
 
   let { name }: { name: string } = $props();
+  let headers = $state<DS.DestinationHeaderRow[]>([
+    { key: 'Accept-Language', value: 'en-US', sensitive: false, valueMode: 'replace' },
+    { key: 'Authorization', value: '', sensitive: true, valueMode: 'keep' },
+  ]);
+  let requestHeaders = $state<DS.DestinationHeaderRow[]>([]);
   let message = $state('');
   let text = $state('Checkout');
   let number = $state(250);
@@ -59,6 +64,10 @@
     <DS.ButtonGroup align="start" label="Example actions"><DS.Button onclick={() => message = 'Saved.'}>Save</DS.Button><DS.Button onclick={() => message = 'Cancelled.'}>Cancel</DS.Button></DS.ButtonGroup>
   {:else if name === 'TextField'}
     {@render sampleField()}<DS.TextField label="Tooltip help" hint="A note beside the label." hintDisplay="tooltip"/>
+  {:else if name === 'DestinationHeaders'}
+    <DS.DestinationHeaders bind:rows={headers} hint="Synthetic destination: keep the stored secret or replace it with a new value."/>
+    <DS.DestinationHeaders label="Request headers" bind:rows={requestHeaders} maxHeaders={50} hint="Synthetic request headers. Values stay in this preview."/>
+    <DS.DestinationHeaders rows={[{ key: 'Accept', value: 'application/json', sensitive: false, valueMode: 'replace' }]} disabled label="Disabled headers"/>
   {:else if name === 'TextAreaField'}
     <DS.TextAreaField hint="Notes stay with this investigation." hintDisplay="tooltip" label="Investigation notes" bind:value={text} />
   {:else if name === 'NumberField'}
