@@ -1,11 +1,13 @@
 <script lang="ts">
-  let { id,name,label,checked=$bindable(false),value='1',hint='',error='',disabled=false,required=false,variant='checkbox',onchange }:
-    {id?:string;name?:string;label:string;checked?:boolean;value?:string;hint?:string;error?:string;disabled?:boolean;required?:boolean;variant?:'checkbox'|'switch';onchange?:(checked:boolean)=>void}=$props();
+  import Tooltip from './Tooltip.svelte';
+  let { id,name,label,checked=$bindable(false),value='1',hint='',hintDisplay='inline',error='',disabled=false,required=false,variant='checkbox',onchange }:
+    {id?:string;name?:string;label:string;checked?:boolean;value?:string;hint?:string;hintDisplay?:'inline'|'tooltip';error?:string;disabled?:boolean;required?:boolean;variant?:'checkbox'|'switch';onchange?:(checked:boolean)=>void}=$props();
   const uid=$props.id();const inputId=$derived(id??uid);
 </script>
-<div class="checkbox-field"><label for={inputId}><input id={inputId} {name} type="checkbox" {value} bind:checked {disabled} {required} onchange={(event)=>onchange?.(event.currentTarget.checked)} role={variant==='switch'?'switch':undefined}
+<div class="checkbox-field"><div class="label-row" class:with-help={hintDisplay === 'tooltip' && !!hint}><label for={inputId}><input id={inputId} {name} type="checkbox" {value} bind:checked {disabled} {required} onchange={(event)=>onchange?.(event.currentTarget.checked)} role={variant==='switch'?'switch':undefined}
   aria-invalid={!!error||undefined} aria-describedby={hint||error?`${inputId}-description`:undefined}/><span>{label}</span></label>
-  {#if hint||error}<small id={`${inputId}-description`} class:error={!!error} role={error?'alert':undefined}>{error||hint}</small>{/if}</div>
+  {#if hint && hintDisplay === 'tooltip'}<Tooltip content={hint} label={`About ${label}`}/>{/if}</div>
+  {#if hint||error}<small id={`${inputId}-description`} class:sr-only={!error && hintDisplay === 'tooltip'} class:error={!!error} role={error?'alert':undefined}>{error||hint}</small>{/if}</div>
 <style>
   /* Brand Pack V4 .check / .switch. */
   .checkbox-field {
@@ -15,6 +17,8 @@
     line-height: var(--line-height-control);
     color: var(--ink);
   }
+  .label-row { display: contents; }
+  .label-row.with-help { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
   label {
     display: flex;
     align-items: flex-start;

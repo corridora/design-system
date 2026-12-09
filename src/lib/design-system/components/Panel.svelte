@@ -68,8 +68,8 @@
     min-height: 0;
     margin: 0;
     padding: var(--space-2) var(--space-3);
-    border-bottom: 1px solid var(--line);
-    background: var(--surface-sunken);
+    border-bottom: 1px solid var(--panel-header-border);
+    background: var(--panel-header-bg);
     color: var(--ink);
   }
   .sub-panel-header h4 {

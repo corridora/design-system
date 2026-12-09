@@ -1,10 +1,12 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import Tooltip from "./Tooltip.svelte";
   let {
     id,
     label,
     showLabel = true,
     hint = "",
+    hintDisplay = "inline",
     error = "",
     required = false,
     children,
@@ -13,17 +15,27 @@
     label: string;
     showLabel?: boolean;
     hint?: string;
+    hintDisplay?: "inline" | "tooltip";
     error?: string;
     required?: boolean;
     children: Snippet;
   } = $props();
+  const tooltipHint = $derived(hintDisplay === "tooltip" && !!hint && !!label && showLabel);
 </script>
 
 <div class="form-field" class:invalid={!!error}>
-  {#if label}<label for={id} class:sr-only={!showLabel}
-    >{label}{#if required}<span aria-hidden="true"> *</span>{/if}</label
-  >{/if}{@render children()}
-  {#if hint}<small id={`${id}-hint`}>{hint}</small>{/if}{#if error}<small
+  {#if label}
+    {#if tooltipHint}
+      <div class="label-help">
+        <label for={id}>{label}{#if required}<span aria-hidden="true"> *</span>{/if}</label>
+        <Tooltip content={hint} label={`About ${label}`}/>
+      </div>
+    {:else}
+      <label for={id} class:sr-only={!showLabel}>{label}{#if required}<span aria-hidden="true"> *</span>{/if}</label>
+    {/if}
+  {/if}
+  {@render children()}
+  {#if hint}<small class:sr-only={tooltipHint} id={`${id}-hint`}>{hint}</small>{/if}{#if error}<small
       id={`${id}-error`}
       class="field-error"
       role="alert">{error}</small
@@ -38,6 +50,7 @@
     color: var(--ink);
     font-size: var(--font-size-ui);
   }
+  .label-help { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
   label {
     font-weight: var(--font-weight-label);
     line-height: var(--line-height-meta);

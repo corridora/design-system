@@ -1,6 +1,7 @@
 # Corridora design system
 
 Svelte 5 components, semantic tokens, themes, icons, and a local gallery.
+Typography uses system sans-serif and monospace fonts without font downloads.
 Applications own their page compositions, data loading, navigation, and account
 actions. Components accept the state and callbacks supplied by the application.
 
@@ -20,6 +21,10 @@ Projects using a custom foundation can import
 `@corridora/design-system/tokens.css` instead of the complete stylesheet.
 Account menu links and actions are opt-in. Supply an avatar URL directly when
 needed.
+
+Form fields accept `hintDisplay="tooltip"` to place help beside the label using
+the Tooltip component. Inline help remains the default; field descriptions remain
+available to assistive technology and validation errors remain visible.
 
 Use a Node version allowed by `package.json`. Run `npm ci`, `npm run check`,
 and `npm run evals`. The `@corridora/waterfall` dependency is installed from npm;

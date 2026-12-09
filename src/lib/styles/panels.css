@@ -163,8 +163,8 @@
   align-items: center;
   gap: var(--space-3);
   min-height: 0;
-  padding: var(--card-padding-block) var(--card-padding-inline) 0;
-  border-bottom: 0;
+  padding: var(--card-padding-block) var(--card-padding-inline);
+  border-bottom: 1px solid var(--panel-header-border);
 }
 :root .panel > header:not(.sub-panel-header) :is(h2, h3) {
   font-family: var(--font-sans);
