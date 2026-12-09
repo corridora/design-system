@@ -11,6 +11,7 @@
     value = $bindable(""),
     type = "text",
     hint = "",
+    hintDisplay = "inline",
     error = "",
     required = false,
     readonly = false,
@@ -34,6 +35,7 @@
     value?: string;
     type?: "text" | "email" | "password" | "url" | "tel" | "search";
     hint?: string;
+    hintDisplay?: "inline" | "tooltip";
     error?: string;
     required?: boolean;
     readonly?: boolean;
@@ -69,7 +71,7 @@
   }
 </script>
 
-<FormField id={inputId} {label} {showLabel} {hint} {error} {required}
+<FormField id={inputId} {label} {showLabel} {hint} {hintDisplay} {error} {required}
   ><div class="text-control">
     <input
       id={inputId}

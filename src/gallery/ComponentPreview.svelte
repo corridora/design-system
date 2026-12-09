@@ -58,15 +58,15 @@
   {:else if name === 'ButtonGroup'}
     <DS.ButtonGroup align="start" label="Example actions"><DS.Button onclick={() => message = 'Saved.'}>Save</DS.Button><DS.Button onclick={() => message = 'Cancelled.'}>Cancel</DS.Button></DS.ButtonGroup>
   {:else if name === 'TextField'}
-    {@render sampleField()}
+    {@render sampleField()}<DS.TextField label="Tooltip help" hint="A note beside the label." hintDisplay="tooltip"/>
   {:else if name === 'TextAreaField'}
-    <DS.TextAreaField label="Investigation notes" bind:value={text} />
+    <DS.TextAreaField hint="Notes stay with this investigation." hintDisplay="tooltip" label="Investigation notes" bind:value={text} />
   {:else if name === 'NumberField'}
-    <DS.NumberField label="Timeout" bind:value={number} min={0} unit="ms" />
+    <DS.NumberField hint="Maximum wait in milliseconds." hintDisplay="tooltip" label="Timeout" bind:value={number} min={0} unit="ms" />
   {:else if name === 'CheckboxField'}
-    <DS.CheckboxField label="Include successful requests" bind:checked /><DS.CheckboxField label="Enable notifications" variant="switch" />
+    <DS.CheckboxField hint="Include requests with successful HTTP responses." hintDisplay="tooltip" label="Include successful requests" bind:checked /><DS.CheckboxField label="Enable notifications" variant="switch" />
   {:else if name === 'SelectField'}
-    <DS.SelectField label="Service" options={fixture.options} bind:value={selected} />
+    <DS.SelectField hint="Choose the service to inspect." hintDisplay="tooltip" label="Service" options={fixture.options} bind:value={selected} />
   {:else if name === 'Combobox'}
     <DS.Combobox label="Service" options={fixture.options} bind:value={selected} clearable />
   {:else if name === 'SearchInput'}
@@ -82,7 +82,7 @@
   {:else if name === 'CalendarDateSelect'}
     <CalendarDateSelect label="Capture date" value={date} onchange={value => date = value} />
   {:else if name === 'FormField'}
-    <DS.FormField id="example-field" label="Service" hint="A host-provided input."><input id="example-field" bind:value={text} /></DS.FormField>
+    <DS.FormField id="example-field" label="Service" hint="A host-provided input." hintDisplay="tooltip"><input id="example-field" bind:value={text} /></DS.FormField>
   {:else if name === 'FormActions'}
     <form onsubmit={submitted}><DS.FormActions submitLabel="Save example" reset /></form>
   {:else if name === 'AuthCard'}
