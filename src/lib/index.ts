@@ -121,3 +121,5 @@ export { default as ModalLayout } from './design-system/ui/ModalLayout.svelte';
 export { default as Button } from './design-system/components/Button.svelte';
 export { default as Modal } from './design-system/components/Modal.svelte';
 export type { NavigationGroup, NavigationOption } from './design-system/navigation-types.js';
+export { default as DestinationHeaders } from './design-system/components/DestinationHeaders.svelte';
+export type { DestinationHeaderRow } from './design-system/components/DestinationHeaders.svelte';
