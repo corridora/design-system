@@ -1,5 +1,9 @@
 # @corridora/design-system
 
+## 1.0.2
+
+- Support full-title FeatureSection highlights that continue across wrapped lines.
+
 ## 1.0.2-rc.0
 
 - Add FeatureSection title highlights, including full titles that wrap across lines.
