@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - package-lock.json
+      - src/**
+      - public/**
+      - evals/**
+      - scripts/publish-package*.mjs
+      - .github/workflows/release.yml
+
+concurrency:
+  group: design-system-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.repository == 'corridora/design-system' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Install npm with trusted publishing support
+        run: npm install --global npm@11
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm run evals
+      - run: npm run build
+      - run: npm pack --dry-run
+      - run: npm run test:release
+      - name: Publish package with provenance
+        run: npm run release
+      - name: Upload static gallery
+        uses: actions/upload-artifact@v4
+        with:
+          name: design-system-gallery
+          path: dist-gallery
+          if-no-files-found: error
