@@ -28,7 +28,7 @@
   --chart-5: #8792a2;
   --chart-callout: #ffd23f;
   --marketing-max-width: 1136px;
-  --panel-header-bg: var(--highlight);
+  --panel-header-bg: var(--info-bg);
   --panel-header-border: var(--line);
   --panel-header-ink: var(--ink);
 
