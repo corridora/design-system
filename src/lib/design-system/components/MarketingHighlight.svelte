@@ -1,7 +1,7 @@
 <script lang="ts">
   // Hand-drawn highlighter stroke behind a phrase: ink density varies along the word,
   // heavier where the pen lands and lifts. Drawn with the signal token, no raster asset.
-  let { text, appearance = 'marker' }: { text: string; appearance?: 'marker' | 'text' } = $props();
+  let { text, appearance = 'marker', multiline = false }: { text: string; appearance?: 'marker' | 'text'; multiline?: boolean } = $props();
   const id = $props.id();
   // The stroke waits until the phrase is on screen, so a headline further down the page draws when it is read.
   let root = $state<HTMLElement>();
@@ -19,7 +19,7 @@
   });
 </script>
 
-<span class="marketing-highlight" data-appearance={appearance} data-motion={motion} bind:this={root}>{#if appearance === 'marker'}<svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+<span class="marketing-highlight" class:multiline data-appearance={appearance} data-motion={motion} bind:this={root}>{#if appearance === 'marker' && !multiline}<svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id={`${id}-ink`} x1="0" x2="1">
         <stop offset="0" style:stop-color="var(--marketing-highlight-ink)" stop-opacity="1" />
@@ -42,6 +42,14 @@
     white-space: nowrap;
   }
   .marketing-highlight[data-appearance='text'] { color: var(--marketing-highlight-ink); }
+  .marketing-highlight.multiline {
+    white-space: normal;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .marketing-highlight.multiline[data-appearance='marker'] {
+    background: linear-gradient(transparent 46%, var(--marketing-highlight-ink) 46%, var(--marketing-highlight-ink) 98%, transparent 98%);
+  }
   svg {
     position: absolute;
     z-index: -1;

@@ -1,5 +1,10 @@
 # @corridora/design-system
 
+## 1.0.2-rc.0
+
+- Add FeatureSection title highlights, including full titles that wrap across lines.
+- Keep the marketing highlight on each line of long section headings.
+
 ## 1.0.1
 
 - Promote superscript checkbox tooltip hints and StatusBadge progress support to stable.

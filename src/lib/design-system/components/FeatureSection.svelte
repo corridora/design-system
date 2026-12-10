@@ -1,12 +1,14 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import MarketingTextLink from './MarketingTextLink.svelte';
+  import MarketingHighlight from './MarketingHighlight.svelte';
   import { reveal } from '../reveal.js';
   import type { MarketingLink } from '../marketing.js';
   let {
     id,
     eyebrow = '',
     title,
+    highlight = '',
     description = '',
     tone = 'default',
     layout = 'stacked',
@@ -17,6 +19,8 @@
     children,
   }: {
     id?: string; eyebrow?: string; title: string | readonly string[];
+    /** Phrase in the title to highlight, including the entire title. */
+    highlight?: string;
     /** A string, or lines rendered with line breaks. */
     description?: string | readonly string[];
     /** signal adds a bold yellow marketing band; product examples keep their own surface tokens. */
@@ -32,13 +36,17 @@
   const headingId = $props.id();
   const lines = $derived(typeof title === 'string' ? [title] : title);
   const descriptionLines = $derived(typeof description === 'string' ? (description ? [description] : []) : description);
+  const split = (line: string) => {
+    const at = highlight ? line.indexOf(highlight) : -1;
+    return at < 0 ? null : [line.slice(0, at), line.slice(at + highlight.length)];
+  };
 </script>
 
 {#snippet heading()}
   <header data-layout={layout}>
     <div>
       {#if eyebrow}<p class="feature-eyebrow">{eyebrow}</p>{/if}
-      <h2 id={`${headingId}-title`}>{#each lines as line, index}{#if index > 0}<br>{/if}{line}{/each}</h2>
+      <h2 id={`${headingId}-title`}>{#each lines as line, index}{@const parts = split(line)}{#if index > 0}<br>{/if}{#if parts}{parts[0]}<MarketingHighlight text={highlight} multiline/>{parts[1]}{:else}{line}{/if}{/each}</h2>
     </div>
     {#if descriptionLines.length}<p class="feature-description">{#each descriptionLines as line, index}{#if index > 0}<br>{/if}{line}{/each}</p>{/if}
   </header>
