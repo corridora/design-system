@@ -1,5 +1,10 @@
 # @corridora/design-system
 
+## 1.0.1
+
+- Promote superscript checkbox tooltip hints and StatusBadge progress support to stable.
+- Correct the Waterfall lockfile integrity so clean registry installs succeed.
+
 ## 1.0.1-rc.0
 
 - Render checkbox tooltip hints as superscript help icons beside the label.
