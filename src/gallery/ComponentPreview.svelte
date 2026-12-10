@@ -118,6 +118,7 @@
     <DS.ThemeSwitcher />
   {:else if name === 'StatusBadge'}
     <div class="row"><DS.StatusBadge tone="good" label="Healthy" /><DS.StatusBadge tone="warning" label="Slow" /><DS.StatusBadge tone="critical" label="Error" /><DS.StatusBadge label="Unknown" /></div>
+    <div class="row"><div>With progress</div><DS.StatusBadge tone="good" label="Healthy" progress={true} /><DS.StatusBadge tone="warning" label="Slow" progress={true} /><DS.StatusBadge tone="critical" label="Error" progress={true} /><DS.StatusBadge label="Unknown" progress={true} /></div>
   {:else if name === 'DataUpdating'}
     <DataUpdating label="Updating synthetic data" />
   {:else if name === 'DismissibleMessage'}
