@@ -1,5 +1,10 @@
 # @corridora/design-system
 
+## 1.0.1-rc.0
+
+- Render checkbox tooltip hints as superscript help icons beside the label.
+- Include the `StatusBadge` progress prop and animation for running and uploading states.
+
 ## 0.1.1-rc.0
 
 - Prepare the first registry prerelease with repository metadata and npm provenance.

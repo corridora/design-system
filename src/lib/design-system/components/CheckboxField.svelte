@@ -6,7 +6,7 @@
 </script>
 <div class="checkbox-field"><div class="label-row" class:with-help={hintDisplay === 'tooltip' && !!hint}><label for={inputId}><input id={inputId} {name} type="checkbox" {value} bind:checked {disabled} {required} onchange={(event)=>onchange?.(event.currentTarget.checked)} role={variant==='switch'?'switch':undefined}
   aria-invalid={!!error||undefined} aria-describedby={hint||error?`${inputId}-description`:undefined}/><span>{label}</span></label>
-  {#if hint && hintDisplay === 'tooltip'}<Tooltip content={hint} label={`About ${label}`}/>{/if}</div>
+  {#if hint && hintDisplay === 'tooltip'}<sup class="hint-help"><Tooltip content={hint} label={`About ${label}`}/></sup>{/if}</div>
   {#if hint||error}<small id={`${inputId}-description`} class:sr-only={!error && hintDisplay === 'tooltip'} class:error={!!error} role={error?'alert':undefined}>{error||hint}</small>{/if}</div>
 <style>
   /* Brand Pack V4 .check / .switch. */
@@ -18,7 +18,15 @@
     color: var(--ink);
   }
   .label-row { display: contents; }
-  .label-row.with-help { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+  .label-row.with-help { display: flex; align-items: flex-start; gap: var(--space-1); min-width: 0; }
+  .hint-help {
+    position: relative;
+    top: -0.25em;
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: inherit;
+    line-height: 1;
+  }
   label {
     display: flex;
     align-items: flex-start;
