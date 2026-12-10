@@ -9,6 +9,11 @@ panels can remain open for comparison without blocking the waterfall or changing
 inline expansion. Each panel has General, Network timing, Request, and Response
 tabs. General is selected initially. Request and Response each show their headers
 first, followed by their body in the same scrollable tab.
+Copy icons beside values copy their displayed text, preserving line breaks and
+timing units. Captured text bodies copy their displayed formatting; HTML previews
+copy only the visible sanitized text. Missing values and redaction-only placeholders
+do not offer copying. Buttons support keyboard activation, show success or retry
+feedback, and announce the result without changing focus or opening another panel.
 The heading shows the URL path limited to 32 characters. The shared `Tooltip`
 shows the full URL on hover or title focus. Drag a panel by its header to move
 it independently, or focus its title and use arrow keys (Shift for larger
