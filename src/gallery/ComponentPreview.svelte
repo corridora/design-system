@@ -281,7 +281,7 @@
   {:else if name === 'ProductPreviewWindow'}
     <DS.ProductPreviewWindow breadcrumbLabel="Workspace" title="Checkout investigation" steps={fixture.steps} caption="Illustrative preview" />
   {:else if name === 'FeatureSection'}
-    <DS.FeatureSection title="Evidence in context" description="Follow the request through each service." spacing="sm">{@render sampleCard()}</DS.FeatureSection>
+    <DS.FeatureSection title="Evidence in context" highlight="Evidence in context" description="Follow the request through each service." spacing="sm">{@render sampleCard()}</DS.FeatureSection>
   {:else if name === 'FeatureGrid'}
     <DS.FeatureGrid columns={2}><DS.FeatureCard title="Capture" description="Record the request." /><DS.FeatureCard title="Investigate" description="Compare supporting evidence." /></DS.FeatureGrid>
   {:else if name === 'FeatureCard'}
