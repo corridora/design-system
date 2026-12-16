@@ -26,6 +26,11 @@ Form fields accept `hintDisplay="tooltip"` to place help beside the label using
 the Tooltip component. Inline help remains the default; field descriptions remain
 available to assistive technology and validation errors remain visible.
 
+Metric-card status pills collapse to their colored indicator when the full label
+would crowd the metric name, and expand again when space returns. The status tone
+stays unchanged. Hover or focus the compact pill to read its full status.
+`StatusBadge` also accepts `collapsed` for explicitly constrained placements.
+
 Use a Node version allowed by `package.json`. Run `npm ci`, `npm run check`,
 and `npm run evals`. The `@corridora/waterfall` dependency is installed from npm;
 no sibling checkout or separate Waterfall build is required.
