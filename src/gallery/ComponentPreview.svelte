@@ -177,6 +177,9 @@
     <TokenFilterInput schema={fixture.schema} {filters} onadd={async condition => { filters = [...filters, { key: condition.key, label: condition.key, value: String(condition.value) }]; return true; }} onremove={async key => { filters = filters.filter(filter => filter.key !== key); return true; }} onclear={async () => { filters = []; return true; }} />
   {:else if name === 'MetricCard'}
     {@render sampleCard()}
+    <div class="metric-overflow-example">
+      <DS.MetricCard metric={{ label: 'Largest Contentful Paint', value: '3.2 s', description: 'Synthetic page load', tone: 'warning', statusLabel: 'Needs improvement' }} showChart={false}/>
+    </div>
   {:else if name === 'MetricCardGroup'}
     <DS.MetricCardGroup metrics={[fixture.metric, { ...fixture.metric, label: 'Success rate', value: '99.8%' }]} />
   {:else if name === 'GaugeCard'}
@@ -316,6 +319,7 @@
 
 <style>
   .preview { min-width: 0; display: grid; gap: var(--space-4); }
+  .metric-overflow-example { width: min(100%, 260px); }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
   .messages { list-style: none; margin: 0; padding: 0; }
   .shell-preview { position: relative; isolation: isolate; min-height: 28rem; transform: translateZ(0); overflow: hidden; border: 1px solid var(--line); }
