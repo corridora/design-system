@@ -1,5 +1,11 @@
 # @corridora/design-system
 
+## 1.0.3-rc.0
+
+- Collapse metric status pills when their labels would crowd the metric name.
+- Preserve status colors and expose compact labels through focusable tooltips.
+- Restore full status labels when the card has enough space.
+
 ## 1.0.2
 
 - Support full-title FeatureSection highlights that continue across wrapped lines.
