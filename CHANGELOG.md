@@ -1,5 +1,10 @@
 # @corridora/design-system
 
+## 1.0.3
+
+- Keep crowded metric status pills compact without changing their colors.
+- Restore full labels when space is available and retain accessible status tooltips.
+
 ## 1.0.3-rc.0
 
 - Collapse metric status pills when their labels would crowd the metric name.
