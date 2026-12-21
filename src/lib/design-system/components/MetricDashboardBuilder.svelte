@@ -89,8 +89,6 @@
   <Panel title="Dashboard" subtitle="Build charts from the loaded observations, then arrange them into a dashboard. Each panel retains its settings and fixed time bounds.">
     {#snippet actions()}
       <StatusBadge label={dirty ? 'Unsaved changes' : 'No unsaved changes'} tone={dirty ? 'warning' : 'neutral'}/>
-      <button type="button" bind:this={addButton} class="btn-secondary btn-sm" disabled={blocked || !!editor || atLimit} onclick={() => void openEditor()}>Add chart</button>
-      {#if onsave}<button type="button" class="btn-secondary btn-sm" disabled={blocked || !!editor || invalid || !dirty} onclick={() => void save()}>{saving ? 'Saving…' : saveLabel}</button>{/if}
     {/snippet}
     <div class="dashboard-fields">
       <TextField label="Dashboard name" bind:value={() => value.title, title => value = {...value,title}} maxlength={100} disabled={blocked || !!editor}/>
@@ -98,8 +96,10 @@
     </div>
     {#snippet footer()}
       <span>{value.panels.length} / {METRIC_DASHBOARD_PANEL_LIMIT} panels · Fixed time range · {dataset.source ?? 'Loaded metric observations'}</span>
+      <button type="button" bind:this={addButton} class="btn-secondary" disabled={blocked || !!editor || atLimit} onclick={() => void openEditor()}>Add chart</button>
       <button type="button" disabled={blocked || !!editor || !dirty} onclick={() => {value=copyMetricDashboard(baseline);removed=null;saveError='';feedback='Dashboard changes discarded.';}}>Discard dashboard changes</button>
       {#if removed}<button type="button" disabled={blocked || !!editor || atLimit} onclick={undoRemove}>Undo remove</button>{/if}
+      {#if onsave}<button type="button" class="btn-secondary" disabled={blocked || !!editor || invalid || !dirty} onclick={() => void save()}>{saving ? 'Saving…' : saveLabel}</button>{/if}
     {/snippet}
   </Panel>
   {#if !value.title.trim()}<p role="status">Enter a dashboard name before saving.</p>{/if}

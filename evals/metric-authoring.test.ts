@@ -465,13 +465,17 @@ describe('dashboard composition', () => {
     await fireEvent.click(screen.getByRole('button',{name:'Add formula input'}));
     expect(screen.getByRole('combobox',{name:'Input metric 1'})).toBeTruthy();
   });
-  it('restores a dashboard saved by the local gallery host', async () => {
-    localStorage.setItem('corridora-gallery:metric-dashboard:v1',JSON.stringify(dashboard()));
+  it('keeps gallery changes as a discardable draft without a browser-save action', async () => {
     render(MetricDashboardPreview);
-    await screen.findByText('Restored the dashboard saved in this browser.');
-    expect((screen.getByRole('textbox',{name:'Dashboard name'}) as HTMLInputElement).value).toBe('Services');
-    expect(panelRegions()).toHaveLength(2);
-    localStorage.clear();
+    expect(screen.queryByRole('button',{name:'Save in this browser'})).toBeNull();
+    expect((screen.getByRole('textbox',{name:'Dashboard name'}) as HTMLInputElement).value).toBe('Service health');
+    await fireEvent.input(screen.getByRole('textbox',{name:'Dashboard name'}),{target:{value:'Draft name'}});
+    expect(screen.getByText('Unsaved changes')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button',{name:'Discard dashboard changes'}));
+    expect((screen.getByRole('textbox',{name:'Dashboard name'}) as HTMLInputElement).value).toBe('Service health');
+    expect(screen.getByText('No unsaved changes')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button',{name:'Add chart'}));
+    expect(screen.getByRole('dialog',{name:'Untitled widget'})).toBeTruthy();
   });
   it('retains filter, grouping, trim, and axis drafts across the dedicated modal tabs', async () => {
     const onaddtodashboard=vi.fn();
