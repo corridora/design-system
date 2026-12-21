@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/sve
 import MetricDashboardBuilder from '../src/lib/design-system/components/MetricDashboardBuilder.svelte';
 import MetricChartBuilder from '../src/lib/design-system/components/MetricChartBuilder.svelte';
 import MetricVisualizationPicker from '../src/lib/design-system/components/MetricVisualizationPicker.svelte';
+import MetricChartPreview from '../src/lib/design-system/components/MetricChartPreview.svelte';
 import MetricDashboardPreview from '../src/gallery/MetricDashboardPreview.svelte';
 import { createMetricChartConfig, prepareMetricChart, parseMetricChartConfig, metricChartDependencies, metricChartConfigErrors, metricChartFormulaError } from '../src/lib/design-system/metric-chart';
 import { copyMetricDashboard, createMetricDashboard, parseMetricDashboard, METRIC_DASHBOARD_PANEL_LIMIT, type MetricDashboardDefinition } from '../src/lib/design-system/metric-dashboard';
@@ -15,6 +16,83 @@ function dashboard(): MetricDashboardDefinition {
   }))};
 }
 const panelRegions = () => screen.queryAllByRole('region',{name:/^Dashboard panel:/});
+
+describe('metric data table pagination', () => {
+  function chart() {
+    const value=createMetricChartConfig(dataset); value.intervalSeconds=300;
+    return {value,model:prepareMetricChart(dataset,value)};
+  }
+  it('keeps the chart frame and zoom while paging through every table row', async () => {
+    const {container}=render(MetricChartPreview,chart());
+    const plot=container.querySelector('.plot-frame')!;
+    await fireEvent.click(screen.getByRole('button',{name:'Zoom in'}));
+    await fireEvent.click(screen.getByRole('tab',{name:'Data table'}));
+    expect(container.querySelector('.plot-frame')).toBe(plot);
+    expect((plot as HTMLElement).inert).toBe(true);
+    expect(screen.queryByRole('button',{name:'Zoom in'})).toBeNull();
+    const table=screen.getByRole('table',{name:'Metric chart bucket data'});
+    expect(within(table).getAllByRole('row')).toHaveLength(5);
+    expect(screen.getByText('Page 1 of 9')).toBeTruthy();
+    expect((screen.getByRole('button',{name:'Previous page'}) as HTMLButtonElement).disabled).toBe(true);
+    const records=new Set<string>();
+    for (let page=0;page<9;page++) {
+      table.querySelectorAll('tbody tr').forEach(row=>records.add(row.textContent!));
+      if(page<8)await fireEvent.click(screen.getByRole('button',{name:'Next page'}));
+    }
+    expect(records.size).toBe(36);
+    expect(screen.getByText('Page 9 of 9')).toBeTruthy();
+    expect((screen.getByRole('button',{name:'Next page'}) as HTMLButtonElement).disabled).toBe(true);
+    await fireEvent.click(screen.getByRole('tab',{name:'Chart'}));
+    expect(container.querySelector('.plot-frame')).toBe(plot);
+    expect((plot as HTMLElement).inert).toBe(false);
+    expect((screen.getByRole('button',{name:'Zoom out'}) as HTMLButtonElement).disabled).toBe(false);
+    await fireEvent.click(screen.getByRole('tab',{name:'Data table'}));
+    expect(screen.getByText('Page 9 of 9')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button',{name:'First page'}));
+    expect(screen.getByText('Page 1 of 9')).toBeTruthy();
+  });
+  it('fits rows to the available height and keeps the current records reachable after resize or isolation', async () => {
+    const OriginalObserver=globalThis.ResizeObserver;
+    const bounds=Element.prototype.getBoundingClientRect;
+    let availableHeight=382, scrollbarHeight=0;
+    const observers:{callback:()=>void;targets:Element[]}[]=[];
+    vi.stubGlobal('ResizeObserver',class {
+      targets:Element[]=[];
+      constructor(callback:()=>void){observers.push({callback,targets:this.targets});}
+      observe(target:Element){this.targets.push(target);}
+      unobserve(){}
+      disconnect(){}
+    });
+    const height=vi.spyOn(HTMLElement.prototype,'clientHeight','get').mockImplementation(function(){
+      return this.classList.contains('table-viewport')?availableHeight:this.classList.contains('table-wrap')?availableHeight-2-scrollbarHeight:0;
+    });
+    const rect=vi.spyOn(Element.prototype,'getBoundingClientRect').mockImplementation(function(){
+      return ['THEAD','TR'].includes(this.tagName)?{...bounds.call(this),height:40}:bounds.call(this);
+    });
+    try {
+      render(MetricChartPreview,chart());
+      await fireEvent.click(screen.getByRole('tab',{name:'Data table'}));
+      await screen.findByText('Page 1 of 5');
+      await fireEvent.click(screen.getByRole('button',{name:'Last page'}));
+      expect(screen.getByText('Page 5 of 5')).toBeTruthy();
+      availableHeight=222;
+      observers.filter(observer=>observer.targets.some(target=>target.classList.contains('table-viewport'))).forEach(observer=>observer.callback());
+      await screen.findByText('Page 9 of 9');
+      const table=screen.getByRole('table',{name:'Metric chart bucket data'});
+      expect(within(table).getAllByRole('row')).toHaveLength(5);
+      availableHeight=242; scrollbarHeight=15;
+      observers.filter(observer=>observer.targets.some(target=>target.classList.contains('table-viewport'))).forEach(observer=>observer.callback());
+      await screen.findByText('Page 9 of 9');
+      expect(within(table).getAllByRole('row')).toHaveLength(5);
+      await fireEvent.click(screen.getAllByRole('button',{name:/^Show only /})[0]);
+      await screen.findByText('Page 3 of 3');
+      expect(within(table).getAllByRole('row')).toHaveLength(5);
+      expect((screen.getByRole('button',{name:'Next page'}) as HTMLButtonElement).disabled).toBe(true);
+    } finally {
+      height.mockRestore(); rect.mockRestore(); vi.stubGlobal('ResizeObserver',OriginalObserver);
+    }
+  });
+});
 
 describe('dashboard restoration', () => {
   it('round-trips settings, filters, layout, and fixed bounds without observations or aliasing', () => {

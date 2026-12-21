@@ -1,6 +1,7 @@
 import { components } from '../../gallery/catalog';
 
 export const conformance = {
+  metricTableHeight: 'Chart and data-table tabs share the same responsive visualization height. Table pages fit the available space, with bounded first/previous/next/last controls and a stable final page height.',
   computedMetrics: 'Computed series have independent metric inputs, exact-name entry beyond the loaded catalog, unique editable aliases, alias-based arithmetic, and saved-state restoration. Missing observations remain explicit gaps; formula-only inputs are not plotted.',
   metricAuthoring: 'Visual chart selection, host-owned applied-chart promotion, editable dashboard panels, keyboard-accessible ordering and resizing, removal undo, and a browser-local gallery save with failure recovery. Library components do not fetch or persist dashboards.',
   metricStatus: 'Metric-card status pills collapse only when the header would overflow or truncate the metric name, retaining their tone and a focusable full-label tooltip; they expand when space returns.',
