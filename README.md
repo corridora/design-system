@@ -138,7 +138,9 @@ capacity input is absent from the loaded catalog.
 The chart's Data table tab keeps the same responsive visualization height,
 including on the final page. Rows per page fit the measured header, row height,
 and available space; additional buckets are reached with the table pager.
-Switching tabs preserves chart zoom and the table page. Resizing keeps the
+Zoom and pan controls are hidden by default; charts show the full loaded time
+range and retain pointer and keyboard value inspection. Hosts can opt in with
+`MetricChartPlot`'s `showZoomControls` prop. Switching tabs preserves the table page. Resizing keeps the
 current records on a reachable page, and hiding series clamps pagination to the
 remaining rows.
 Chart and data-table headers match their containing panel header's height,

@@ -1,6 +1,7 @@
 import { components } from '../../gallery/catalog';
 
 export const conformance = {
+  metricZoomControls: 'Chart previews and dashboard plots hide zoom and pan controls by default and show the full queried time range, retaining pointer and keyboard value inspection.',
   metricAxisHints: 'Left/right axis minimum and maximum fields show Blank: automatic in label-adjacent tooltips while retaining accessible input descriptions.',
   widgetEditorModal: 'Add/Edit opens a wide native modal named for the widget. General, Filter, Group & Sort, Trim, Chart Axes, Formula, and Preview tabs are pinned below the header and expose their controls directly, retaining draft inputs. Save/Cancel stays fixed in the footer. Saving applies the widget to the dashboard draft; cancellation discards edits and restores trigger focus.',
   dashboardHeaderActions: 'The Dashboard header contains only the unsaved-status indicator. Add chart sits immediately before Discard dashboard changes in the footer. Chart Edit uses shared compact outline styling; panel operations use the shared searchable combobox.',
