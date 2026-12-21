@@ -15,7 +15,7 @@
     onconfigchange?: (config: MetricChartConfig) => void;
   } = $props();
   const errors = $derived(metricChartConfigErrors(panel.config,dataset));
-  const scopeMismatch = $derived(panel.from !== dataset.from || panel.to !== dataset.to);
+  const scopeMismatch = $derived(panel.config.timeRange === undefined && (panel.from !== dataset.from || panel.to !== dataset.to));
   const model = $derived(errors.length || scopeMismatch ? null : prepareMetricChart(dataset,panel.config));
   let display = $state(untrack(() => copyMetricChartConfig(panel.config)));
   let action = $state('');

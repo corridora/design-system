@@ -3,6 +3,20 @@ import { groupFilterConditions, type FilterCondition } from './filter-state';
 export type MetricChartAggregation = 'avg' | 'sum' | 'min' | 'max' | 'last' | 'count' | 'p50' | 'p75' | 'p90' | 'p95' | 'p99';
 export type MetricChartReduction = 'avg' | 'sum' | 'min' | 'max' | 'last';
 export type MetricChartAxis = 'left' | 'right';
+export type MetricChartTimeRange = '1m' | '5m' | '15m' | '30m' | '1h' | '3h' | '6h' | '12h' | '24h' | '7d' | '30d';
+export const METRIC_CHART_TIME_RANGES: {value:MetricChartTimeRange;label:string;milliseconds:number}[] = [
+  {value:'1m',label:'Last 1 minute',milliseconds:60_000},
+  {value:'5m',label:'Last 5 minutes',milliseconds:300_000},
+  {value:'15m',label:'Last 15 minutes',milliseconds:900_000},
+  {value:'30m',label:'Last 30 minutes',milliseconds:1_800_000},
+  {value:'1h',label:'Last 1 hour',milliseconds:3_600_000},
+  {value:'3h',label:'Last 3 hours',milliseconds:10_800_000},
+  {value:'6h',label:'Last 6 hours',milliseconds:21_600_000},
+  {value:'12h',label:'Last 12 hours',milliseconds:43_200_000},
+  {value:'24h',label:'Last 24 hours',milliseconds:86_400_000},
+  {value:'7d',label:'Last 7 days',milliseconds:604_800_000},
+  {value:'30d',label:'Last 30 days',milliseconds:2_592_000_000},
+];
 export interface MetricChartDefinition {
   name: string;
   label?: string;
@@ -47,6 +61,8 @@ export interface MetricChartFormulaInput {
 }
 export interface MetricChartConfig {
   version: 1;
+  /** Rolling window ending at dataset.to. Omitted in legacy fixed-range views. */
+  timeRange?: MetricChartTimeRange;
   metrics: string[];
   conditions: FilterCondition[];
   aggregation: MetricChartAggregation;
@@ -117,7 +133,9 @@ export const metricChartColors = [
 export function createMetricChartConfig(dataset: MetricChartDataset, selected?: string): MetricChartConfig {
   const metric = selected ? dataset.metrics.find(metric => metric.name === selected) : dataset.metrics[0];
   const units = [...new Set(dataset.metrics.map(metric => metric.unit))];
+  const timeRange = metricChartRelativeRange(dataset);
   return {
+    ...(timeRange ? {timeRange} : {}),
     version: 1, metrics: metric ? [metric.name] : [], conditions: [],
     aggregation: metric?.type === 'histogram' ? 'p95' : 'avg', intervalSeconds: 0,
     groupBy: dataset.dimensions.some(dimension => dimension.key === 'service.name') ? ['service.name'] : [],
@@ -129,6 +147,16 @@ export function createMetricChartConfig(dataset: MetricChartDataset, selected?: 
   };
 }
 export const copyMetricChartConfig = (config: MetricChartConfig): MetricChartConfig => JSON.parse(JSON.stringify(config));
+export function metricChartRelativeRange(dataset: Pick<MetricChartDataset,'from'|'to'>): MetricChartTimeRange | undefined {
+  return METRIC_CHART_TIME_RANGES.find(range => range.milliseconds === dataset.to-dataset.from)?.value;
+}
+/** Hosts supply the query end time; no wall clock or network access is needed to render. */
+export function metricChartTimeBounds(dataset: Pick<MetricChartDataset,'from'|'to'>, config: Pick<MetricChartConfig,'timeRange'>): {from:number;to:number} {
+  if (config.timeRange === undefined) return {from:dataset.from,to:dataset.to};
+  const range = METRIC_CHART_TIME_RANGES.find(range => range.value === config.timeRange);
+  if (!range) throw new Error('Choose a predefined relative time range.');
+  return {from:dataset.to-range.milliseconds,to:dataset.to};
+}
 export function metricChartFormulaInputs(config: MetricChartConfig): MetricChartFormulaInput[] {
   return config.formula.inputs ?? config.metrics.map((metric,index) => ({metric,alias:String.fromCharCode(65+index)}));
 }
@@ -154,6 +182,12 @@ export function parseMetricChartConfig(serialized: string, dataset: MetricChartD
   const raw: unknown = JSON.parse(serialized);
   if (!object(raw) || raw.version !== 1) throw new Error('This chart configuration is not supported.');
   const config = createMetricChartConfig(dataset);
+  if (raw.timeRange === undefined) delete config.timeRange;
+  else {
+    const range = METRIC_CHART_TIME_RANGES.find(range => range.value === raw.timeRange);
+    if (!range) throw new Error('Choose a predefined relative time range.');
+    config.timeRange = range.value;
+  }
   const metrics = new Set(dataset.metrics.map(metric => metric.name));
   const dimensions = new Set(dataset.dimensions.map(dimension => dimension.key));
   if (Array.isArray(raw.metrics)) config.metrics = [...new Set(raw.metrics.filter((name): name is string => typeof name === 'string' && metrics.has(name)))].slice(0, 12);
@@ -260,6 +294,7 @@ export function metricChartUnit(metric: MetricChartDefinition, config: MetricCha
 }
 export function metricChartConfigErrors(config: MetricChartConfig, dataset: MetricChartDataset): string[] {
   const errors: string[] = [];
+  if (config.timeRange !== undefined && !METRIC_CHART_TIME_RANGES.some(range => range.value === config.timeRange)) errors.push('Choose a predefined relative time range.');
   const selected = dataset.metrics.filter(metric => config.metrics.includes(metric.name));
   const formulaInputs = metricChartFormulaInputs(config);
   if (!config.metrics.length && !(config.formula.enabled && formulaInputs.length)) errors.push('Select at least one metric or add a computed metric input.');
@@ -322,6 +357,8 @@ function transformedObservations(observations: MetricChartObservation[], transfo
 }
 
 export function prepareMetricChart(dataset: MetricChartDataset, config: MetricChartConfig): MetricChartModel {
+  const loadedFrom = dataset.from, loadedTo = dataset.to;
+  dataset = {...dataset,...metricChartTimeBounds(dataset,config)};
   const span = Math.max(1, (dataset.to - dataset.from) / 1000);
   const automatic = [1, 5, 10, 30, 60, 300, 900, 1800, 3600, 21_600, 86_400, 604_800].find(step => span / step <= 180) ?? Math.ceil(span / 180);
   // Cap work even when a shared view requests a one-second interval over a month.
@@ -403,6 +440,7 @@ export function prepareMetricChart(dataset: MetricChartDataset, config: MetricCh
   const counts = new Map<string, number>();
   series = series.filter(entry => { const count = (counts.get(entry.metric) ?? 0) + 1; counts.set(entry.metric, count); return count <= config.limit; });
   const warnings: string[] = [...(dataset.warnings ?? [])];
+  if (dataset.from < loadedFrom || dataset.to > loadedTo) warnings.push('Loaded observations cover only part of this relative time range. Load the full selected range for a complete result.');
   const selected = dataset.metrics.filter(metric => config.metrics.includes(metric.name));
   if (config.aggregation !== 'count' && selected.some(metric => metric.unitKnown === false)) warnings.push('Units were not recorded. Confirm the source units before comparing metrics on the same axis.');
   if (selected.some(metric => metric.type === 'sum')) warnings.push('Sum observations are shown as recorded values. Increase and rate require known cumulative counter semantics.');

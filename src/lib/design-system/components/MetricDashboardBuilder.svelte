@@ -6,7 +6,7 @@
   import StatusBadge from './StatusBadge.svelte';
   import MetricChartBuilder from './MetricChartBuilder.svelte';
   import MetricDashboardPanel from './MetricDashboardPanel.svelte';
-  import { copyMetricChartConfig, metricChartConfigErrors, type MetricChartDataset } from '../metric-chart';
+  import { copyMetricChartConfig, metricChartConfigErrors, metricChartTimeBounds, type MetricChartDataset } from '../metric-chart';
   import { createMetricDashboard, copyMetricDashboard, METRIC_DASHBOARD_PANEL_LIMIT,
     type MetricChartSnapshot, type MetricDashboardDefinition, type MetricDashboardPanelDefinition } from '../metric-dashboard';
 
@@ -24,7 +24,7 @@
   const dirty = $derived(JSON.stringify(value) !== JSON.stringify(baseline));
   const atLimit = $derived(value.panels.length >= METRIC_DASHBOARD_PANEL_LIMIT);
   const invalid = $derived(!value.title.trim() || value.title.length > 100 || value.description.length > 1000 || !value.panels.length ||
-    value.panels.some(panel => !panel.title.trim() || panel.from !== dataset.from || panel.to !== dataset.to || metricChartConfigErrors(panel.config,dataset).length > 0));
+    value.panels.some(panel => !panel.title.trim() || panel.config.timeRange === undefined && (panel.from !== dataset.from || panel.to !== dataset.to) || metricChartConfigErrors(panel.config,dataset).length > 0));
 
   function openEditor(panel?: MetricDashboardPanelDefinition) {
     if (blocked || (!panel && atLimit)) return;
@@ -76,6 +76,7 @@
     saving = true; saveError = ''; feedback = '';
     const snapshot = copyMetricDashboard(value);
     snapshot.title = snapshot.title.trim();
+    snapshot.panels = snapshot.panels.map(panel => ({...panel,...metricChartTimeBounds(dataset,panel.config)}));
     try {
       await onsave(copyMetricDashboard(snapshot));
       value = snapshot; baseline = copyMetricDashboard(snapshot); removed = null;
@@ -86,7 +87,7 @@
 </script>
 
 <div class="metric-dashboard-builder" aria-busy={saving}>
-  <Panel title="Dashboard" subtitle="Build charts from the loaded observations, then arrange them into a dashboard. Each panel retains its settings and fixed time bounds.">
+  <Panel title="Dashboard" subtitle="Build charts from the loaded observations, then arrange them into a dashboard. Each panel retains its settings and selected time range.">
     {#snippet actions()}
       <StatusBadge label={dirty ? 'Unsaved changes' : 'No unsaved changes'} tone={dirty ? 'warning' : 'neutral'}/>
     {/snippet}
@@ -95,7 +96,7 @@
       <TextAreaField label="Description" bind:value={() => value.description, description => value = {...value,description}} maxlength={1000} rows={2} disabled={blocked || !!editor} placeholder="What should this dashboard help you understand?"/>
     </div>
     {#snippet footer()}
-      <span>{value.panels.length} / {METRIC_DASHBOARD_PANEL_LIMIT} panels · Fixed time range · {dataset.source ?? 'Loaded metric observations'}</span>
+      <span>{value.panels.length} / {METRIC_DASHBOARD_PANEL_LIMIT} panels · Per-chart time ranges · {dataset.source ?? 'Loaded metric observations'}</span>
       <button type="button" bind:this={addButton} class="btn-secondary" disabled={blocked || !!editor || atLimit} onclick={() => void openEditor()}>Add chart</button>
       <button type="button" disabled={blocked || !!editor || !dirty} onclick={() => {value=copyMetricDashboard(baseline);removed=null;saveError='';feedback='Dashboard changes discarded.';}}>Discard dashboard changes</button>
       {#if removed}<button type="button" disabled={blocked || !!editor || atLimit} onclick={undoRemove}>Undo remove</button>{/if}

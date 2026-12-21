@@ -5,6 +5,7 @@
   import Tabs from './Tabs.svelte';
   import SubPanel from './SubPanel.svelte';
   import TextField from './TextField.svelte';
+  import SelectField from './SelectField.svelte';
   import Combobox from './Combobox.svelte';
   import StatusBadge from './StatusBadge.svelte';
   import FilterInput from './FilterInput.svelte';
@@ -22,7 +23,8 @@
   import type { MetricChartSnapshot } from '../metric-dashboard';
   import { addFilterCondition, groupFilterConditions, type FilterProperty } from '../filter-state';
   import { createMetricChartConfig, copyMetricChartConfig, parseMetricChartConfig, metricChartConfigErrors,
-    prepareMetricChart, metricChartCsv, metricChartFormulaInputs, type MetricChartConfig, type MetricChartDataset, type MetricChartModel } from '../metric-chart';
+    prepareMetricChart, metricChartCsv, metricChartFormulaInputs, metricChartRelativeRange, metricChartTimeBounds, METRIC_CHART_TIME_RANGES,
+    type MetricChartTimeRange, type MetricChartConfig, type MetricChartDataset, type MetricChartModel } from '../metric-chart';
   import { useRequestActivity } from '../request-activity.svelte.js';
   let { dataset, initialMetric = '', initialConfig = '', initialTitle = 'Metric chart', storageKey,
     scopeSelector, loading = false, onrefresh, onapply, onaddtodashboard, dashboardActionLabel = 'Add to dashboard', presentation = 'page', oncancel }: {
@@ -142,7 +144,7 @@
     promoting = true;
     if (presentation === 'modal') modalClosing = true;
     try {
-      await onaddtodashboard({title:appliedTitle.trim(),config:copyMetricChartConfig(applied),from:dataset.from,to:dataset.to,source:dataset.source});
+      await onaddtodashboard({title:appliedTitle.trim(),config:copyMetricChartConfig(applied),...metricChartTimeBounds(dataset,applied),source:dataset.source});
       if (presentation === 'modal') { modalClosing = true; modalOpen = false; }
       feedback = 'Chart added to the dashboard draft.';
     } catch (error) {
@@ -204,6 +206,9 @@
 {#snippet generalContent()}
     <div class="builder-fields">
       <div class="chart-heading"><TextField label="Chart name" bind:value={title} maxlength={100} disabled={blocked}/>
+        <SelectField label="Time range" value={draft.timeRange ?? metricChartRelativeRange(dataset) ?? ''} options={METRIC_CHART_TIME_RANGES}
+          placeholder="Choose a relative range" hint="Relative to the end of the loaded time range." hintDisplay="tooltip" disabled={blocked}
+          onchange={timeRange => draft = {...draft,timeRange:timeRange as MetricChartTimeRange}}/>
         {#if scopeSelector}<div class="scope-selector">{@render scopeSelector()}</div>{/if}
       </div>
       <MetricSelector metrics={dataset.metrics} value={draft.metrics} onchange={chooseMetrics} disabled={blocked} showFormulaReferences={draft.formula.inputs === undefined}/>

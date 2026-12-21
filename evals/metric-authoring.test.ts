@@ -6,7 +6,7 @@ import MetricChartBuilder from '../src/lib/design-system/components/MetricChartB
 import MetricVisualizationPicker from '../src/lib/design-system/components/MetricVisualizationPicker.svelte';
 import MetricChartPreview from '../src/lib/design-system/components/MetricChartPreview.svelte';
 import MetricDashboardPreview from '../src/gallery/MetricDashboardPreview.svelte';
-import { createMetricChartConfig, prepareMetricChart, parseMetricChartConfig, metricChartDependencies, metricChartConfigErrors, metricChartFormulaError } from '../src/lib/design-system/metric-chart';
+import { createMetricChartConfig, prepareMetricChart, parseMetricChartConfig, metricChartDependencies, metricChartConfigErrors, metricChartFormulaError, metricChartTimeBounds } from '../src/lib/design-system/metric-chart';
 import { copyMetricDashboard, createMetricDashboard, parseMetricDashboard, METRIC_DASHBOARD_PANEL_LIMIT, type MetricDashboardDefinition } from '../src/lib/design-system/metric-dashboard';
 import { analyticsDataset as dataset, computedDataset } from '../src/gallery/fixtures';
 
@@ -116,7 +116,8 @@ describe('dashboard restoration', () => {
     expect(() => parseMetricDashboard(JSON.stringify(filtered),dataset)).toThrow(/scope/);
     const invalid = dashboard();
     expect(() => parseMetricDashboard(JSON.stringify(invalid).replace('"conditions":[]','"conditions":[{"key":"service.name","operator":"invalid","value":"checkout"}]'),dataset)).toThrow(/unsupported filters/);
-    expect(() => parseMetricDashboard(JSON.stringify(dashboard()),{...dataset,to:dataset.to+60})).toThrow(/time range/);
+    const fixed=dashboard(); fixed.panels.forEach(panel=>delete panel.config.timeRange);
+    expect(() => parseMetricDashboard(JSON.stringify(fixed),{...dataset,to:dataset.to+60})).toThrow(/time range/);
   });
   it('rejects oversized documents, unsupported versions, duplicate IDs, and excess panels', () => {
     expect(() => parseMetricDashboard(' '.repeat(400_001),dataset)).toThrow(/too large/);
@@ -169,6 +170,69 @@ describe('chart authoring', () => {
     await screen.findByText('Query failed');
     expect(onaddtodashboard).not.toHaveBeenCalled();
     expect((screen.getByRole('textbox',{name:'Chart name'}) as HTMLInputElement).value).toBe('Keep my draft');
+  });
+});
+
+describe('relative chart time ranges', () => {
+  it('filters and buckets observations within the selected relative window', () => {
+    const config=createMetricChartConfig(dataset); config.timeRange='15m'; config.intervalSeconds=300;
+    const model=prepareMetricChart(dataset,config);
+    expect(model.from).toBe(dataset.to-900_000);
+    expect(model.to).toBe(dataset.to);
+    expect(model.matchingObservations).toBe(90);
+    expect(model.series).toHaveLength(3);
+    expect(model.series.every(series=>series.points.length===3 && series.points.every(point=>point.timestamp>=model.from && point.timestamp<model.to))).toBe(true);
+    expect(dataset.to-dataset.from).toBe(3_600_000);
+  });
+  it('preserves presets, rejects custom or absolute ranges, and discloses partial loaded coverage', () => {
+    const config=createMetricChartConfig(dataset); config.timeRange='24h';
+    expect(parseMetricChartConfig(JSON.stringify(config),dataset).timeRange).toBe('24h');
+    const model=prepareMetricChart(dataset,config);
+    expect(model.to-model.from).toBe(86_400_000);
+    expect(model.matchingObservations).toBe(360);
+    expect(model.warnings.some(warning=>warning.includes('only part of this relative time range'))).toBe(true);
+    for(const timeRange of ['custom','2026-12-20',{from:dataset.from,to:dataset.to}]) {
+      expect(()=>parseMetricChartConfig(JSON.stringify({...config,timeRange}),dataset)).toThrow(/predefined relative/);
+    }
+    delete config.timeRange;
+    expect(parseMetricChartConfig(JSON.stringify(config),dataset).timeRange).toBeUndefined();
+    expect(metricChartTimeBounds(dataset,config)).toEqual({from:dataset.from,to:dataset.to});
+  });
+  it('rolls saved widget presets forward with loaded data and records fresh bounds on save', async () => {
+    const original=dashboard();
+    original.panels[0].config.timeRange='15m';
+    Object.assign(original.panels[0],metricChartTimeBounds(dataset,original.panels[0].config));
+    const shifted={...dataset,from:dataset.from+3_600_000,to:dataset.to+3_600_000,
+      observations:dataset.observations.map(observation=>({...observation,timestamp:observation.timestamp+3_600_000}))};
+    const restored=parseMetricDashboard(JSON.stringify(original),shifted);
+    expect(restored.panels[0].config.timeRange).toBe('15m');
+    expect(prepareMetricChart(shifted,restored.panels[0].config).from).toBe(shifted.to-900_000);
+    const invalid=copyMetricDashboard(original); invalid.panels[0].from--;
+    expect(()=>parseMetricDashboard(JSON.stringify(invalid),shifted)).toThrow(/invalid relative time bounds/);
+    const onsave=vi.fn();
+    render(MetricDashboardBuilder,{dataset:shifted,value:restored,onsave});
+    expect(screen.queryByRole('alert')).toBeNull();
+    await fireEvent.input(screen.getByRole('textbox',{name:'Dashboard name'}),{target:{value:'Rolling dashboard'}});
+    await fireEvent.click(screen.getByRole('button',{name:'Save dashboard'}));
+    await waitFor(()=>expect(onsave).toHaveBeenCalledOnce());
+    expect(onsave.mock.calls[0][0].panels[0]).toMatchObject({from:shifted.to-900_000,to:shifted.to,config:{timeRange:'15m'}});
+  });
+  it('offers only relative presets in General and saves the selected range from Preview', async () => {
+    const onaddtodashboard=vi.fn();
+    render(MetricChartBuilder,{dataset,presentation:'modal',onaddtodashboard});
+    const dialog=screen.getByRole('dialog');
+    const range=within(dialog).getByRole('combobox',{name:'Time range'});
+    await fireEvent.click(range);
+    const options=within(dialog).getAllByRole('option');
+    expect(options.every(option=>option.textContent?.startsWith('Last '))).toBe(true);
+    expect(within(dialog).queryByRole('option',{name:/custom/i})).toBeNull();
+    expect(dialog.querySelector('input[type="date"], input[type="datetime-local"]')).toBeNull();
+    await fireEvent.click(within(dialog).getByRole('option',{name:'Last 15 minutes'}));
+    await fireEvent.click(within(dialog).getByRole('tab',{name:'Preview',exact:true}));
+    expect(within(dialog).getByText('90 matching observations')).toBeTruthy();
+    await fireEvent.click(within(dialog).getByRole('button',{name:'Save',exact:true}));
+    await waitFor(()=>expect(onaddtodashboard).toHaveBeenCalledOnce());
+    expect(onaddtodashboard.mock.calls[0][0]).toMatchObject({from:dataset.to-900_000,to:dataset.to,config:{timeRange:'15m'}});
   });
 });
 
@@ -450,8 +514,9 @@ describe('dashboard composition', () => {
     expect(onaddtodashboard).toHaveBeenCalledOnce();
     expect(oncancel).not.toHaveBeenCalled();
   });
-  it('blocks saving mismatched time bounds', async () => {
-    render(MetricDashboardBuilder,{dataset:{...dataset,to:dataset.to+60},value:dashboard(),onsave:vi.fn()});
+  it('blocks saving mismatched legacy fixed time bounds', async () => {
+    const fixed=dashboard(); fixed.panels.forEach(panel=>delete panel.config.timeRange);
+    render(MetricDashboardBuilder,{dataset:{...dataset,to:dataset.to+60},value:fixed,onsave:vi.fn()});
     await fireEvent.input(screen.getByRole('textbox',{name:'Dashboard name'}),{target:{value:'Changed'}});
     expect(screen.getAllByRole('alert')).toHaveLength(2);
     expect((screen.getByRole('button',{name:'Save dashboard'}) as HTMLButtonElement).disabled).toBe(true);
