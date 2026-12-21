@@ -11,7 +11,22 @@
   const dates = useDateFormatting();
   let view = $state('chart');
   let page = $state(0), pageSize = $state(4);
+  let preview = $state<HTMLDivElement>();
   let tableViewport = $state<HTMLDivElement>();
+  $effect(() => {
+    if (!preview) return;
+    const root = preview;
+    const panelHeader = root.closest('section.panel, section.sub-panel')?.querySelector<HTMLElement>(':scope > header');
+    if (!panelHeader) return;
+    function matchHeader() {
+      const height = panelHeader!.getBoundingClientRect().height;
+      if (height > 0) root.style.setProperty('--metric-panel-header-height',`${height}px`);
+    }
+    matchHeader();
+    const observer = new ResizeObserver(matchHeader);
+    observer.observe(panelHeader);
+    return () => observer.disconnect();
+  });
   const tableView = $derived(value.chartType === 'table' || view === 'data' && value.chartType !== 'stat');
   const visible = $derived(model.series.filter(series => !value.hiddenSeries.includes(series.id)));
   const rows = $derived(visible.flatMap(series => series.points.map(point => ({
@@ -64,8 +79,8 @@
 
 {#snippet measurement(_value:Row[keyof Row],row:Row)}{formatMetricChartValue(row.value,'',value.precision)}{/snippet}
 
-<div class="metric-chart-preview" aria-busy={loading}>
-  <div class="preview-heading"><div>{#if showTitle}<h4>{title || 'Metric chart'}</h4>{/if}<p>{METRIC_CHART_AGGREGATIONS.find(option => option.value === value.aggregation)?.label} · {model.intervalSeconds}s buckets · {model.series.length} of {model.totalSeries} series</p></div>
+<div class="metric-chart-preview" bind:this={preview} aria-busy={loading}>
+  <div class="preview-heading"><div>{#if showTitle}<h4 title={title || 'Metric chart'}>{title || 'Metric chart'}</h4>{/if}<p title={`${METRIC_CHART_AGGREGATIONS.find(option => option.value === value.aggregation)?.label} · ${model.intervalSeconds}s buckets · ${model.series.length} of ${model.totalSeries} series`}>{METRIC_CHART_AGGREGATIONS.find(option => option.value === value.aggregation)?.label} · {model.intervalSeconds}s buckets · {model.series.length} of {model.totalSeries} series</p></div>
     {#if !['table','stat'].includes(value.chartType)}
       <Tabs tabs={[{id:'chart',label:'Chart'},{id:'data',label:'Data table'}]} bind:value={view} label="Metric preview view"/>
     {/if}
@@ -130,8 +145,11 @@
 </div>
 
 <style>
-  .metric-chart-preview {display:grid;gap:16px;min-width:0;}
-  .preview-heading {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+  .metric-chart-preview {--metric-panel-header-height:calc(var(--line-height-card-title) + var(--card-padding-block)*2 + 1px);display:grid;gap:16px;min-width:0;}
+  .preview-heading {display:flex;justify-content:space-between;align-items:center;gap:12px;height:var(--metric-panel-header-height);box-sizing:border-box;}
+  .preview-heading > div {flex:1;min-width:0;}
+  .preview-heading > :global(.cx-tabs) {flex-shrink:0;}
+  .preview-heading :is(h4,p) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   h4 {margin:0;color:var(--ink);font-size:var(--font-size-ui);font-weight:var(--font-weight-label);}
   p {margin:5px 0 0;color:var(--muted);font-size:var(--font-size-meta);}
   .legend {display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
@@ -157,6 +175,8 @@
   .table-frame {position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:var(--space-2);min-width:0;}
   .table-viewport {min-width:0;min-height:0;}
   .table-viewport > :global(.table-wrap) {height:100%;box-sizing:border-box;}
+  .table-viewport :global(thead tr) {height:var(--metric-panel-header-height);}
+  .table-viewport :global(thead th) {height:var(--metric-panel-header-height);padding-block:0;white-space:nowrap;vertical-align:middle;}
   .table-pagination,.page-controls {display:flex;align-items:center;gap:var(--space-2);}
   .table-pagination {justify-content:space-between;flex-wrap:wrap;font-size:var(--font-size-meta);color:var(--muted);}
   .page-controls {margin-inline-start:auto;max-width:100%;min-width:0;flex-wrap:wrap;justify-content:flex-end;}
