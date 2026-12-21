@@ -61,8 +61,10 @@ callbacks keep the editor available for retry.
 `MetricDashboardPanel` renders a chart with optional editing actions.
 `MetricDashboardBuilder` composes the chart editor and a responsive two-column
 dashboard, with edit, duplicate, half/full width, move earlier/later, remove,
-undo removal, and discard controls. Ordering and width use ordinary buttons
-accessible to keyboard users. Dashboards are limited to 12 panels. Saves are
+undo removal, and discard controls. Header buttons use shared compact outline
+styles; panel operations use the searchable Combobox with keyboard selection.
+The action selection resets after use, and unavailable ordering options are
+disabled. Dashboards are limited to 12 panels. Saves are
 explicit; a rejected save keeps the draft. Without `onsave`, changes remain a
 preview. The gallery supplies its own local-storage adapter; library components
 do not store dashboard documents.

@@ -1,6 +1,7 @@
 import { components } from '../../gallery/catalog';
 
 export const conformance = {
+  dashboardHeaderActions: 'Dashboard Add/Save and chart Edit actions use the shared compact outline button styles. Panel operations use the shared searchable combobox with keyboard selection, reset after each action, and disabled boundary operations.',
   dashboardFields: 'Dashboard name and description remain stacked in one column at every viewport width.',
   metricHeaderHeight: 'Chart preview and data-table column headers match the containing panel header height, including action controls and responsive changes; standalone previews use the panel spacing tokens.',
   metricTableHeight: 'Chart and data-table tabs share the same responsive visualization height. Table pages fit the available space, with bounded first/previous/next/last controls and a stable final page height.',

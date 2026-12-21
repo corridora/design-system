@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import MetricDashboardBuilder from '../src/lib/design-system/components/MetricDashboardBuilder.svelte';
+import MetricDashboardPanel from '../src/lib/design-system/components/MetricDashboardPanel.svelte';
 import MetricChartBuilder from '../src/lib/design-system/components/MetricChartBuilder.svelte';
 import MetricVisualizationPicker from '../src/lib/design-system/components/MetricVisualizationPicker.svelte';
 import MetricChartPreview from '../src/lib/design-system/components/MetricChartPreview.svelte';
@@ -16,6 +17,10 @@ function dashboard(): MetricDashboardDefinition {
   }))};
 }
 const panelRegions = () => screen.queryAllByRole('region',{name:/^Dashboard panel:/});
+async function choosePanelAction(panel: HTMLElement, name: string) {
+  await fireEvent.click(within(panel).getByRole('combobox',{name:/^Actions for /}));
+  await fireEvent.click(within(panel).getByRole('option',{name}));
+}
 
 describe('metric data table pagination', () => {
   function chart() {
@@ -302,17 +307,13 @@ describe('dashboard composition', () => {
     const onsave=vi.fn();
     render(MetricDashboardBuilder,{dataset,value:dashboard(),onsave});
     const first=panelRegions()[0];
-    await fireEvent.click(within(first).getByText('Actions'));
-    await fireEvent.click(within(first).getByRole('button',{name:'Duplicate'}));
+    await choosePanelAction(first,'Duplicate');
     expect(panelRegions()).toHaveLength(3);
     const copy=screen.getByRole('region',{name:'Dashboard panel: Latency (copy)'});
-    await fireEvent.click(within(copy).getByText('Actions'));
-    await fireEvent.click(within(copy).getByRole('button',{name:'Move earlier'}));
+    await choosePanelAction(copy,'Move earlier');
     expect(panelRegions()[0].getAttribute('aria-label')).toBe('Dashboard panel: Latency (copy)');
-    await fireEvent.click(within(copy).getByText('Actions'));
-    await fireEvent.click(within(copy).getByRole('button',{name:'Full width'}));
-    await fireEvent.click(within(copy).getByText('Actions'));
-    await fireEvent.click(within(copy).getByRole('button',{name:'Remove'}));
+    await choosePanelAction(copy,'Full width');
+    await choosePanelAction(copy,'Remove');
     expect(panelRegions()).toHaveLength(2);
     await fireEvent.click(screen.getByRole('button',{name:'Undo remove'}));
     expect(panelRegions()).toHaveLength(3);
@@ -321,6 +322,31 @@ describe('dashboard composition', () => {
     const saved=onsave.mock.calls[0][0];
     expect(saved.panels[0]).toMatchObject({title:'Latency (copy)',width:'full'});
     expect(saved.panels[0].id).not.toBe(saved.panels[1].id);
+  });
+  it('searches and repeats combobox actions with the keyboard while respecting disabled operations', async () => {
+    const onduplicate=vi.fn(), onmove=vi.fn();
+    const {rerender}=render(MetricDashboardPanel,{panel:dashboard().panels[0],dataset,editable:true,first:true,last:true,onduplicate,onmove});
+    const actions=screen.getByRole('combobox',{name:'Actions for Latency'});
+    await fireEvent.focus(actions);
+    expect((screen.getByRole('option',{name:'Move earlier'}) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('option',{name:'Move later'}) as HTMLButtonElement).disabled).toBe(true);
+    await fireEvent.keyDown(actions,{key:'ArrowDown'});
+    await fireEvent.keyDown(actions,{key:'Enter'});
+    expect(onduplicate).toHaveBeenCalledOnce();
+    expect((actions as HTMLInputElement).value).toBe('Actions');
+    expect(actions.getAttribute('aria-expanded')).toBe('false');
+    await fireEvent.input(actions,{target:{value:'Move'}});
+    await fireEvent.keyDown(actions,{key:'ArrowDown'});
+    await fireEvent.keyDown(actions,{key:'Enter'});
+    expect(onmove).not.toHaveBeenCalled();
+    await fireEvent.keyDown(actions,{key:'Escape'});
+    await fireEvent.input(actions,{target:{value:'Duplicate'}});
+    await fireEvent.keyDown(actions,{key:'Enter'});
+    expect(onduplicate).toHaveBeenCalledTimes(2);
+    await rerender({disabled:true});
+    expect((actions as HTMLInputElement).disabled).toBe(true);
+    await rerender({editable:false});
+    expect(screen.queryByRole('combobox',{name:'Actions for Latency'})).toBeNull();
   });
   it('keeps failed saves editable and saves only after retry succeeds', async () => {
     const onsave=vi.fn().mockRejectedValueOnce(new Error('Storage unavailable')).mockResolvedValue(undefined);
