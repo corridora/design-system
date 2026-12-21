@@ -48,8 +48,8 @@
         <SelectField label={`${side} scale`} value={value.axes[axis].scale} {disabled}
           options={[{value:'linear',label:'Linear'},{value:'log',label:'Logarithmic'}]}
           onchange={next => value = { ...value, axes: { ...value.axes, [axis]: { ...value.axes[axis], scale: next as 'linear' | 'log' } } }}/>
-        <div oninput={() => updateBounds(axis)}><NumberField label={`${side} minimum`} bind:value={bounds[axis].min} step="any" hint="Blank: automatic" {disabled}/></div>
-        <div oninput={() => updateBounds(axis)}><NumberField label={`${side} maximum`} bind:value={bounds[axis].max} step="any" hint="Blank: automatic" {disabled}/></div>
+        <div oninput={() => updateBounds(axis)}><NumberField label={`${side} minimum`} bind:value={bounds[axis].min} step="any" hint="Blank: automatic" hintDisplay="tooltip" {disabled}/></div>
+        <div oninput={() => updateBounds(axis)}><NumberField label={`${side} maximum`} bind:value={bounds[axis].max} step="any" hint="Blank: automatic" hintDisplay="tooltip" {disabled}/></div>
       </fieldset>
     {/each}
   </div>
