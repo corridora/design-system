@@ -4,7 +4,7 @@
   import CheckboxField from '../lib/design-system/components/CheckboxField.svelte';
   import { createMetricChartConfig } from '../lib/design-system/metric-chart';
   import { createMetricDashboard, parseMetricDashboard, type MetricDashboardDefinition } from '../lib/design-system/metric-dashboard';
-  import { analyticsDataset } from './fixtures';
+  import { computedDataset as analyticsDataset } from './fixtures';
 
   const storageKey = 'corridora-gallery:metric-dashboard:v1';
   function example(): MetricDashboardDefinition {
@@ -13,10 +13,16 @@
         {name:'request.duration',title:'Request latency by service',type:'line'},
         {name:'process.cpu.utilization',title:'CPU utilization by service',type:'area'},
         {name:'process.memory.usage',title:'Latest memory usage',type:'stat'},
+        {name:'queue.depth',title:'Queue utilization',type:'line'},
       ].map((entry,index) => {
         const config = createMetricChartConfig(analyticsDataset,entry.name);
         config.chartType = entry.type as typeof config.chartType; config.intervalSeconds = 300;
         if (entry.type === 'stat') config.aggregation = 'last';
+        if (entry.name === 'queue.depth') {
+          config.metrics=[];
+          config.formula={enabled:true,expression:'queued / capacity * 100',label:'Queue utilization',unit:'%',axis:'left',
+            inputs:[{metric:'queue.depth',alias:'queued'},{metric:'queue.capacity',alias:'capacity'}]};
+        }
         return {id:`example-${index}`,title:entry.title,config,width:index === 2 ? 'full' : 'half',
           from:analyticsDataset.from,to:analyticsDataset.to,source:analyticsDataset.source};
       })};

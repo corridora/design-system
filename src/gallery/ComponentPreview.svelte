@@ -49,6 +49,10 @@
   let filterState = $state(createFilterState());
   let config = $state({...createMetricChartConfig(fixture.dataset),intervalSeconds:300});
   const model = $derived(prepareMetricChart(fixture.dataset, config));
+  let formulaConfig = $state({...createMetricChartConfig(fixture.computedDataset),metrics:[],intervalSeconds:300,
+    formula:{enabled:true,expression:'queued / capacity * 100',label:'Queue utilization',unit:'%',axis:'left' as const,
+      inputs:[{metric:'queue.depth',alias:'queued'},{metric:'queue.capacity',alias:'capacity'}]}});
+  const formulaModel = $derived(prepareMetricChart(fixture.computedDataset,formulaConfig));
   const catalogMetric = { ...fixture.dataset.metrics[0], source: 'Synthetic gallery data', active: true, activeSeries: 1, attributeKeys: ['service.name'] };
   const groups = [{ title: 'Workspace', items: ['Overview', 'Requests'], icon: 'grid' }];
   function submitted(event: SubmitEvent) { event.preventDefault(); message = 'Demo submitted. No data was sent.'; }
@@ -233,7 +237,8 @@
   {:else if name === 'MetricAxisControls'}
     <DS.MetricAxisControls bind:value={config} metrics={fixture.dataset.metrics} />
   {:else if name === 'MetricFormulaControls'}
-    <DS.MetricFormulaControls bind:value={config} />
+    <DS.MetricFormulaControls bind:value={formulaConfig} metrics={fixture.computedDataset.metrics}/>
+    <DS.MetricChartPreview model={formulaModel} bind:value={formulaConfig} title="Queue utilization"/>
   {:else if name === 'MetricChartPreview'}
     <DS.MetricChartPreview {model} bind:value={config} title="Request latency" />
   {:else if name === 'MetricChartPlot'}

@@ -89,7 +89,7 @@
   <Panel title="Dashboard" subtitle="Build charts from the loaded observations, then arrange them into a dashboard. Each panel retains its settings and fixed time bounds.">
     {#snippet actions()}
       <StatusBadge label={dirty ? 'Unsaved changes' : 'No unsaved changes'} tone={dirty ? 'warning' : 'neutral'}/>
-      <button type="button" bind:this={addButton} class="primary-action" disabled={blocked || !!editor || atLimit || !dataset.metrics.length} onclick={() => void openEditor()}>Add chart</button>
+      <button type="button" bind:this={addButton} class="primary-action" disabled={blocked || !!editor || atLimit} onclick={() => void openEditor()}>Add chart</button>
       {#if onsave}<button type="button" class="primary-action" disabled={blocked || !!editor || invalid || !dirty} onclick={() => void save()}>{saving ? 'Saving…' : saveLabel}</button>{/if}
     {/snippet}
     <div class="dashboard-fields">
@@ -121,8 +121,8 @@
     <div class="empty">
       <svg viewBox="0 0 64 48" aria-hidden="true"><rect x="2" y="2" width="60" height="44" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 35 21 23 32 28 43 13 54 19" fill="none" stroke="currentColor" stroke-width="2"/></svg>
       <h3>Your first chart starts here</h3><p>Select a metric, choose a visualization, and add it to this dashboard.</p>
-      <button type="button" class="primary-action" disabled={blocked || !dataset.metrics.length} onclick={() => void openEditor()}>Create first chart</button>
-      {#if !dataset.metrics.length}<p role="status">No metrics are available. Load a metric dataset to start building.</p>{/if}
+      <button type="button" class="primary-action" disabled={blocked} onclick={() => void openEditor()}>Create first chart</button>
+      {#if !dataset.metrics.length}<p role="status">No metrics are listed. Enter an exact metric name in a calculated series to continue.</p>{/if}
     </div>
   {:else}
     <div class="dashboard-grid" aria-label="Dashboard charts">

@@ -44,8 +44,8 @@ See [the release guide](RELEASE.md) for package validation and publishing checks
 ## Metric charts and dashboards
 
 Open `/design-system/MetricDashboardBuilder/` in the local gallery for the
-complete chart-to-dashboard workflow. The example includes four synthetic
-metrics across three services, an empty starting state, browser-local
+complete chart-to-dashboard workflow. The example includes four listed synthetic
+metrics across three services plus an unlisted formula input, an empty starting state, browser-local
 save/restore, and a simulated save failure. Run `npm run test:metrics` for
 component interaction and saved-state tests, plus the usual `npm run check`,
 `npm run evals`, and `npm run build` checks.
@@ -96,6 +96,27 @@ visual selection, preview before applying, and return-to-dashboard authoring.
 The components use Corridora's existing observation model; they do not execute
 PromQL, Elasticsearch queries, or SQL. Production metrics-page integration and
 API-backed dashboard storage remain in `app.corridora`.
+
+Computed series have their own `formula.inputs: { metric, alias }[]`, independent
+of the plotted `metrics` list. Choose a metric from the supplied catalog or enter
+an exact name even when it is absent from that catalog. Aliases are unique,
+case-sensitive identifiers (up to 32 letters, digits, or underscores, starting
+with a letter or underscore), for example `queued / capacity * 100`. Renaming a
+valid alias updates matching identifiers in the expression. **Computed metric
+alias** sets the result's legend/table name. Inputs can remain unplotted, and a
+chart can contain only the computed result. Existing views without explicit
+inputs retain their A/B references.
+
+Use `metricChartDependencies(config)` in the host's apply/load handler to request
+both plotted metrics and enabled formula dependencies, enforcing the usual
+authorized scope and query limits. Exact-name entry does not fetch data or prove
+that the metric exists. The preview uses supplied matching observations, even
+when the descriptor is absent from the loaded catalog. Missing inputs and zero
+denominators produce gaps with visible missing-input feedback. Counter transforms
+still require known cumulative-counter descriptors for every dependency.
+Input names and aliases survive chart links, local saves, and dashboard edits.
+Try `/design-system/MetricFormulaControls/` for a formula-only example whose
+capacity input is absent from the loaded catalog.
 
 Corridora-authored source is licensed under the [MIT License](LICENSE).
 Third-party licenses and attribution are documented in [NOTICE.md](NOTICE.md).

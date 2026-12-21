@@ -4,9 +4,9 @@ import MetricDashboardBuilder from '../src/lib/design-system/components/MetricDa
 import MetricChartBuilder from '../src/lib/design-system/components/MetricChartBuilder.svelte';
 import MetricVisualizationPicker from '../src/lib/design-system/components/MetricVisualizationPicker.svelte';
 import MetricDashboardPreview from '../src/gallery/MetricDashboardPreview.svelte';
-import { createMetricChartConfig, prepareMetricChart } from '../src/lib/design-system/metric-chart';
+import { createMetricChartConfig, prepareMetricChart, parseMetricChartConfig, metricChartDependencies, metricChartConfigErrors, metricChartFormulaError } from '../src/lib/design-system/metric-chart';
 import { copyMetricDashboard, createMetricDashboard, parseMetricDashboard, METRIC_DASHBOARD_PANEL_LIMIT, type MetricDashboardDefinition } from '../src/lib/design-system/metric-dashboard';
-import { analyticsDataset as dataset } from '../src/gallery/fixtures';
+import { analyticsDataset as dataset, computedDataset } from '../src/gallery/fixtures';
 
 function dashboard(): MetricDashboardDefinition {
   return {version:1,title:'Services',description:'',panels:['Latency','CPU'].map((title,index) => ({
@@ -76,7 +76,7 @@ describe('chart authoring', () => {
     expect(onaddtodashboard.mock.calls[0][0]).toMatchObject({title:'Queue overview',from:dataset.from,to:dataset.to,config:{chartType:'bar'}});
     expect(onapply.mock.invocationCallOrder[0]).toBeLessThan(onaddtodashboard.mock.invocationCallOrder[0]);
     onaddtodashboard.mock.calls[0][0].config.metrics=[];
-    expect(screen.queryByText('Choose a metric to start charting.')).toBeNull();
+    expect(screen.queryByText('Choose a metric to start charting, or configure a calculated series.')).toBeNull();
   });
   it('retains the draft when apply fails and does not promote it', async () => {
     const onaddtodashboard=vi.fn();
@@ -86,6 +86,119 @@ describe('chart authoring', () => {
     await screen.findByText('Query failed');
     expect(onaddtodashboard).not.toHaveBeenCalled();
     expect((screen.getByRole('textbox',{name:'Chart name'}) as HTMLInputElement).value).toBe('Keep my draft');
+  });
+});
+
+function computedConfig() {
+  const config=createMetricChartConfig(computedDataset);
+  config.metrics=[]; config.intervalSeconds=300;
+  config.formula={enabled:true,expression:'queued / capacity * 100',label:'Queue utilization',unit:'%',axis:'left',
+    inputs:[{metric:'queue.depth',alias:'queued'},{metric:'queue.capacity',alias:'capacity'}]};
+  return config;
+}
+
+describe('computed metric inputs and aliases', () => {
+  it('calculates from independent inputs, including observations absent from the metric catalog', () => {
+    const config=computedConfig();
+    expect(computedDataset.metrics.some(metric=>metric.name==='queue.capacity')).toBe(false);
+    expect(metricChartConfigErrors(config,computedDataset)).toEqual([]);
+    expect(metricChartDependencies(config)).toEqual(['queue.depth','queue.capacity']);
+    const model=prepareMetricChart(computedDataset,config);
+    expect(model.series).toHaveLength(3);
+    expect(model.series.every(series=>series.metric==='__formula__' && series.metricLabel==='Queue utilization')).toBe(true);
+    const queued=createMetricChartConfig(computedDataset,'queue.depth'); queued.intervalSeconds=300;
+    const baseline=prepareMetricChart(computedDataset,queued);
+    for (const series of model.series) {
+      const source=baseline.series.find(entry=>entry.attributes['service.name']===series.attributes['service.name'])!;
+      expect(series.points.map(point=>point.value)).toEqual(source.points.map(point=>point.value! / 50 * 100));
+    }
+  });
+  it('keeps source metrics off the chart and does not change inputs when chart selections change', () => {
+    const config=computedConfig(); config.metrics=['process.cpu.utilization']; config.chartType='table';
+    const model=prepareMetricChart(computedDataset,config);
+    expect(model.series.every(series=>['process.cpu.utilization','__formula__'].includes(series.metric))).toBe(true);
+    expect(model.series.filter(series=>series.metric==='__formula__')).toHaveLength(3);
+    config.metrics=[];
+    expect(prepareMetricChart(computedDataset,config).series.filter(series=>series.metric==='__formula__')).toEqual(model.series.filter(series=>series.metric==='__formula__'));
+  });
+  it('retains gaps for missing inputs, zero denominators, and mismatched groups', () => {
+    const config=computedConfig(); config.missing='zero';
+    const missing=prepareMetricChart(dataset,config);
+    expect(missing.series.every(series=>series.points.every(point=>point.value===null))).toBe(true);
+    expect(missing.warnings.some(warning=>warning.includes('capacity (queue.capacity)'))).toBe(true);
+    const zero={...computedDataset,observations:computedDataset.observations.map(observation=>observation.metric==='queue.capacity'?{...observation,value:0}:observation)};
+    expect(prepareMetricChart(zero,config).series.every(series=>series.points.every(point=>point.value===null))).toBe(true);
+    const mismatch={...computedDataset,observations:computedDataset.observations.map(observation=>observation.metric==='queue.capacity'?{...observation,attributes:{...observation.attributes,'service.name':'other'}}:observation)};
+    expect(prepareMetricChart(mismatch,config).series.every(series=>series.points.every(point=>point.value===null))).toBe(true);
+  });
+  it('validates aliases, unknown references, and counter semantics without executing expressions', () => {
+    const config=computedConfig();
+    expect(metricChartFormulaError('queued + capacity',config.formula.inputs!)).toBe('');
+    expect(metricChartFormulaError('Queued + capacity',config.formula.inputs!)).toContain('Queued');
+    expect(metricChartFormulaError('queued.constructor()',config.formula.inputs!)).not.toBe('');
+    config.formula.inputs![1].alias='queued';
+    expect(metricChartConfigErrors(config,computedDataset).join(' ')).toContain('unique alias');
+    config.formula.inputs![1].alias='bad alias';
+    expect(metricChartConfigErrors(config,computedDataset).join(' ')).toContain('Aliases must start');
+    config.formula.inputs![1].alias='capacity'; config.transform='rate';
+    expect(metricChartConfigErrors(config,computedDataset)).toContain('Rate and increase require cumulative counter metrics.');
+  });
+  it('round-trips independent inputs and aliases in chart views and formula-only dashboards', () => {
+    const config=computedConfig();
+    expect(parseMetricChartConfig(JSON.stringify(config),dataset)).toEqual(config);
+    const saved=dashboard(); saved.panels[0].config=config;
+    expect(parseMetricDashboard(JSON.stringify(saved),dataset)).toEqual(saved);
+    const copy=copyMetricDashboard(saved); copy.panels[0].config.formula.inputs![0].alias='changed';
+    expect(saved.panels[0].config.formula.inputs![0].alias).toBe('queued');
+    const invalid=JSON.parse(JSON.stringify(config)); invalid.formula.inputs[1].alias='queued';
+    expect(()=>parseMetricChartConfig(JSON.stringify(invalid),dataset)).toThrow(/unique alias/);
+    invalid.formula.enabled=false; invalid.formula.inputs=[{metric:'',alias:'A'}];
+    expect(parseMetricChartConfig(JSON.stringify(invalid),dataset).formula.inputs).toEqual([{metric:'',alias:'A'}]);
+  });
+  it('preserves legacy A/B formulas and their saved views', () => {
+    const config=createMetricChartConfig(computedDataset,'queue.depth');
+    config.metrics=['queue.depth','process.cpu.utilization']; config.chartType='table'; config.intervalSeconds=300;
+    config.formula={enabled:true,expression:'A / B * 100',label:'Legacy ratio',unit:'%',axis:'right'};
+    const restored=parseMetricChartConfig(JSON.stringify(config),computedDataset);
+    expect(restored.formula.inputs).toBeUndefined();
+    expect(prepareMetricChart(computedDataset,restored)).toEqual(prepareMetricChart(computedDataset,config));
+    expect(prepareMetricChart(computedDataset,restored).series.filter(series=>series.metric==='__formula__').every(series=>series.points.every(point=>point.value!==null))).toBe(true);
+  });
+  it('selects an unplotted catalog metric, enters an unlisted name, and promotes their aliases', async () => {
+    const config=createMetricChartConfig(computedDataset,'queue.depth');
+    config.formula={enabled:true,expression:'A',label:'Queue utilization',unit:'%',axis:'right',inputs:[{metric:'queue.depth',alias:'A'}]};
+    const onaddtodashboard=vi.fn();
+    render(MetricChartBuilder,{dataset:computedDataset,initialConfig:JSON.stringify(config),onaddtodashboard});
+    await fireEvent.click(screen.getByRole('button',{name:'Expand Advanced settings'}));
+    await fireEvent.click(screen.getByRole('button',{name:'Expand Formula'}));
+    await fireEvent.input(screen.getByRole('textbox',{name:'Alias 1'}),{target:{value:'queued'}});
+    expect((screen.getByRole('textbox',{name:'Formula'}) as HTMLInputElement).value).toBe('queued');
+    await fireEvent.click(screen.getByRole('button',{name:'Add formula input'}));
+    const input=screen.getByRole('combobox',{name:'Input metric 2'});
+    await fireEvent.input(input,{target:{value:'CPU'}});
+    await fireEvent.click(await screen.findByRole('option',{name:/CPU utilization/}));
+    expect((input as HTMLInputElement).value).toBe('process.cpu.utilization');
+    await fireEvent.input(input,{target:{value:'queue.capacity'}});
+    await fireEvent.keyDown(input,{key:'Enter'});
+    await fireEvent.input(screen.getByRole('textbox',{name:'Alias 2'}),{target:{value:'capacity'}});
+    await fireEvent.input(screen.getByRole('textbox',{name:'Formula'}),{target:{value:'queued / capacity * 100'}});
+    await fireEvent.input(screen.getByRole('textbox',{name:'Computed metric alias'}),{target:{value:'Queue usage'}});
+    await fireEvent.click(screen.getByRole('button',{name:'Remove Queue depth'}));
+    await fireEvent.click(screen.getByRole('button',{name:'Add to dashboard'}));
+    await waitFor(()=>expect(onaddtodashboard).toHaveBeenCalledOnce());
+    expect(onaddtodashboard.mock.calls[0][0].config).toMatchObject({metrics:[],formula:{label:'Queue usage',expression:'queued / capacity * 100',
+      inputs:[{metric:'queue.depth',alias:'queued'},{metric:'queue.capacity',alias:'capacity'}]}});
+  });
+  it('retains legacy formula inputs when their plotted metrics are removed', async () => {
+    const config=createMetricChartConfig(computedDataset,'queue.depth'); config.metrics=['queue.depth','process.cpu.utilization'];
+    config.formula={enabled:true,expression:'A / B',label:'Ratio',unit:'%',axis:'right'};
+    const onaddtodashboard=vi.fn();
+    render(MetricChartBuilder,{dataset:computedDataset,initialConfig:JSON.stringify(config),onaddtodashboard});
+    await fireEvent.click(screen.getByRole('button',{name:'Remove Queue depth'}));
+    await fireEvent.click(screen.getByRole('button',{name:'Add to dashboard'}));
+    await waitFor(()=>expect(onaddtodashboard).toHaveBeenCalledOnce());
+    expect(onaddtodashboard.mock.calls[0][0].config).toMatchObject({metrics:['process.cpu.utilization'],formula:{
+      inputs:[{metric:'queue.depth',alias:'A'},{metric:'process.cpu.utilization',alias:'B'}]}});
   });
 });
 
@@ -173,10 +286,15 @@ describe('dashboard composition', () => {
     expect(screen.getAllByRole('alert')).toHaveLength(2);
     expect((screen.getByRole('button',{name:'Save dashboard'}) as HTMLButtonElement).disabled).toBe(true);
   });
-  it('explains an unavailable metric catalog and disables chart creation', () => {
+  it('allows exact-name computed authoring when the loaded catalog is empty', async () => {
     render(MetricDashboardBuilder,{dataset:{...dataset,metrics:[],observations:[]}});
-    expect(screen.getByText('No metrics are available. Load a metric dataset to start building.')).toBeTruthy();
-    expect((screen.getByRole('button',{name:'Create first chart'}) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('No metrics are listed. Enter an exact metric name in a calculated series to continue.')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button',{name:'Create first chart'}));
+    await fireEvent.click(screen.getByRole('button',{name:'Expand Advanced settings'}));
+    await fireEvent.click(screen.getByRole('button',{name:'Expand Formula'}));
+    await fireEvent.click(screen.getByRole('checkbox',{name:'Add a calculated series'}));
+    await fireEvent.click(screen.getByRole('button',{name:'Add formula input'}));
+    expect(screen.getByRole('combobox',{name:'Input metric 1'})).toBeTruthy();
   });
   it('restores a dashboard saved by the local gallery host', async () => {
     localStorage.setItem('corridora-gallery:metric-dashboard:v1',JSON.stringify(dashboard()));

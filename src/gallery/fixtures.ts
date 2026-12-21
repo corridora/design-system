@@ -43,6 +43,12 @@ export const analyticsDataset: MetricChartDataset = {
   dimensions:[{key:'service.name',label:'Service'},{key:'deployment.environment.name',label:'Environment'}],
   source:'Synthetic service telemetry · 1 hour',
 };
+// Capacity has observations but is intentionally absent from the loaded catalog.
+export const computedDataset: MetricChartDataset = {
+  ...analyticsDataset,
+  observations:[...analyticsDataset.observations,...analyticsDataset.observations.filter(observation => observation.metric === 'queue.depth')
+    .map(observation => ({...observation,metric:'queue.capacity',value:50}))],
+};
 export const spans: Span[] = [
   { id: 'request', traceId: 'sample-trace', name: 'POST /checkout', service: 'checkout', start: 0, duration: 240, status: 'good' },
   { id: 'database', parentId: 'request', traceId: 'sample-trace', name: 'SELECT orders', service: 'database', start: 30, duration: 160, status: 'warning', attributes: { 'db.system': 'postgresql' } },

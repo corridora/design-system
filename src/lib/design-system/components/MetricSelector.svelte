@@ -2,8 +2,8 @@
   import Combobox from './Combobox.svelte';
   import Icon from './Icon.svelte';
   import type { MetricChartDefinition } from '../metric-chart';
-  let { metrics, value = $bindable<string[]>([]), disabled = false, onchange }: {
-    metrics: MetricChartDefinition[]; value?: string[]; disabled?: boolean; onchange?: (value:string[]) => void;
+  let { metrics, value = $bindable<string[]>([]), disabled = false, showFormulaReferences = true, onchange }: {
+    metrics: MetricChartDefinition[]; value?: string[]; disabled?: boolean; showFormulaReferences?: boolean; onchange?: (value:string[]) => void;
   } = $props();
   let selection = $state('');
   const options = $derived(metrics.map(metric => ({ value: metric.name,
@@ -21,14 +21,14 @@
     {#each value as name, index (name)}
       {@const metric = metrics.find(metric => metric.name === name)}
       <div class="selected-metric">
-        <span class="letter" aria-label={`Formula reference ${String.fromCharCode(65 + index)}`}>{String.fromCharCode(65 + index)}</span>
+        {#if showFormulaReferences}<span class="letter" aria-label={`Formula reference ${String.fromCharCode(65 + index)}`}>{String.fromCharCode(65 + index)}</span>{/if}
         <span class="metric-name" title={metric?.description || metric?.label || name}>{metric?.label ?? name}</span>
         <span class="meta">{metric?.type} · {metric?.unit || (metric?.unitKnown === false ? 'unit unknown' : 'unitless')}</span>
         <button type="button" aria-label={`Remove ${metric?.label ?? name}`} {disabled} onclick={() => {value=value.filter(metric => metric !== name);onchange?.(value);}}><Icon name="close" size={12}/></button>
       </div>
     {/each}
   </div>
-  {#if !value.length}<p role="status">Choose a metric to start charting.</p>{/if}
+  {#if !value.length}<p role="status">Choose a metric to start charting, or configure a calculated series.</p>{/if}
 </div>
 
 <style>
