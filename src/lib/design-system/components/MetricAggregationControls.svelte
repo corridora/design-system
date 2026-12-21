@@ -1,11 +1,11 @@
 <script lang="ts">
   import SelectField from './SelectField.svelte';
   import Tooltip from './Tooltip.svelte';
-  import { METRIC_CHART_AGGREGATIONS, type MetricChartConfig, type MetricChartDefinition } from '../metric-chart';
+  import { METRIC_CHART_AGGREGATIONS, metricChartDependencies, type MetricChartConfig, type MetricChartDefinition } from '../metric-chart';
   let { value = $bindable<MetricChartConfig>(), metrics, disabled = false }: {
     value: MetricChartConfig; metrics: MetricChartDefinition[]; disabled?: boolean;
   } = $props();
-  const counters = $derived(value.metrics.length > 0 && value.metrics.every(name => metrics.find(metric => metric.name === name)?.type === 'counter'));
+  const counters = $derived(metricChartDependencies(value).length > 0 && metricChartDependencies(value).every(name => metrics.find(metric => metric.name === name)?.type === 'counter'));
 </script>
 
 <div class="metric-aggregation-controls">

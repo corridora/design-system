@@ -52,7 +52,7 @@ export function parseMetricDashboard(serialized: string, dataset: MetricChartDat
       throw new Error('Load the saved dashboard time range before restoring its panels.');
     }
     const config = panel.config;
-    if (!config || !Array.isArray(config.metrics) || !config.metrics.length ||
+    if (!config || !Array.isArray(config.metrics) || (!config.metrics.length && !(config.formula?.enabled && config.formula.inputs?.length)) ||
       config.metrics.some(name => !dataset.metrics.some(metric => metric.name === name)) ||
       !Array.isArray(config.conditions) || config.conditions.some(condition => !condition || !dataset.dimensions.some(dimension => dimension.key === condition.key)) ||
       !Array.isArray(config.groupBy) || config.groupBy.some(key => !dataset.dimensions.some(dimension => dimension.key === key))) {

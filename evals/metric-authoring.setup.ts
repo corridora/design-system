@@ -8,3 +8,8 @@ vi.stubGlobal('ResizeObserver', class {
   disconnect() {}
 });
 vi.stubGlobal('matchMedia', () => ({ matches:false, addEventListener() {}, removeEventListener() {} }));
+// Make native popover contents available to accessible DOM queries in jsdom.
+if (!HTMLElement.prototype.showPopover) {
+  HTMLElement.prototype.showPopover = function () { this.style.display='block'; };
+  HTMLElement.prototype.hidePopover = function () { this.style.display='none'; };
+}

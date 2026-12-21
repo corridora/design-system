@@ -20,7 +20,7 @@
   import type { MetricChartSnapshot } from '../metric-dashboard';
   import { addFilterCondition, groupFilterConditions, type FilterProperty } from '../filter-state';
   import { createMetricChartConfig, copyMetricChartConfig, parseMetricChartConfig, metricChartConfigErrors,
-    prepareMetricChart, metricChartCsv, type MetricChartConfig, type MetricChartDataset, type MetricChartModel } from '../metric-chart';
+    prepareMetricChart, metricChartCsv, metricChartFormulaInputs, type MetricChartConfig, type MetricChartDataset, type MetricChartModel } from '../metric-chart';
   import { useRequestActivity } from '../request-activity.svelte.js';
   let { dataset, initialMetric = '', initialConfig = '', initialTitle = 'Metric chart', storageKey,
     scopeSelector, loading = false, onrefresh, onapply, onaddtodashboard, dashboardActionLabel = 'Add to dashboard' }: {
@@ -155,7 +155,9 @@
       }
       axes[name] = side; occupied.set(side,unit);
     }
-    draft = {...draft,metrics:names,metricAxes:axes};
+    const formula = draft.formula.enabled && draft.formula.inputs === undefined
+      ? {...draft.formula,inputs:metricChartFormulaInputs(draft).map(input => ({...input}))} : draft.formula;
+    draft = {...draft,metrics:names,metricAxes:axes,formula};
   }
   async function share() {
     if (errors.length || filterPending || !filterValid) return;
@@ -191,7 +193,7 @@
       <div class="chart-heading"><TextField label="Chart name" bind:value={title} maxlength={100} disabled={blocked}/>
         {#if scopeSelector}<div class="scope-selector">{@render scopeSelector()}</div>{/if}
       </div>
-      <MetricSelector metrics={dataset.metrics} value={draft.metrics} onchange={chooseMetrics} disabled={blocked}/>
+      <MetricSelector metrics={dataset.metrics} value={draft.metrics} onchange={chooseMetrics} disabled={blocked} showFormulaReferences={draft.formula.inputs === undefined}/>
       <MetricAggregationControls metrics={dataset.metrics} bind:value={draft} disabled={blocked}/>
       <MetricVisualizationPicker value={draft.chartType} disabled={blocked}
         onchange={chartType => draft = {...draft,chartType,xAxis:['line','area','stacked'].includes(chartType) ? 'time' : draft.xAxis}}/>
@@ -213,7 +215,7 @@
         <SubPanel title="Group, sort, and limit series" collapsible expanded={false}><MetricSeriesControls bind:value={draft} dimensions={dataset.dimensions} disabled={blocked}/></SubPanel>
         <SubPanel title="Trim observations and buckets" collapsible expanded={false}><MetricTrimControls bind:value={draft} metrics={dataset.metrics} disabled={blocked}/></SubPanel>
         <SubPanel title="Chart type and axes" collapsible expanded={false}><MetricAxisControls bind:value={draft} metrics={dataset.metrics} disabled={blocked}/></SubPanel>
-        <SubPanel title="Formula" collapsible expanded={false}><MetricFormulaControls bind:value={draft} disabled={blocked}/></SubPanel>
+        <SubPanel title="Formula" collapsible expanded={false}><MetricFormulaControls bind:value={draft} metrics={dataset.metrics} disabled={blocked}/></SubPanel>
        </div>
       </SubPanel>
     </div>

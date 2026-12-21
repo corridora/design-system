@@ -40,6 +40,11 @@ export interface MetricChartTrim {
   max?: number;
   stage: 'before' | 'after';
 }
+export interface MetricChartFormulaInput {
+  metric: string;
+  /** Case-sensitive identifier used in the expression, independent of the metric name. */
+  alias: string;
+}
 export interface MetricChartConfig {
   version: 1;
   metrics: string[];
@@ -62,7 +67,9 @@ export interface MetricChartConfig {
   metricAxes: Record<string, MetricChartAxis>;
   hiddenSeries: string[];
   precision: number;
-  formula: { enabled: boolean; expression: string; label: string; unit: string; axis: MetricChartAxis };
+  formula: { enabled: boolean; expression: string; label: string; unit: string; axis: MetricChartAxis;
+    /** Omitted in older views, which use the chart metrics as A, B, … */
+    inputs?: MetricChartFormulaInput[] };
 }
 export interface MetricChartPoint { timestamp: number; value: number | null; samples: number }
 export interface MetricChartSeries {
@@ -122,6 +129,21 @@ export function createMetricChartConfig(dataset: MetricChartDataset, selected?: 
   };
 }
 export const copyMetricChartConfig = (config: MetricChartConfig): MetricChartConfig => JSON.parse(JSON.stringify(config));
+export function metricChartFormulaInputs(config: MetricChartConfig): MetricChartFormulaInput[] {
+  return config.formula.inputs ?? config.metrics.map((metric,index) => ({metric,alias:String.fromCharCode(65+index)}));
+}
+/** All inputs the host needs to load, including metrics used only by the formula. */
+export function metricChartDependencies(config: MetricChartConfig): string[] {
+  return [...new Set([...config.metrics,...(config.formula.enabled ? metricChartFormulaInputs(config).map(input => input.metric) : [])])];
+}
+export function metricChartFormulaInputErrors(inputs: readonly MetricChartFormulaInput[]): string[] {
+  const errors: string[] = [];
+  if (inputs.length > 12) errors.push('Use up to 12 computed metric inputs.');
+  if (inputs.some(input => !input.metric.trim() || input.metric !== input.metric.trim() || input.metric.length > 256 || /[\u0000-\u001f\u007f]/.test(input.metric))) errors.push('Enter an exact metric name of up to 256 characters for each input.');
+  if (inputs.some(input => !/^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(input.alias))) errors.push('Aliases must start with a letter or underscore and contain up to 32 letters, digits, or underscores.');
+  if (new Set(inputs.map(input => input.alias)).size !== inputs.length) errors.push('Give each computed input a unique alias.');
+  return errors;
+}
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const contains = <T extends string>(values: readonly T[], value: unknown): value is T => typeof value === 'string' && values.includes(value as T);
@@ -172,14 +194,24 @@ export function parseMetricChartConfig(serialized: string, dataset: MetricChartD
       label: typeof formula.label === 'string' ? formula.label.slice(0, 100) : 'Formula',
       unit: typeof formula.unit === 'string' ? formula.unit.slice(0, 24) : '',
       axis: formula.axis === 'left' ? 'left' : 'right' };
+    if (formula.inputs !== undefined) {
+      if (!Array.isArray(formula.inputs) || formula.inputs.length > 12 || formula.inputs.some(input =>
+        !object(input) || typeof input.metric !== 'string' || input.metric.length > 256 || typeof input.alias !== 'string' || input.alias.length > 32)) throw new Error('Invalid computed metric inputs.');
+      const inputs = formula.inputs.map(input => ({metric:String(input.metric),alias:String(input.alias)}));
+      const errors = metricChartFormulaInputErrors(inputs);
+      if (formula.enabled === true && errors.length) throw new Error(errors.join(' '));
+      // Exact names outside the loaded catalog are intentional dependencies, not missing chart selections.
+      config.formula.inputs = inputs;
+    }
   }
   return config;
 }
 
 type FormulaNode = number | string | { op: string; left: FormulaNode; right: FormulaNode };
 /** Small arithmetic grammar. Never evaluates JavaScript or accepts function calls. */
-function parseFormula(expression: string, count: number): FormulaNode {
-  const tokens = expression.match(/[A-L]|(?:\d+(?:\.\d*)?|\.\d+)|[()+\-*/]|\S/g) ?? [];
+function parseFormula(expression: string, references: number | readonly MetricChartFormulaInput[]): FormulaNode {
+  const aliases = new Set(typeof references === 'number' ? Array.from({length:references},(_,index) => String.fromCharCode(65+index)) : references.map(input => input.alias));
+  const tokens = expression.match(/[A-Za-z_][A-Za-z0-9_]*|(?:\d+(?:\.\d*)?|\.\d+)|[()+\-*/]|\S/g) ?? [];
   if (expression.length > 256 || tokens.length > 100) throw new Error('Keep formulas under 100 terms and 256 characters.');
   let index = 0;
   function primary(): FormulaNode {
@@ -190,12 +222,12 @@ function parseFormula(expression: string, count: number): FormulaNode {
       if (tokens[index++] !== ')') throw new Error('Close each parenthesis in the formula.');
       return value;
     }
-    if (token && /^[A-L]$/.test(token)) {
-      if (token.charCodeAt(0) - 65 >= count) throw new Error(`Select a metric for ${token}.`);
+    if (token && /^[A-Za-z_][A-Za-z0-9_]*$/.test(token)) {
+      if (!aliases.has(token)) throw new Error(`Select a metric for ${token}.`);
       return token;
     }
     if (token && /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(token) && Number.isFinite(Number(token))) return Number(token);
-    throw new Error('Use metric letters, numbers, +, −, *, /, and parentheses.');
+    throw new Error('Use metric aliases, numbers, +, −, *, /, and parentheses.');
   }
   function product(): FormulaNode {
     let left = primary();
@@ -211,16 +243,16 @@ function parseFormula(expression: string, count: number): FormulaNode {
   if (index !== tokens.length) throw new Error('Separate formula terms with an arithmetic operator.');
   return result;
 }
-function evaluateFormula(node: FormulaNode, values: (number | null)[]): number | null {
+function evaluateFormula(node: FormulaNode, values: ReadonlyMap<string, number | null>): number | null {
   if (typeof node === 'number') return node;
-  if (typeof node === 'string') return values[node.charCodeAt(0) - 65] ?? null;
+  if (typeof node === 'string') return values.get(node) ?? null;
   const left = evaluateFormula(node.left, values), right = evaluateFormula(node.right, values);
   if (left === null || right === null || node.op === '/' && right === 0) return null;
   const value = node.op === '+' ? left + right : node.op === '-' ? left - right : node.op === '*' ? left * right : left / right;
   return Number.isFinite(value) ? value : null;
 }
-export function metricChartFormulaError(expression: string, count: number): string {
-  try { parseFormula(expression, count); return ''; } catch (error) { return error instanceof Error ? error.message : 'Invalid formula.'; }
+export function metricChartFormulaError(expression: string, references: number | readonly MetricChartFormulaInput[]): string {
+  try { parseFormula(expression, references); return ''; } catch (error) { return error instanceof Error ? error.message : 'Invalid formula.'; }
 }
 export function metricChartUnit(metric: MetricChartDefinition, config: MetricChartConfig): string {
   if (config.aggregation === 'count') return 'samples';
@@ -229,9 +261,10 @@ export function metricChartUnit(metric: MetricChartDefinition, config: MetricCha
 export function metricChartConfigErrors(config: MetricChartConfig, dataset: MetricChartDataset): string[] {
   const errors: string[] = [];
   const selected = dataset.metrics.filter(metric => config.metrics.includes(metric.name));
-  if (!config.metrics.length) errors.push('Select at least one metric.');
+  const formulaInputs = metricChartFormulaInputs(config);
+  if (!config.metrics.length && !(config.formula.enabled && formulaInputs.length)) errors.push('Select at least one metric or add a computed metric input.');
   if (config.metrics.length > 12 || selected.length !== config.metrics.length) errors.push('Choose up to 12 available metrics.');
-  if (config.transform !== 'value' && selected.some(metric => metric.type !== 'counter')) errors.push('Rate and increase require cumulative counter metrics.');
+  if (config.transform !== 'value' && metricChartDependencies(config).some(name => dataset.metrics.find(metric => metric.name === name)?.type !== 'counter')) errors.push('Rate and increase require cumulative counter metrics.');
   if (config.groupBy.some(key => !dataset.dimensions.some(dimension => dimension.key === key))) errors.push('Choose available grouping dimensions.');
   if (config.conditions.some(condition => !dataset.dimensions.some(dimension => dimension.key === condition.key))) errors.push('Choose available observation filter properties.');
   if (config.conditions.length > 40 || config.conditions.some(condition => String(condition.value).length > 1024)) errors.push('Use at most 40 filters with values up to 1,024 characters.');
@@ -240,7 +273,8 @@ export function metricChartConfigErrors(config: MetricChartConfig, dataset: Metr
   if (!Number.isInteger(config.intervalSeconds) || config.intervalSeconds < 0) errors.push('Choose a valid bucket interval.');
   for (const trim of config.trims) if ((trim.min !== undefined && !finite(trim.min)) || (trim.max !== undefined && !finite(trim.max)) || trim.min !== undefined && trim.max !== undefined && trim.min > trim.max) errors.push('Trim minimum must not exceed maximum.');
   if (config.formula.enabled) {
-    const formulaError = metricChartFormulaError(config.formula.expression, config.metrics.length);
+    errors.push(...metricChartFormulaInputErrors(formulaInputs));
+    const formulaError = metricChartFormulaError(config.formula.expression, formulaInputs);
     if (formulaError) errors.push(formulaError);
   }
   if (!['table', 'stat'].includes(config.chartType)) for (const side of ['left', 'right'] as const) {
@@ -294,7 +328,9 @@ export function prepareMetricChart(dataset: MetricChartDataset, config: MetricCh
   const intervalSeconds = Math.max(config.intervalSeconds || automatic, Math.ceil(span / 1000));
   const step = intervalSeconds * 1000, bucketCount = Math.max(1, Math.ceil((dataset.to - dataset.from) / step));
   const filters = groupFilterConditions(config.conditions);
-  const matching = dataset.observations.filter(observation => config.metrics.includes(observation.metric) &&
+  const dependencies = new Set(metricChartDependencies(config));
+  const formulaInputs = metricChartFormulaInputs(config);
+  const matching = dataset.observations.filter(observation => dependencies.has(observation.metric) &&
     Number.isFinite(observation.value) && Number.isFinite(observation.timestamp) && observation.timestamp >= dataset.from && observation.timestamp < dataset.to &&
     filters.every(filter => filter.operator === 'eq' ? filter.values.includes(observation.attributes[filter.key]) : !filter.values.includes(observation.attributes[filter.key])));
   const measurements = transformedObservations(matching, config.transform);
@@ -315,7 +351,6 @@ export function prepareMetricChart(dataset: MetricChartDataset, config: MetricCh
   const definitions = new Map(dataset.metrics.map(metric => [metric.name, metric]));
   for (const [id, group] of groups) {
     const definition = definitions.get(group.metric);
-    if (!definition) continue;
     let previous: number | null = null;
     const points = Array.from({ length: bucketCount }, (_, index): MetricChartPoint => {
       const observations = (group.buckets.get(index) ?? []).sort((a, b) => a.timestamp - b.timestamp);
@@ -330,15 +365,17 @@ export function prepareMetricChart(dataset: MetricChartDataset, config: MetricCh
     const suffix = Object.values(group.attributes).map(value => value === null ? '(missing)' : value === '' ? '(empty)' : value).join(' / ');
     const metricIndex = dataset.metrics.findIndex(metric => metric.name === group.metric);
     const colorIndex = [...id].reduce((hash, character) => (hash * 31 + character.charCodeAt(0)) >>> 0, metricIndex);
-    series.push({ id, metric: group.metric, metricLabel: definition.label ?? definition.name, label: `${definition.label ?? definition.name}${suffix ? ` · ${suffix}` : ''}`,
-      attributes: group.attributes, unit: metricChartUnit(definition, config), unitKnown: config.aggregation === 'count' || definition.unitKnown !== false,
+    const label = definition?.label ?? group.metric;
+    series.push({ id, metric: group.metric, metricLabel: label, label: `${label}${suffix ? ` · ${suffix}` : ''}`,
+      attributes: group.attributes, unit: definition ? metricChartUnit(definition, config) : config.aggregation === 'count' ? 'samples' : '', unitKnown: config.aggregation === 'count' || !!definition && definition.unitKnown !== false,
       axis: config.metricAxes[group.metric] ?? 'left',
       color: metricChartColors[colorIndex % metricChartColors.length], points });
   }
-  if (config.formula.enabled && !metricChartFormulaError(config.formula.expression, config.metrics.length)) {
-    const expression = parseFormula(config.formula.expression, config.metrics.length);
+  if (config.formula.enabled && !metricChartFormulaInputErrors(formulaInputs).length && !metricChartFormulaError(config.formula.expression, formulaInputs)) {
+    const expression = parseFormula(config.formula.expression, formulaInputs);
     const formulaGroups = new Map<string, Map<string, MetricChartSeries>>();
     for (const entry of series) {
+      if (formulaInputs.length && !formulaInputs.some(input => input.metric === entry.metric)) continue;
       const key = JSON.stringify(entry.attributes), group = formulaGroups.get(key) ?? new Map();
       group.set(entry.metric, entry); formulaGroups.set(key, group);
     }
@@ -348,9 +385,11 @@ export function prepareMetricChart(dataset: MetricChartDataset, config: MetricCh
       series.push({ id: `formula:${key}`, metric: '__formula__', metricLabel: config.formula.label || 'Formula', label: `${config.formula.label || 'Formula'}${suffix ? ` · ${suffix}` : ''}`,
         attributes: first.attributes, unit: config.formula.unit, axis: config.formula.axis, color: 'var(--warning)',
         points: first.points.map((point, index) => ({ timestamp: point.timestamp,
-          value: evaluateFormula(expression, config.metrics.map(metric => group.get(metric)?.points[index]?.value ?? null)), samples: 0 })) });
+          value: evaluateFormula(expression, new Map(formulaInputs.map(input => [input.alias,group.get(input.metric)?.points[index]?.value ?? null]))), samples: 0 })) });
     }
   }
+  // Formula dependencies are queried and aggregated without becoming plotted series.
+  series = series.filter(entry => config.metrics.includes(entry.metric) || entry.id.startsWith('formula:'));
   const totalSeries = series.length;
   const scores = new Map(series.map(entry => [entry.id, config.sort === 'name' ? null : metricChartSummary(entry, config.sort)]));
   series.sort((a, b) => {
@@ -372,6 +411,9 @@ export function prepareMetricChart(dataset: MetricChartDataset, config: MetricCh
   if (config.missing !== 'gap') warnings.push(config.missing === 'zero' ? 'Missing buckets are displayed as zero.' : 'Missing buckets carry the previous displayed value.');
   if (config.transform !== 'value') warnings.push('Counter increases are calculated per source before grouping; the first measurement of each source has no increase.');
   if (config.formula.enabled) warnings.push('Formula inputs align by group and timestamp. Missing inputs and division by zero leave gaps.');
+  if (config.formula.enabled) for (const input of formulaInputs) {
+    if (![...groups.values()].some(group => group.metric === input.metric)) warnings.push(`No matching observations loaded for computed input ${input.alias} (${input.metric}).`);
+  }
   return { series, intervalSeconds, from: dataset.from, to: dataset.to, matchingObservations: matching.length,
     trimmedObservations, trimmedBuckets, totalSeries, limitedSeries: totalSeries - series.length, warnings: [...new Set(warnings)] };
 }
