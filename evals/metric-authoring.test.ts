@@ -27,10 +27,10 @@ describe('metric data table pagination', () => {
     const value=createMetricChartConfig(dataset); value.intervalSeconds=300;
     return {value,model:prepareMetricChart(dataset,value)};
   }
-  it('keeps the chart frame and zoom while paging through every table row', async () => {
+  it('keeps the chart frame while paging through every table row without zoom controls', async () => {
     const {container}=render(MetricChartPreview,chart());
     const plot=container.querySelector('.plot-frame')!;
-    await fireEvent.click(screen.getByRole('button',{name:'Zoom in'}));
+    expect(screen.queryByRole('group',{name:'Chart time window'})).toBeNull();
     await fireEvent.click(screen.getByRole('tab',{name:'Data table'}));
     expect(container.querySelector('.plot-frame')).toBe(plot);
     expect((plot as HTMLElement).inert).toBe(true);
@@ -50,7 +50,7 @@ describe('metric data table pagination', () => {
     await fireEvent.click(screen.getByRole('tab',{name:'Chart'}));
     expect(container.querySelector('.plot-frame')).toBe(plot);
     expect((plot as HTMLElement).inert).toBe(false);
-    expect((screen.getByRole('button',{name:'Zoom out'}) as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.queryByRole('button',{name:'Zoom out'})).toBeNull();
     await fireEvent.click(screen.getByRole('tab',{name:'Data table'}));
     expect(screen.getByText('Page 9 of 9')).toBeTruthy();
     await fireEvent.click(screen.getByRole('button',{name:'First page'}));

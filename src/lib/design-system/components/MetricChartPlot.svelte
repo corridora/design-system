@@ -3,8 +3,8 @@
   import { chartTimeTick } from '../time-series';
   import { formatMetricChartValue, metricChartSummary, type MetricChartConfig, type MetricChartModel, type MetricChartSeries, type MetricChartAxis } from '../metric-chart';
   import ButtonGroup from './ButtonGroup.svelte';
-  let { model, config, series, label = 'Metric chart' }: {
-    model: MetricChartModel; config: MetricChartConfig; series: MetricChartSeries[]; label?: string;
+  let { model, config, series, label = 'Metric chart', showZoomControls = false }: {
+    model: MetricChartModel; config: MetricChartConfig; series: MetricChartSeries[]; label?: string; showZoomControls?: boolean;
   } = $props();
   const dates = useDateFormatting(), id = $props.id();
   const width = 1000, height = 350, left = 90, right = 90, top = 20, plotHeight = 260, plotWidth = width - left - right;
@@ -21,7 +21,7 @@
   const summaries = $derived(series.map(entry => metricChartSummary(entry,config.summary)));
   const activeTime = $derived(temporal && inspected !== null ? times[inspected] : undefined);
   const activeSeries = $derived(!temporal && inspected !== null ? series[inspected] : undefined);
-  $effect(() => { model.from; model.to; model.intervalSeconds; config.xAxis; zoom = 1; position = 1; inspected = null; });
+  $effect(() => { model.from; model.to; model.intervalSeconds; config.xAxis; showZoomControls; zoom = 1; position = 1; inspected = null; });
   $effect(() => { from; to; series; inspected = null; });
 
   function axisDomain(side: MetricChartAxis) {
@@ -131,8 +131,8 @@
   }
 </script>
 
-<div class="metric-chart-plot" bind:this={frame}>
-  {#if temporal}
+<div class="metric-chart-plot" class:with-zoom={temporal && showZoomControls} bind:this={frame}>
+  {#if temporal && showZoomControls}
     <ButtonGroup label="Chart time window" align="start">
       <button type="button" aria-label="Pan earlier" disabled={zoom === 1 || position <= 0} onclick={() => position = Math.max(0,position-.25)}>←</button>
       <button type="button" aria-label="Zoom in" disabled={visibleSpan <= step*2} onclick={() => zoom = Math.min(zoom*2,Math.max(1,span/(step*2)))}>+</button>
@@ -208,7 +208,8 @@
 
 <style>
   .metric-chart-plot {position:relative;min-width:0;}
-  .plot-scroll {overflow-x:auto;margin-top:8px;}
+  .plot-scroll {overflow-x:auto;}
+  .with-zoom .plot-scroll {margin-top:8px;}
   .plot {display:block;width:100%;min-width:620px;margin:0;padding:0;border:0;border-radius:0;background:transparent;cursor:crosshair;}
   .plot:focus-visible {outline:2px solid var(--focus);outline-offset:-2px;}
   svg {display:block;width:100%;height:auto;}
@@ -217,7 +218,8 @@
   .chart-area {opacity:var(--chart-area-opacity);}
   .axis-label {fill:var(--muted);font-family:var(--font-sans);font-size:var(--chart-axis-font-size);}
   .crosshair {stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;}
-  .plot-tooltip {position:absolute;top:56px;z-index:5;width:max-content;max-width:min(340px,calc(100% - 16px));max-height:260px;overflow:auto;padding:12px;border:1px solid var(--line-strong);border-radius:var(--control-radius);background:var(--surface);color:var(--ink);font-size:var(--font-size-meta);pointer-events:none;}
+  .plot-tooltip {position:absolute;top:8px;z-index:5;width:max-content;max-width:min(340px,calc(100% - 16px));max-height:260px;overflow:auto;padding:12px;border:1px solid var(--line-strong);border-radius:var(--control-radius);background:var(--surface);color:var(--ink);font-size:var(--font-size-meta);pointer-events:none;}
+  .with-zoom .plot-tooltip {top:56px;}
   .plot-tooltip strong {display:block;margin-bottom:8px;}
   .tooltip-row {display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:7px;align-items:center;margin:6px 0;}
   .tooltip-row > span:nth-child(2) {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
