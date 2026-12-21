@@ -16,15 +16,19 @@
   import MetricAxisControls from './MetricAxisControls.svelte';
   import MetricFormulaControls from './MetricFormulaControls.svelte';
   import MetricChartPreview from './MetricChartPreview.svelte';
+  import MetricVisualizationPicker from './MetricVisualizationPicker.svelte';
+  import type { MetricChartSnapshot } from '../metric-dashboard';
   import { addFilterCondition, groupFilterConditions, type FilterProperty } from '../filter-state';
   import { createMetricChartConfig, copyMetricChartConfig, parseMetricChartConfig, metricChartConfigErrors,
     prepareMetricChart, metricChartCsv, type MetricChartConfig, type MetricChartDataset, type MetricChartModel } from '../metric-chart';
   import { useRequestActivity } from '../request-activity.svelte.js';
   let { dataset, initialMetric = '', initialConfig = '', initialTitle = 'Metric chart', storageKey,
-    scopeSelector, loading = false, onrefresh, onapply }: {
+    scopeSelector, loading = false, onrefresh, onapply, onaddtodashboard, dashboardActionLabel = 'Add to dashboard' }: {
     dataset: MetricChartDataset; initialMetric?: string; initialConfig?: string; initialTitle?: string; storageKey?: string;
     scopeSelector?: Snippet; loading?: boolean; onrefresh?: () => void | Promise<void>;
     onapply?: (config: MetricChartConfig) => void | Promise<void>;
+    onaddtodashboard?: (chart: MetricChartSnapshot) => void | Promise<void>;
+    dashboardActionLabel?: string;
   } = $props();
   const activity = useRequestActivity();
   function startingConfig() {
@@ -32,11 +36,12 @@
     return createMetricChartConfig(dataset,initialMetric);
   }
   let draft = $state(startingConfig()), applied = $state(startingConfig());
-  let title = $state(initialTitle), appliedTitle = $state(initialTitle);
+  let title = $state(untrack(() => initialTitle)), appliedTitle = $state(untrack(() => initialTitle));
   let mounted = $state(false), restoredKey = $state(''), saved = $state(false);
   let feedback = $state(''), shareLink = $state(''), refreshing = $state(false), applying = $state(false);
   let refreshInterval = $state('0'), filterValid = $state(true), filterPending = $state(false), filterVersion = $state(0);
-  const blocked = $derived(loading || refreshing || applying || !!activity?.busy);
+  let promoting = $state(false);
+  const blocked = $derived(loading || refreshing || applying || promoting || !!activity?.busy);
   const errors = $derived(metricChartConfigErrors(draft,dataset));
   const dirty = $derived(JSON.stringify(draft) !== JSON.stringify(applied) || title !== appliedTitle);
   const initialMetricMissing = $derived(!!initialMetric && !draft.metrics.length && !dataset.metrics.some(metric => metric.name === initialMetric));
@@ -113,6 +118,16 @@
       saved = true; feedback = 'Chart view saved in this browser.';
     } catch { feedback = 'This browser could not save the chart. You can still copy its link or export the data.'; }
   }
+  async function addToDashboard() {
+    if (blocked || !onaddtodashboard || !title.trim() || errors.length || filterPending || !filterValid) return;
+    if (dirty && !await apply()) return;
+    promoting = true;
+    try {
+      await onaddtodashboard({title:appliedTitle.trim(),config:copyMetricChartConfig(applied),from:dataset.from,to:dataset.to,source:dataset.source});
+      feedback = 'Chart added to the dashboard draft.';
+    } catch (error) { feedback = error instanceof Error ? error.message : 'The chart could not be added. Try again.'; }
+    finally { promoting = false; }
+  }
   function restore() {
     if (!storageKey || blocked) return;
     try {
@@ -178,7 +193,10 @@
       </div>
       <MetricSelector metrics={dataset.metrics} value={draft.metrics} onchange={chooseMetrics} disabled={blocked}/>
       <MetricAggregationControls metrics={dataset.metrics} bind:value={draft} disabled={blocked}/>
-      <div class="advanced-controls">
+      <MetricVisualizationPicker value={draft.chartType} disabled={blocked}
+        onchange={chartType => draft = {...draft,chartType,xAxis:['line','area','stacked'].includes(chartType) ? 'time' : draft.xAxis}}/>
+      <SubPanel title="Advanced settings" collapsible expanded={false}>
+       <div class="advanced-controls">
         <SubPanel title="Filter observations" collapsible expanded={false}>
           <div class="filter-fields">
             {#key filterVersion}
@@ -196,9 +214,11 @@
         <SubPanel title="Trim observations and buckets" collapsible expanded={false}><MetricTrimControls bind:value={draft} metrics={dataset.metrics} disabled={blocked}/></SubPanel>
         <SubPanel title="Chart type and axes" collapsible expanded={false}><MetricAxisControls bind:value={draft} metrics={dataset.metrics} disabled={blocked}/></SubPanel>
         <SubPanel title="Formula" collapsible expanded={false}><MetricFormulaControls bind:value={draft} disabled={blocked}/></SubPanel>
-      </div>
+       </div>
+      </SubPanel>
     </div>
     {#snippet footer()}
+      {#if onaddtodashboard}<button type="button" class="primary-action" disabled={blocked || !title.trim() || !!errors.length || !filterValid || filterPending} onclick={() => void addToDashboard()}>{promoting ? 'Adding…' : dashboardActionLabel}</button>{/if}
       <button type="button" class="primary-action" disabled={blocked || !!errors.length || !dirty || !filterValid || filterPending} onclick={() => void apply()}>{applying ? 'Applying…' : 'Apply'}</button>
       <button type="button" disabled={blocked || !dirty && !filterPending} onclick={() => {draft=copyMetricChartConfig(applied);title=appliedTitle;clearFilterDraft();feedback='Preview changes discarded.';}}>Discard changes</button>
       <button type="button" disabled={blocked} onclick={reset}>Reset</button>

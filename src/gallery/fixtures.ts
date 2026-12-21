@@ -16,9 +16,32 @@ export const schema: FilterSchema = {
 };
 export const dataset: MetricChartDataset = {
   metrics: [{ name: 'request.duration', label: 'Request duration', unit: 'ms', type: 'gauge', description: 'Synthetic request latency' }],
-  observations: points.map((point, i) => ({ metric: 'request.duration', timestamp: 1768478400 + i * 300, value: point.value, attributes: { 'service.name': 'checkout' } })),
-  from: 1768478400, to: 1768480200,
+  observations: points.map((point, i) => ({ metric: 'request.duration', timestamp: 1768478400000 + i * 300_000, value: point.value, attributes: { 'service.name': 'checkout' } })),
+  from: 1768478400000, to: 1768480200000,
   dimensions: [{ key: 'service.name', label: 'Service' }], source: 'Synthetic gallery data',
+};
+// Individual synthetic gauge readings, with a repeatable spike to explore.
+export const analyticsDataset: MetricChartDataset = {
+  metrics: [
+    { name: 'request.duration', label: 'Request duration', unit: 'ms', type: 'gauge', description: 'Individual synthetic request measurements' },
+    { name: 'process.cpu.utilization', label: 'CPU utilization', unit: '%', type: 'gauge', description: 'Synthetic process CPU readings' },
+    { name: 'process.memory.usage', label: 'Memory usage', unit: 'MiB', type: 'gauge', description: 'Synthetic process memory readings' },
+    { name: 'queue.depth', label: 'Queue depth', unit: 'items', type: 'gauge', description: 'Synthetic work queue readings' },
+  ],
+  observations: Array.from({length:120},(_,sample) => ['checkout','payments','api'].flatMap((service,index) => {
+    const minute = sample / 2;
+    const wave = Math.sin(minute / 5 + index), spike = minute >= 35 && minute < 43 ? (index === 0 ? 130 : 35) : 0;
+    return [
+      ['request.duration',110 + index * 25 + wave * 30 + spike],
+      ['process.cpu.utilization',35 + index * 10 + wave * 12 + spike / 8],
+      ['process.memory.usage',240 + index * 80 + minute * 1.2 + wave * 15],
+      ['queue.depth',Math.max(0,Math.round(8 + index * 3 + wave * 6 + spike / 5))],
+    ].map(([metric,value]) => ({metric:String(metric),value:Number(value),timestamp:1768478400000 + sample * 30_000,
+      attributes:{'service.name':service,'deployment.environment.name':'production'}}));
+  })).flat(),
+  from:1768478400000, to:1768482000000,
+  dimensions:[{key:'service.name',label:'Service'},{key:'deployment.environment.name',label:'Environment'}],
+  source:'Synthetic service telemetry · 1 hour',
 };
 export const spans: Span[] = [
   { id: 'request', traceId: 'sample-trace', name: 'POST /checkout', service: 'checkout', start: 0, duration: 240, status: 'good' },

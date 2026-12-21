@@ -23,6 +23,7 @@
   import AdvancedFilterRows from '../lib/design-system/components/filtering/AdvancedFilterRows.svelte';
   import TokenFilterInput from '../lib/design-system/components/filtering/TokenFilterInput.svelte';
   import ChatActivityPreview from './ChatActivityPreview.svelte';
+  import MetricDashboardPreview from './MetricDashboardPreview.svelte';
   import * as fixture from './fixtures';
   import { createMetricChartConfig, prepareMetricChart } from '../lib/design-system/metric-chart';
   import { createFilterState } from '../lib/design-system/filter-state';
@@ -46,7 +47,7 @@
   let trims = $state<FilterTrimRange[]>([]);
   let filters = $state([{ key: 'service', label: 'Service', value: 'checkout' }]);
   let filterState = $state(createFilterState());
-  let config = $state(createMetricChartConfig(fixture.dataset));
+  let config = $state({...createMetricChartConfig(fixture.dataset),intervalSeconds:300});
   const model = $derived(prepareMetricChart(fixture.dataset, config));
   const catalogMetric = { ...fixture.dataset.metrics[0], source: 'Synthetic gallery data', active: true, activeSeries: 1, attributeKeys: ['service.name'] };
   const groups = [{ title: 'Workspace', items: ['Overview', 'Requests'], icon: 'grid' }];
@@ -210,7 +211,17 @@
   {:else if name === 'MetricInlineDetails'}
     <DS.MetricInlineDetails dataset={fixture.dataset} metricName="request.duration" />
   {:else if name === 'MetricChartBuilder'}
-    <DS.MetricChartBuilder dataset={fixture.dataset} onapply={() => { message = 'Chart configuration applied.'; }} />
+    <DS.MetricChartBuilder dataset={fixture.analyticsDataset} onapply={() => { message = 'Chart configuration applied.'; }}
+      onaddtodashboard={chart => {message = `${chart.title} handed to the gallery host with its applied settings and fixed time bounds.`;}}/>
+    <a href="/design-system/MetricDashboardBuilder/">Try the complete dashboard workflow →</a>
+  {:else if name === 'MetricVisualizationPicker'}
+    <DS.MetricVisualizationPicker value={config.chartType} onchange={chartType => config = {...config,chartType,xAxis:'time'}}/>
+    <DS.MetricChartPreview {model} bind:value={config} title="Request latency"/>
+    <DS.MetricVisualizationPicker value="line" disabled/>
+  {:else if name === 'MetricDashboardBuilder'}
+    <MetricDashboardPreview/>
+  {:else if name === 'MetricDashboardPanel'}
+    <DS.MetricDashboardPanel dataset={fixture.dataset} panel={{id:'latency',title:'Request latency',config,from:fixture.dataset.from,to:fixture.dataset.to,width:'half'}}/>
   {:else if name === 'MetricSelector'}
     <DS.MetricSelector metrics={fixture.dataset.metrics} />
   {:else if name === 'MetricAggregationControls'}
