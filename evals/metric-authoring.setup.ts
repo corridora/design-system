@@ -13,3 +13,8 @@ if (!HTMLElement.prototype.showPopover) {
   HTMLElement.prototype.showPopover = function () { this.style.display='block'; };
   HTMLElement.prototype.hidePopover = function () { this.style.display='none'; };
 }
+// Native dialog presentation is provided by the browser in production.
+if (!HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function () { this.open=true; };
+  HTMLDialogElement.prototype.close = function () { this.open=false; this.dispatchEvent(new Event('close')); };
+}
