@@ -1,4 +1,4 @@
-import { copyMetricChartConfig, parseMetricChartConfig, type MetricChartConfig, type MetricChartDataset } from './metric-chart';
+import { copyMetricChartConfig, parseMetricChartConfig, METRIC_CHART_TIME_RANGES, type MetricChartConfig, type MetricChartDataset } from './metric-chart';
 
 /** Presentation state only. Hosts must attach and authorize the project/data scope. */
 export interface MetricChartSnapshot {
@@ -48,7 +48,7 @@ export function parseMetricDashboard(serialized: string, dataset: MetricChartDat
       throw new Error('A dashboard panel is invalid.');
     }
     ids.add(panel.id);
-    if (panel.from !== dataset.from || panel.to !== dataset.to) {
+    if (panel.config?.timeRange === undefined && (panel.from !== dataset.from || panel.to !== dataset.to)) {
       throw new Error('Load the saved dashboard time range before restoring its panels.');
     }
     const config = panel.config;
@@ -59,6 +59,8 @@ export function parseMetricDashboard(serialized: string, dataset: MetricChartDat
       throw new Error('A saved metric or dimension is unavailable in this scope. Load the original scope before restoring.');
     }
     const restored = parseMetricChartConfig(JSON.stringify(config), dataset);
+    const relativeRange = METRIC_CHART_TIME_RANGES.find(range => range.value === restored.timeRange);
+    if (relativeRange && panel.to-panel.from !== relativeRange.milliseconds) throw new Error('A dashboard panel has invalid relative time bounds.');
     for (const key of ['metrics','conditions','groupBy','trims'] as const) {
       if (JSON.stringify(restored[key]) !== JSON.stringify(config[key])) {
         throw new Error('A saved chart contains unsupported filters or settings. Its scope has not been changed.');

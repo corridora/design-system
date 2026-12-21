@@ -55,7 +55,7 @@ value, and table choices. `MetricChartBuilder` exposes it beside the basic
 aggregation controls, with filters, grouping, axes, trims, and formulas under
 Advanced settings. An optional `onaddtodashboard` callback applies the preview
 first and hands the host an independent `MetricChartSnapshot`: title, chart
-configuration, source label, and fixed time bounds. Failed apply or promotion
+configuration, source label, and resolved time bounds. Failed apply or promotion
 callbacks keep the editor available for retry.
 
 `MetricDashboardPanel` renders a chart with optional editing actions.
@@ -98,13 +98,24 @@ Its optional `navigation` snippet renders outside the scrollable wide-modal body
 The host owns data loading, authorized scope, server validation, and persistent
 saves. Key the editor by the authorized project/workspace when changing scope.
 Attach the host's authorized scope to saved requests; a source label is not an
-authorization contract. Panels retain exact time bounds. Loading different
-bounds displays a mismatch instead of silently displaying another time range.
+authorization contract. Widgets retain their relative time-range preset and last
+resolved bounds. The preset rolls forward with the host's loaded query end time.
+Legacy widgets without a preset retain fixed bounds and report mismatches.
 Use `parseMetricDashboard(serialized, dataset)` to restore bounded presentation
 state; unavailable metrics/dimensions and unsupported filters are rejected
 instead of dropping saved constraints. Saved definitions contain configuration,
 not observations. Existing chart measurement, unit, gap, and truncation semantics
 are preserved.
+
+General includes a Time range selector with relative presets from Last 1 minute
+through Last 30 days. There are no custom or absolute-date options. The selected
+`config.timeRange` scopes filtering, buckets, previews, data tables, exports, and
+widget snapshots. `metricChartTimeBounds(dataset, config)` resolves the preset
+against `dataset.to`; hosts should fetch the authorized selected window with a
+fresh end time for live data. A wider selection than the supplied dataset reports
+partial coverage instead of inventing observations. Shared components do not
+issue queries. Saved presets and their resolved bounds survive dashboard edits
+and restore; unsupported custom-range values are rejected.
 
 The interaction references are [Grafana's panel editor](https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/panel-editor-overview/),
 [Kibana Lens](https://www.elastic.co/docs/explore-analyze/visualize/lens), and
