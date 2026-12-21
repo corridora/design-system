@@ -2,7 +2,7 @@ import { components } from '../../gallery/catalog';
 
 export const conformance = {
   metricAxisHints: 'Left/right axis minimum and maximum fields show Blank: automatic in label-adjacent tooltips while retaining accessible input descriptions.',
-  widgetEditorModal: 'Add/Edit opens a wide native modal named for the widget, with Criteria/Preview tabs pinned below the header outside the scrollable body and a fixed Save/Cancel footer. Tabs retain draft inputs. Saving applies the widget to the dashboard draft; Cancel or native dismissal discards edits and returns focus to the trigger.',
+  widgetEditorModal: 'Add/Edit opens a wide native modal named for the widget. General, Filter, Group & Sort, Trim, Chart Axes, Formula, and Preview tabs are pinned below the header and expose their controls directly, retaining draft inputs. Save/Cancel stays fixed in the footer. Saving applies the widget to the dashboard draft; cancellation discards edits and restores trigger focus.',
   dashboardHeaderActions: 'Dashboard Add/Save and chart Edit actions use the shared compact outline button styles. Panel operations use the shared searchable combobox with keyboard selection, reset after each action, and disabled boundary operations.',
   dashboardFields: 'Dashboard name and description remain stacked in one column at every viewport width.',
   metricHeaderHeight: 'Chart preview and data-table column headers match the containing panel header height, including action controls and responsive changes; standalone previews use the panel spacing tokens.',

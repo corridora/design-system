@@ -35,7 +35,11 @@
     oncancel?: () => void;
   } = $props();
   const editorId = $props.id();
-  let modalOpen = $state(true), modalClosing = $state(false), editorTab = $state('criteria');
+  const editorTabs = [
+    {id:'general',label:'General'}, {id:'filter',label:'Filter'}, {id:'group-sort',label:'Group & Sort'},
+    {id:'trim',label:'Trim'}, {id:'chart-axes',label:'Chart Axes'}, {id:'formula',label:'Formula'}, {id:'preview',label:'Preview'},
+  ];
+  let modalOpen = $state(true), modalClosing = $state(false), editorTab = $state('general');
   function cancelModal() {
     if (blocked || modalClosing) return;
     modalClosing = true; modalOpen = false; oncancel?.();
@@ -197,7 +201,7 @@
   }
 </script>
 
-{#snippet criteria()}
+{#snippet generalContent()}
     <div class="builder-fields">
       <div class="chart-heading"><TextField label="Chart name" bind:value={title} maxlength={100} disabled={blocked}/>
         {#if scopeSelector}<div class="scope-selector">{@render scopeSelector()}</div>{/if}
@@ -206,10 +210,11 @@
       <MetricAggregationControls metrics={dataset.metrics} bind:value={draft} disabled={blocked}/>
       <MetricVisualizationPicker value={draft.chartType} disabled={blocked}
         onchange={chartType => draft = {...draft,chartType,xAxis:['line','area','stacked'].includes(chartType) ? 'time' : draft.xAxis}}/>
-      <SubPanel title="Advanced settings" collapsible expanded={false}>
-       <div class="advanced-controls">
-        <SubPanel title="Filter observations" collapsible expanded={false}>
-          <div class="filter-fields">
+    </div>
+{/snippet}
+
+{#snippet filterContent()}
+    <div class="filter-fields">
             {#key filterVersion}
               <FilterInput {properties} disabled={blocked} onvaliditychange={valid => filterValid = valid} onpendingchange={pending => filterPending = pending}
                 onadd={condition => { draft = { ...draft, conditions:addFilterCondition(draft.conditions,condition) }; }}/>
@@ -219,19 +224,31 @@
             <FilterList filters={filterPills} label="Observation filters" emptyLabel="All observations in the page scope"
               onRemove={key => {if(blocked)return;const group=filterGroups.find(group => group.id === key);if(group)draft={...draft,conditions:draft.conditions.filter(condition => !(condition.key === group.key && condition.operator === group.operator && group.values.includes(condition.value)))}}}
               onClear={() => {if(!blocked)draft={...draft,conditions:[]}}}/>
-          </div>
-        </SubPanel>
-        <SubPanel title="Group, sort, and limit series" collapsible expanded={false}><MetricSeriesControls bind:value={draft} dimensions={dataset.dimensions} disabled={blocked}/></SubPanel>
-        <SubPanel title="Trim observations and buckets" collapsible expanded={false}><MetricTrimControls bind:value={draft} metrics={dataset.metrics} disabled={blocked}/></SubPanel>
-        <SubPanel title="Chart type and axes" collapsible expanded={false}><MetricAxisControls bind:value={draft} metrics={dataset.metrics} disabled={blocked}/></SubPanel>
-        <SubPanel title="Formula" collapsible expanded={false}><MetricFormulaControls bind:value={draft} metrics={dataset.metrics} disabled={blocked}/></SubPanel>
+    </div>
+{/snippet}
+
+{#snippet groupSortContent()}<MetricSeriesControls bind:value={draft} dimensions={dataset.dimensions} disabled={blocked}/>{/snippet}
+{#snippet trimContent()}<MetricTrimControls bind:value={draft} metrics={dataset.metrics} disabled={blocked}/>{/snippet}
+{#snippet axesContent()}<MetricAxisControls bind:value={draft} metrics={dataset.metrics} disabled={blocked}/>{/snippet}
+{#snippet formulaContent()}<MetricFormulaControls bind:value={draft} metrics={dataset.metrics} disabled={blocked}/>{/snippet}
+
+{#snippet criteria()}
+    <div class="builder-fields">
+      {@render generalContent()}
+      <SubPanel title="Advanced settings" collapsible expanded={false}>
+       <div class="advanced-controls">
+        <SubPanel title="Filter observations" collapsible expanded={false}>{@render filterContent()}</SubPanel>
+        <SubPanel title="Group, sort, and limit series" collapsible expanded={false}>{@render groupSortContent()}</SubPanel>
+        <SubPanel title="Trim observations and buckets" collapsible expanded={false}>{@render trimContent()}</SubPanel>
+        <SubPanel title="Chart type and axes" collapsible expanded={false}>{@render axesContent()}</SubPanel>
+        <SubPanel title="Formula" collapsible expanded={false}>{@render formulaContent()}</SubPanel>
        </div>
       </SubPanel>
     </div>
 {/snippet}
 
 {#snippet notices()}
-  {#if filterPending}<p class="feedback" role="status">Press Enter to add the filter before applying, saving, or sharing.</p>{/if}
+  {#if filterPending}<p class="feedback" role="status">{presentation === 'modal' ? 'Finish the pending filter on the Filter tab before saving.' : 'Press Enter to add the filter before applying, saving, or sharing.'}</p>{/if}
   {#if initialMetricMissing}<p class="feedback" role="status">The requested metric is unavailable in this result. Choose another metric or adjust the scope.</p>{/if}
   {#if feedback}<p class="feedback" role="status">{feedback}</p>{/if}
   {#if shareLink}<TextField label="Chart link" value={shareLink} readonly copyable/>{/if}
@@ -245,16 +262,21 @@
   {#if presentation === 'modal'}
     <Modal bind:open={modalOpen} title={title.trim() || initialTitle || 'Untitled widget'} size="wide" showCloseAction={false} dismissible={!blocked} onclose={modalDismissed}>
       {#snippet navigation()}
-        <Tabs tabs={[{id:'criteria',label:'Criteria'},{id:'preview',label:'Preview'}]} bind:value={editorTab} idPrefix={editorId} label="Widget editor" externalPanels/>
+        <Tabs tabs={editorTabs} bind:value={editorTab} idPrefix={editorId} label="Widget editor" externalPanels/>
       {/snippet}
       <div class="widget-editor">
-        <div id={`${editorId}-panel-criteria`} role="tabpanel" aria-labelledby={`${editorId}-tab-criteria`} hidden={editorTab !== 'criteria'}>
-          {@render criteria()}
-          {#if errors.length}<p class="feedback" role="alert">{errors.join(' ')}</p>{/if}
-        </div>
-        <div id={`${editorId}-panel-preview`} role="tabpanel" aria-labelledby={`${editorId}-tab-preview`} hidden={editorTab !== 'preview'}>
-          {@render previewContent()}
-        </div>
+        {#each editorTabs as tab (tab.id)}
+          <div id={`${editorId}-panel-${tab.id}`} role="tabpanel" aria-labelledby={`${editorId}-tab-${tab.id}`} hidden={editorTab !== tab.id}>
+            {#if tab.id === 'general'}{@render generalContent()}
+            {:else if tab.id === 'filter'}{@render filterContent()}
+            {:else if tab.id === 'group-sort'}{@render groupSortContent()}
+            {:else if tab.id === 'trim'}{@render trimContent()}
+            {:else if tab.id === 'chart-axes'}{@render axesContent()}
+            {:else if tab.id === 'formula'}{@render formulaContent()}
+            {:else if tab.id === 'preview'}{@render previewContent()}{/if}
+          </div>
+        {/each}
+        {#if errors.length && editorTab !== 'preview'}<p class="feedback" role="alert">{errors.join(' ')}</p>{/if}
         {@render notices()}
       </div>
       {#snippet actions()}
