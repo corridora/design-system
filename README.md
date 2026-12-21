@@ -118,6 +118,13 @@ Input names and aliases survive chart links, local saves, and dashboard edits.
 Try `/design-system/MetricFormulaControls/` for a formula-only example whose
 capacity input is absent from the loaded catalog.
 
+The chart's Data table tab keeps the same responsive visualization height,
+including on the final page. Rows per page fit the measured header, row height,
+and available space; additional buckets are reached with the table pager.
+Switching tabs preserves chart zoom and the table page. Resizing keeps the
+current records on a reachable page, and hiding series clamps pagination to the
+remaining rows.
+
 Corridora-authored source is licensed under the [MIT License](LICENSE).
 Third-party licenses and attribution are documented in [NOTICE.md](NOTICE.md).
 

@@ -10,11 +10,46 @@
   } = $props();
   const dates = useDateFormatting();
   let view = $state('chart');
+  let page = $state(0), pageSize = $state(4);
+  let tableViewport = $state<HTMLDivElement>();
+  const tableView = $derived(value.chartType === 'table' || view === 'data' && value.chartType !== 'stat');
   const visible = $derived(model.series.filter(series => !value.hiddenSeries.includes(series.id)));
   const rows = $derived(visible.flatMap(series => series.points.map(point => ({
     id:JSON.stringify([series.id,point.timestamp]), timestamp:point.timestamp, series:series.label, value:point.value,
     unit:series.unitKnown === false ? 'Unknown' : series.unit, samples:point.samples,
   }))));
+  const pageCount = $derived(Math.max(1,Math.ceil(rows.length/pageSize)));
+  const currentPage = $derived(Math.min(page,pageCount-1));
+  const pageRows = $derived(rows.slice(currentPage*pageSize,(currentPage+1)*pageSize));
+  $effect(() => { page = Math.min(page,pageCount-1); });
+  $effect(() => {
+    if (!tableViewport) return;
+    // Reobserve the current page's first row when pagination or visibility changes.
+    pageRows;
+    const viewport = tableViewport;
+    const tableWrap = viewport.querySelector<HTMLElement>('.table-wrap');
+    const header = viewport.querySelector('thead');
+    const row = viewport.querySelector('tbody tr');
+    function fitRows() {
+      const headerHeight = header?.getBoundingClientRect().height ?? 0;
+      const rowHeight = row?.getBoundingClientRect().height ?? 0;
+      if (!viewport.clientHeight || !headerHeight || !rowHeight) return;
+      const availableHeight = tableWrap?.clientHeight || viewport.clientHeight-2;
+      const next = Math.max(1,Math.floor((availableHeight-headerHeight)/rowHeight));
+      if (pageSize !== next) {
+        const firstRow = currentPage*pageSize;
+        pageSize = next;
+        page = Math.floor(firstRow/next);
+      }
+    }
+    fitRows();
+    const observer = new ResizeObserver(fitRows);
+    observer.observe(viewport);
+    if (tableWrap) observer.observe(tableWrap);
+    if (header) observer.observe(header);
+    if (row) observer.observe(row);
+    return () => observer.disconnect();
+  });
   type Row = (typeof rows)[number];
   const columns = $derived<TableColumn<Row>[]>([
     {key:'timestamp',label:'Bucket start',format:value => dates.fmtTime(Number(value))},
@@ -52,11 +87,36 @@
       {#if value.hiddenSeries.some(id => model.series.some(series => series.id === id))}<button type="button" onclick={() => value = {...value,hiddenSeries:[]}}>Show all</button>{/if}
     </div>
     {#if !visible.length}<div class="empty" role="status">All series are hidden. Select a legend item or Show all.</div>
-    {:else if value.chartType === 'table' || view === 'data' && value.chartType !== 'stat'}
-      <DataTable {rows} {columns} rowKey={row => row.id} label="Metric chart bucket data" expandable={false} sortable={false} showFiltering={false} pageSize={25}/>
     {:else if value.chartType === 'stat'}
       <div class="values">{#each visible as series (series.id)}<div class="stat"><span>{series.label}</span><strong>{formatMetricChartValue(metricChartSummary(series,value.summary),series.unit,value.precision)}</strong><small>{value.summary} of displayed buckets</small></div>{/each}</div>
-    {:else}<MetricChartPlot {model} config={value} series={visible} label={title || 'Metric chart'}/>{/if}
+    {:else}
+      <div class="visualization">
+        {#if value.chartType === 'table'}<div class="table-sizing" aria-hidden="true"></div>
+        {:else}
+          <!-- Retain the plot's responsive height and zoom while its table is visible. -->
+          <div class="plot-frame" class:concealed={tableView} aria-hidden={tableView} inert={tableView}>
+            <MetricChartPlot {model} config={value} series={visible} label={title || 'Metric chart'}/>
+          </div>
+        {/if}
+        {#if tableView}
+          <div class="table-frame">
+            <div class="table-viewport" bind:this={tableViewport}>
+              <DataTable rows={pageRows} {columns} rowKey={row => row.id} label="Metric chart bucket data" expandable={false} sortable={false} showFiltering={false} showPagination={false}/>
+            </div>
+            <nav class="table-pagination" aria-label="Metric data pages">
+              <span class="row-count">{rows.length ? currentPage*pageSize+1 : 0}–{Math.min((currentPage+1)*pageSize,rows.length)} of {rows.length}</span>
+              <div class="page-controls">
+                <button type="button" aria-label="First page" disabled={currentPage === 0} onclick={() => page=0}>«</button>
+                <button type="button" aria-label="Previous page" disabled={currentPage === 0} onclick={() => page=currentPage-1}>‹</button>
+                <span role="status">Page {currentPage+1} of {pageCount}</span>
+                <button type="button" aria-label="Next page" disabled={currentPage === pageCount-1} onclick={() => page=currentPage+1}>›</button>
+                <button type="button" aria-label="Last page" disabled={currentPage === pageCount-1} onclick={() => page=pageCount-1}>»</button>
+              </div>
+            </nav>
+          </div>
+        {/if}
+      </div>
+    {/if}
   {/if}
   <div class="query-summary" aria-label="Chart result summary">
     <span>{model.matchingObservations.toLocaleString()} matching observations</span>
@@ -91,5 +151,16 @@
   .stat span,.stat small {color:var(--muted);font-size:var(--font-size-meta);overflow-wrap:anywhere;}
   .stat strong {color:var(--ink);font-size:24px;font-weight:var(--font-weight-label);font-variant-numeric:tabular-nums;}
   .caption {margin:0;}
+  .visualization {position:relative;min-width:0;}
+  .concealed {visibility:hidden;}
+  .table-sizing {height:350px;}
+  .table-frame {position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:var(--space-2);min-width:0;}
+  .table-viewport {min-width:0;min-height:0;}
+  .table-viewport > :global(.table-wrap) {height:100%;box-sizing:border-box;}
+  .table-pagination,.page-controls {display:flex;align-items:center;gap:var(--space-2);}
+  .table-pagination {justify-content:space-between;flex-wrap:wrap;font-size:var(--font-size-meta);color:var(--muted);}
+  .page-controls {margin-inline-start:auto;max-width:100%;min-width:0;flex-wrap:wrap;justify-content:flex-end;}
+  .page-controls span {white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .page-controls button {min-width:var(--control-height);}
   @media(max-width:640px) {.legend-label {max-width:150px;}}
 </style>
