@@ -1,6 +1,8 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import Panel from './Panel.svelte';
+  import Combobox from './Combobox.svelte';
+  import type { ComboboxOption } from '../combobox';
   import MetricChartPreview from './MetricChartPreview.svelte';
   import { copyMetricChartConfig, metricChartConfigErrors, prepareMetricChart, type MetricChartConfig, type MetricChartDataset } from '../metric-chart';
   import type { MetricDashboardPanelDefinition } from '../metric-dashboard';
@@ -16,13 +18,22 @@
   const scopeMismatch = $derived(panel.from !== dataset.from || panel.to !== dataset.to);
   const model = $derived(errors.length || scopeMismatch ? null : prepareMetricChart(dataset,panel.config));
   let display = $state(untrack(() => copyMetricChartConfig(panel.config)));
-  let menu = $state<HTMLDetailsElement>();
+  let action = $state('');
+  const actionOptions = $derived<ComboboxOption[]>([
+    ...(onduplicate ? [{value:'duplicate',label:'Duplicate'}] : []),
+    ...(onresize ? [{value:'resize',label:panel.width === 'half' ? 'Full width' : 'Half width'}] : []),
+    ...(onmove ? [{value:'earlier',label:'Move earlier',disabled:first},{value:'later',label:'Move later',disabled:last}] : []),
+    ...(onremove ? [{value:'remove',label:'Remove'}] : []),
+  ]);
   $effect(() => { display = copyMetricChartConfig(panel.config); });
-  function perform(action?: () => void) {
-    if (disabled || !menu) return;
-    menu.open = false;
-    menu.querySelector('summary')?.focus();
-    action?.();
+  function perform(selected: string) {
+    action = '';
+    if (disabled || !editable || !actionOptions.some(option => option.value === selected && !option.disabled)) return;
+    if (selected === 'duplicate') onduplicate?.();
+    else if (selected === 'resize') onresize?.(panel.width === 'half' ? 'full' : 'half');
+    else if (selected === 'earlier') onmove?.(-1);
+    else if (selected === 'later') onmove?.(1);
+    else if (selected === 'remove') onremove?.();
   }
   function changeConfig(next: MetricChartConfig) {
     display = next;
@@ -33,19 +44,15 @@
 <Panel title={panel.title} ariaLabel={`Dashboard panel: ${panel.title}`}>
   {#snippet actions()}
     {#if editable}
-      {#if onedit}<button type="button" {disabled} aria-label={`Edit ${panel.title}`} onclick={onedit}>Edit</button>{/if}
-      <details class="panel-menu" bind:this={menu}>
-        <summary aria-label={`Actions for ${panel.title}`}>Actions</summary>
-        <div class="menu-items">
-          {#if onduplicate}<button type="button" {disabled} onclick={() => perform(onduplicate)}>Duplicate</button>{/if}
-          {#if onresize}<button type="button" {disabled} onclick={() => perform(() => onresize?.(panel.width === 'half' ? 'full' : 'half'))}>{panel.width === 'half' ? 'Full width' : 'Half width'}</button>{/if}
-          {#if onmove}
-            <button type="button" disabled={disabled || first} onclick={() => perform(() => onmove?.(-1))}>Move earlier</button>
-            <button type="button" disabled={disabled || last} onclick={() => perform(() => onmove?.(1))}>Move later</button>
-          {/if}
-          {#if onremove}<button type="button" class="remove" {disabled} onclick={() => perform(onremove)}>Remove</button>{/if}
-        </div>
-      </details>
+      <div class="panel-controls">
+        {#if onedit}<button type="button" class="btn-secondary btn-sm" {disabled} aria-label={`Edit ${panel.title}`} onclick={onedit}>Edit</button>{/if}
+        {#if actionOptions.length}
+          <div class="action-selector">
+            <Combobox label={`Actions for ${panel.title}`} showLabel={false} compact {disabled} bind:value={action} currentLabel="Actions"
+              options={actionOptions} listLabel={`Panel actions for ${panel.title}`} onchange={perform}/>
+          </div>
+        {/if}
+      </div>
     {/if}
   {/snippet}
   {#if scopeMismatch}<p role="alert">Load this panel’s saved time range to display its data.</p>
@@ -56,10 +63,7 @@
 </Panel>
 
 <style>
-  .panel-menu {position:relative;font-size:var(--font-size-ui);}
-  summary {cursor:pointer;padding:var(--space-2);border:1px solid var(--line);border-radius:var(--control-radius);color:var(--ink);}
-  summary:focus-visible {outline:2px solid var(--theme-chart-accent);outline-offset:3px;}
-  .menu-items {position:absolute;inset-inline-end:0;top:100%;z-index:5;display:grid;gap:var(--space-1);min-width:160px;padding:var(--space-2);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);}
-  .menu-items button {text-align:start;}
-  .remove,p[role='alert'] {color:var(--theme-danger);}
+  .panel-controls {display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);}
+  .action-selector {width:9rem;max-width:100%;}
+  p[role='alert'] {color:var(--theme-danger);}
 </style>

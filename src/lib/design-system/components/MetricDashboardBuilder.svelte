@@ -89,8 +89,8 @@
   <Panel title="Dashboard" subtitle="Build charts from the loaded observations, then arrange them into a dashboard. Each panel retains its settings and fixed time bounds.">
     {#snippet actions()}
       <StatusBadge label={dirty ? 'Unsaved changes' : 'No unsaved changes'} tone={dirty ? 'warning' : 'neutral'}/>
-      <button type="button" bind:this={addButton} class="primary-action" disabled={blocked || !!editor || atLimit} onclick={() => void openEditor()}>Add chart</button>
-      {#if onsave}<button type="button" class="primary-action" disabled={blocked || !!editor || invalid || !dirty} onclick={() => void save()}>{saving ? 'Saving…' : saveLabel}</button>{/if}
+      <button type="button" bind:this={addButton} class="btn-secondary btn-sm" disabled={blocked || !!editor || atLimit} onclick={() => void openEditor()}>Add chart</button>
+      {#if onsave}<button type="button" class="btn-secondary btn-sm" disabled={blocked || !!editor || invalid || !dirty} onclick={() => void save()}>{saving ? 'Saving…' : saveLabel}</button>{/if}
     {/snippet}
     <div class="dashboard-fields">
       <TextField label="Dashboard name" bind:value={() => value.title, title => value = {...value,title}} maxlength={100} disabled={blocked || !!editor}/>
