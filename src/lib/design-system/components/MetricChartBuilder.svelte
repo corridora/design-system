@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount, untrack, type Snippet } from 'svelte';
   import Panel from './Panel.svelte';
+  import Modal from './Modal.svelte';
+  import Tabs from './Tabs.svelte';
   import SubPanel from './SubPanel.svelte';
   import TextField from './TextField.svelte';
   import Combobox from './Combobox.svelte';
@@ -23,13 +25,25 @@
     prepareMetricChart, metricChartCsv, metricChartFormulaInputs, type MetricChartConfig, type MetricChartDataset, type MetricChartModel } from '../metric-chart';
   import { useRequestActivity } from '../request-activity.svelte.js';
   let { dataset, initialMetric = '', initialConfig = '', initialTitle = 'Metric chart', storageKey,
-    scopeSelector, loading = false, onrefresh, onapply, onaddtodashboard, dashboardActionLabel = 'Add to dashboard' }: {
+    scopeSelector, loading = false, onrefresh, onapply, onaddtodashboard, dashboardActionLabel = 'Add to dashboard', presentation = 'page', oncancel }: {
     dataset: MetricChartDataset; initialMetric?: string; initialConfig?: string; initialTitle?: string; storageKey?: string;
     scopeSelector?: Snippet; loading?: boolean; onrefresh?: () => void | Promise<void>;
     onapply?: (config: MetricChartConfig) => void | Promise<void>;
     onaddtodashboard?: (chart: MetricChartSnapshot) => void | Promise<void>;
     dashboardActionLabel?: string;
+    presentation?: 'page' | 'modal';
+    oncancel?: () => void;
   } = $props();
+  const editorId = $props.id();
+  let modalOpen = $state(true), modalClosing = $state(false), editorTab = $state('criteria');
+  function cancelModal() {
+    if (blocked || modalClosing) return;
+    modalClosing = true; modalOpen = false; oncancel?.();
+  }
+  function modalDismissed() {
+    if (modalClosing) return;
+    modalClosing = true; oncancel?.();
+  }
   const activity = useRequestActivity();
   function startingConfig() {
     try { if (initialConfig) return parseMetricChartConfig(initialConfig,dataset); } catch { /* Surface restore errors after mounting. */ }
@@ -122,10 +136,15 @@
     if (blocked || !onaddtodashboard || !title.trim() || errors.length || filterPending || !filterValid) return;
     if (dirty && !await apply()) return;
     promoting = true;
+    if (presentation === 'modal') modalClosing = true;
     try {
       await onaddtodashboard({title:appliedTitle.trim(),config:copyMetricChartConfig(applied),from:dataset.from,to:dataset.to,source:dataset.source});
+      if (presentation === 'modal') { modalClosing = true; modalOpen = false; }
       feedback = 'Chart added to the dashboard draft.';
-    } catch (error) { feedback = error instanceof Error ? error.message : 'The chart could not be added. Try again.'; }
+    } catch (error) {
+      if (presentation === 'modal') modalClosing = false;
+      feedback = error instanceof Error ? error.message : 'The chart could not be added. Try again.';
+    }
     finally { promoting = false; }
   }
   function restore() {
@@ -178,17 +197,7 @@
   }
 </script>
 
-<div class="metric-chart-builder">
-  <Panel title="Chart builder" subtitle="Select metrics and transform their observations. The preview updates as you edit; Apply keeps the current settings, and Save view stores them in this browser.">
-    {#snippet actions()}
-      <span role="status"><StatusBadge label={dirty ? 'Previewing changes' : 'Settings applied'} tone={dirty ? 'warning' : 'good'}/></span>
-      {#if onrefresh}
-        <Combobox label="Auto refresh" showLabel={false} value={refreshInterval} disabled={loading || applying}
-          options={[{value:'0',label:'Refresh paused'},{value:'30',label:'Every 30 seconds'},{value:'60',label:'Every minute'},{value:'300',label:'Every 5 minutes'}]}
-          onchange={value => refreshInterval = value}/>
-        <button type="button" onclick={() => void refresh()} disabled={blocked}>{refreshing ? 'Refreshing…' : 'Refresh'}</button>
-      {/if}
-    {/snippet}
+{#snippet criteria()}
     <div class="builder-fields">
       <div class="chart-heading"><TextField label="Chart name" bind:value={title} maxlength={100} disabled={blocked}/>
         {#if scopeSelector}<div class="scope-selector">{@render scopeSelector()}</div>{/if}
@@ -219,6 +228,51 @@
        </div>
       </SubPanel>
     </div>
+{/snippet}
+
+{#snippet notices()}
+  {#if filterPending}<p class="feedback" role="status">Press Enter to add the filter before applying, saving, or sharing.</p>{/if}
+  {#if initialMetricMissing}<p class="feedback" role="status">The requested metric is unavailable in this result. Choose another metric or adjust the scope.</p>{/if}
+  {#if feedback}<p class="feedback" role="status">{feedback}</p>{/if}
+  {#if shareLink}<TextField label="Chart link" value={shareLink} readonly copyable/>{/if}
+{/snippet}
+
+{#snippet previewContent()}
+  <MetricChartPreview {model} bind:value={draft} {title} source={dataset.source} loading={loading || refreshing} error={errors.join(' ')} showTitle={presentation !== 'modal'}/>
+{/snippet}
+
+<div class="metric-chart-builder">
+  {#if presentation === 'modal'}
+    <Modal bind:open={modalOpen} title={title.trim() || initialTitle || 'Untitled widget'} size="wide" showCloseAction={false} dismissible={!blocked} onclose={modalDismissed}>
+      <div class="widget-editor">
+        <Tabs tabs={[{id:'criteria',label:'Criteria'},{id:'preview',label:'Preview'}]} bind:value={editorTab} idPrefix={editorId} label="Widget editor" externalPanels/>
+        <div id={`${editorId}-panel-criteria`} role="tabpanel" aria-labelledby={`${editorId}-tab-criteria`} hidden={editorTab !== 'criteria'}>
+          {@render criteria()}
+          {#if errors.length}<p class="feedback" role="alert">{errors.join(' ')}</p>{/if}
+        </div>
+        <div id={`${editorId}-panel-preview`} role="tabpanel" aria-labelledby={`${editorId}-tab-preview`} hidden={editorTab !== 'preview'}>
+          {@render previewContent()}
+        </div>
+        {@render notices()}
+      </div>
+      {#snippet actions()}
+        <button type="button" class="btn-secondary" disabled={blocked} onclick={cancelModal}>Cancel</button>
+        <button type="button" class="primary-action" disabled={blocked || !onaddtodashboard || !title.trim() || !!errors.length || !filterValid || filterPending} onclick={() => void addToDashboard()}>{applying || promoting ? 'Saving…' : 'Save'}</button>
+      {/snippet}
+    </Modal>
+  {:else}
+
+  <Panel title="Chart builder" subtitle="Select metrics and transform their observations. The preview updates as you edit; Apply keeps the current settings, and Save view stores them in this browser.">
+    {#snippet actions()}
+      <span role="status"><StatusBadge label={dirty ? 'Previewing changes' : 'Settings applied'} tone={dirty ? 'warning' : 'good'}/></span>
+      {#if onrefresh}
+        <Combobox label="Auto refresh" showLabel={false} value={refreshInterval} disabled={loading || applying}
+          options={[{value:'0',label:'Refresh paused'},{value:'30',label:'Every 30 seconds'},{value:'60',label:'Every minute'},{value:'300',label:'Every 5 minutes'}]}
+          onchange={value => refreshInterval = value}/>
+        <button type="button" onclick={() => void refresh()} disabled={blocked}>{refreshing ? 'Refreshing…' : 'Refresh'}</button>
+      {/if}
+    {/snippet}
+    {@render criteria()}
     {#snippet footer()}
       {#if onaddtodashboard}<button type="button" class="primary-action" disabled={blocked || !title.trim() || !!errors.length || !filterValid || filterPending} onclick={() => void addToDashboard()}>{promoting ? 'Adding…' : dashboardActionLabel}</button>{/if}
       <button type="button" class="primary-action" disabled={blocked || !!errors.length || !dirty || !filterValid || filterPending} onclick={() => void apply()}>{applying ? 'Applying…' : 'Apply'}</button>
@@ -230,17 +284,18 @@
       <button type="button" disabled={blocked || !!errors.length || !model.series.some(series => !draft.hiddenSeries.includes(series.id)) || filterPending} onclick={exportData}>Export CSV</button>
     {/snippet}
   </Panel>
-  {#if filterPending}<p class="feedback" role="status">Press Enter to add the filter before applying, saving, or sharing.</p>{/if}
-  {#if initialMetricMissing}<p class="feedback" role="status">The requested metric is unavailable in this result. Choose another metric or adjust the scope.</p>{/if}
-  {#if feedback}<p class="feedback" role="status">{feedback}</p>{/if}
-  {#if shareLink}<TextField label="Chart link" value={shareLink} readonly copyable/>{/if}
+  {@render notices()}
   <Panel title="Preview" subtitle="The chart, data table, and CSV use the same filtered and aggregated observations. Legend visibility applies to all three views.">
-    <MetricChartPreview {model} bind:value={draft} {title} source={dataset.source} loading={loading || refreshing} error={errors.join(' ')}/>
+    {@render previewContent()}
   </Panel>
+  {/if}
 </div>
 
 <style>
   .metric-chart-builder {display:grid;gap:var(--layout-gap,16px);min-width:0;}
+  .widget-editor {display:grid;gap:var(--space-4);min-width:0;}
+  .widget-editor > [role="tabpanel"] {min-width:0;}
+  .widget-editor > [role="tabpanel"][hidden] {display:none;}
   .builder-fields,.filter-fields {display:grid;gap:16px;min-width:0;}
   .chart-heading {display:flex;flex-wrap:wrap;align-items:end;gap:16px;}
   .chart-heading > :global(.form-field) {flex:1 1 260px;max-width:480px;}

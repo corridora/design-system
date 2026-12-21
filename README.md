@@ -69,6 +69,15 @@ explicit; a rejected save keeps the draft. Without `onsave`, changes remain a
 preview. The gallery supplies its own local-storage adapter; library components
 do not store dashboard documents.
 
+Adding or editing a widget opens a wide native modal. Its header follows the
+widget name; Criteria and Preview tabs retain the current draft when switching.
+The footer contains Save and Cancel. Save applies the widget to the dashboard
+draft, while Cancel or Escape discards that edit and restores focus. The dashboard
+save remains a separate action. `MetricChartBuilder` also exposes this editor as
+`presentation="modal"`, with `onaddtodashboard` for saving and `oncancel` for
+dismissal. `Modal` supports `size="wide"`, `showCloseAction={false}`, and
+`dismissible={false}` for this shared layout and pending-save behavior.
+
 ```svelte
 <script lang="ts">
   import { MetricDashboardBuilder, createMetricDashboard } from '@corridora/design-system';
