@@ -5,7 +5,7 @@
   import Wordmark from '../lib/design-system/components/Wordmark.svelte';
   import CalendarDateSelect from '../lib/design-system/components/CalendarDateSelect.svelte';
   import HarRequestPanel from '../lib/design-system/components/HarRequestPanel.svelte';
-  import { waterfallExample } from './har-waterfall';
+  import { waterfallExample, mediaWaterfallExample, mediaFrames } from './har-waterfall';
   import DataUpdating from '../lib/design-system/components/DataUpdating.svelte';
   import ExpandableOverlay from '../lib/design-system/components/ExpandableOverlay.svelte';
   import EvidenceList from '../lib/design-system/components/EvidenceList.svelte';
@@ -206,6 +206,8 @@
     <DS.TraceWaterfall spans={fixture.spans} />
   {:else if name === 'HarWaterfall'}
     <DS.HarWaterfall har={waterfallExample} />
+  {:else if name === 'HarMediaWaterfall'}
+    <DS.HarMediaWaterfall har={mediaWaterfallExample} durationMs={3000} mediaNote="Illustrative frames; no recorded video." frames={mediaFrames}/>
   {:else if name === 'HarRequestPanel'}
     <DS.Button onclick={() => requestPanelOpen = true}>Open request details</DS.Button>
     {#if requestPanelOpen}<HarRequestPanel id="gallery-har-request" entry={fixture.har.log.entries[0]} onclose={() => requestPanelOpen = false} />{/if}

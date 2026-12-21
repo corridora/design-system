@@ -29,3 +29,13 @@ export const waterfallExample: Har = {
     ],
   },
 };
+
+export const mediaWaterfallExample: Har = {
+  log: { ...waterfallExample.log,
+    pages: [{ id: 'media', title: 'Illustrative media timeline', startedDateTime: waterfallExample.log.entries[0].startedDateTime, pageTimings: {} }],
+    entries: Array.from({ length: 80 }, (_, index) => ({ ...entry(`/assets/resource-${index}.js`, index * 30, 'Example response'), pageref: 'media' })),
+  },
+};
+export const mediaFrames = Array.from({ length: 31 }, (_, index) => ({ ms: index * 100,
+  src: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100"><rect width="160" height="100" fill="#eee"/><rect width="${index * 5}" height="20" y="70" fill="#6b4eff"/><text x="12" y="45">Example ${index * 100} ms</text></svg>`)}`,
+}));

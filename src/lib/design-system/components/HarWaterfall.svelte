@@ -8,6 +8,11 @@ export interface HarWaterfallProps {
   src?: string;
   label?: string;
   class?: string;
+  /** Selected media time relative to navigation/step start; null hides the red cursor. */
+  cursorMs?: number | null;
+  /** First HAR request's offset from media time zero. Null means alignment is unknown. */
+  timeOffsetMs?: number | null;
+  ontimeselect?: (ms: number) => void;
 }
 </script>
 
@@ -16,6 +21,7 @@ import { onMount, tick } from "svelte";
 import type { HarEntry, WaterfallChart } from "@corridora/waterfall";
 import { iconPaths } from '../icons.js';
 import HarRequestPanel from './HarRequestPanel.svelte';
+import { harMediaAxis } from '../har-media.js';
 import "@corridora/waterfall/waterfall.css";
 
 let {
@@ -23,6 +29,9 @@ let {
   src,
   label = "Network request waterfall",
   class: className = "",
+  cursorMs = null,
+  timeOffsetMs,
+  ontimeselect,
 }: HarWaterfallProps = $props();
 let ready = $state(false);
 let failed = $state(false);
@@ -33,6 +42,19 @@ const data = $derived(har ?? remote);
 const uid = $props.id();
 interface RequestPanel { index: number; entry: HarEntry; trigger: HTMLButtonElement; }
 let panels = $state<RequestPanel[]>([]);
+let chart = $state<HTMLElement>();
+const axis = $derived(harMediaAxis(data));
+const offset = $derived(timeOffsetMs === undefined ? axis.offsetMs : timeOffsetMs);
+
+$effect(() => {
+  const marker = chart?.querySelector<HTMLElement>('.har-media-cursor');
+  if (!marker) return;
+  const time = cursorMs === null || offset === null ? NaN : cursorMs - offset;
+  marker.hidden = !Number.isFinite(time) || time < 0 || time > axis.durationMs || axis.durationMs <= 0;
+  marker.style.left = `${axis.durationMs > 0 ? Math.min(1, Math.max(0, time / axis.durationMs)) * 100 : 0}%`;
+  marker.dataset.timeMs = String(cursorMs);
+  marker.firstElementChild!.textContent = `${Math.round(cursorMs ?? 0)} ms`;
+});
 
 // Retain the fetched HAR so panels and inline details use the same entries.
 $effect(() => {
@@ -90,6 +112,19 @@ function enhanceChart(node: HTMLElement, capture: Har) {
   (node as WaterfallChart).har = capture;
   // Adapt the published component's light-DOM controls without changing its internals.
   const decorate = () => {
+    // A separate overlay survives the package rebuilding its event lines.
+    const header = node.querySelector('.wf-col-header--timeline');
+    if (header && !header.querySelector('.har-media-overlay')) {
+      const overlay = document.createElement('div');
+      overlay.className = 'har-media-overlay';
+      overlay.setAttribute('aria-hidden', 'true');
+      const marker = document.createElement('div');
+      marker.className = 'har-media-cursor';
+      marker.hidden = true;
+      marker.append(document.createElement('span'));
+      overlay.append(marker);
+      header.append(overlay);
+    }
     for (const button of node.querySelectorAll<HTMLButtonElement>('.wf-open-drawer:not([data-panel-control])')) {
       const index = Number(button.closest<HTMLElement>('.wf-row')?.dataset.index);
       const entry = capture.log.entries[index];
@@ -119,6 +154,10 @@ function enhanceChart(node: HTMLElement, capture: Har) {
     }
   };
   const click = (event: MouseEvent) => {
+    if (event.target instanceof Element && event.target.closest('.wf-ruler') && offset !== null && axis.durationMs > 0) {
+      const ruler = node.querySelector('.wf-events-overlay')?.getBoundingClientRect();
+      if (ruler && ruler.width > 0) ontimeselect?.(offset + Math.max(0, Math.min(1, (event.clientX - ruler.left) / ruler.width)) * axis.durationMs);
+    }
     const trigger = event.target instanceof Element
       ? event.target.closest<HTMLButtonElement>('.wf-open-drawer') : null;
     if (!trigger || !node.contains(trigger)) return;
@@ -138,10 +177,16 @@ function enhanceChart(node: HTMLElement, capture: Har) {
     });
   };
   decorate();
-  const observer = new MutationObserver(decorate);
+  chart = node;
+  const observer = new MutationObserver(records => {
+    // Playback updates its label every animation frame; do not rescan all HAR
+    // controls for mutations inside our own overlay.
+    if (records.every(record => record.target instanceof Element && record.target.closest('.har-media-overlay'))) return;
+    decorate();
+  });
   observer.observe(node, { childList: true, subtree: true });
   node.addEventListener('click', click, true);
-  return { destroy() { observer.disconnect(); node.removeEventListener('click', click, true); } };
+  return { destroy() { observer.disconnect(); node.removeEventListener('click', click, true); if (chart === node) chart = undefined; } };
 }
 </script>
 
@@ -171,6 +216,10 @@ function enhanceChart(node: HTMLElement, capture: Har) {
     min-width: 0;
     color: var(--ink);
   }
+  .har-waterfall :global(.har-media-overlay) { position: absolute; top: 0; left: 0; width: calc(100% - var(--wf-dur-label-w, 3.5rem)); height: var(--wf-overlay-h, 100%); pointer-events: none; z-index: 4; }
+  .har-waterfall :global(.har-media-cursor) { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--har-cursor-color, var(--theme-danger)); }
+  .har-waterfall :global(.har-media-cursor[hidden]) { display: none; }
+  .har-waterfall :global(.har-media-cursor > span) { position: absolute; top: 0; right: 2px; padding: 2px 4px; border-radius: var(--radius-sm); background: var(--har-cursor-color, var(--theme-danger)); color: var(--color-white); font: var(--font-size-nested) var(--font-mono); white-space: nowrap; }
   .har-waterfall :global(waterfall-chart) {
     --wf-text: var(--ink);
     --wf-muted: var(--muted);

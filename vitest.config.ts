@@ -5,8 +5,9 @@ import { svelteTesting } from '@testing-library/svelte/vite';
 export default defineConfig({
   plugins: [svelte(), svelteTesting()],
   test: {
+    server: { deps: { inline: ['@corridora/waterfall'] } },
     environment: 'jsdom',
-    include: ['evals/metric-authoring.test.ts', 'evals/origin-globe.test.ts'],
+    include: ['evals/metric-authoring.test.ts', 'evals/origin-globe.test.ts', 'evals/har-media.test.ts'],
     setupFiles: ['evals/metric-authoring.setup.ts'],
   },
 });

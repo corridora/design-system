@@ -1110,6 +1110,11 @@
       "types": "./dist/design-system/components/RequestOriginGlobe.svelte.d.ts",
       "svelte": "./dist/design-system/components/RequestOriginGlobe.svelte",
       "default": "./dist/design-system/components/RequestOriginGlobe.svelte"
+    },
+    "./components/HarMediaWaterfall.svelte": {
+      "types": "./dist/design-system/components/HarMediaWaterfall.svelte.d.ts",
+      "svelte": "./dist/design-system/components/HarMediaWaterfall.svelte",
+      "default": "./dist/design-system/components/HarMediaWaterfall.svelte"
     }
   },
   "main": "svelte.config.js",
