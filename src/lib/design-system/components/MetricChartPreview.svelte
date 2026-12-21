@@ -5,8 +5,8 @@
   import { useDateFormatting } from '../date-format-context';
   import { formatMetricChartValue, metricChartSummary, METRIC_CHART_AGGREGATIONS, type MetricChartConfig, type MetricChartModel } from '../metric-chart';
   import type { TableColumn } from '../types';
-  let { model, value = $bindable<MetricChartConfig>(), title = 'Metric chart', source = 'Telemetry metrics', loading = false, error = '' }: {
-    model: MetricChartModel; value: MetricChartConfig; title?: string; source?: string; loading?: boolean; error?: string;
+  let { model, value = $bindable<MetricChartConfig>(), title = 'Metric chart', source = 'Telemetry metrics', loading = false, error = '', showTitle = true }: {
+    model: MetricChartModel; value: MetricChartConfig; title?: string; source?: string; loading?: boolean; error?: string; showTitle?: boolean;
   } = $props();
   const dates = useDateFormatting();
   let view = $state('chart');
@@ -30,7 +30,7 @@
 {#snippet measurement(_value:Row[keyof Row],row:Row)}{formatMetricChartValue(row.value,'',value.precision)}{/snippet}
 
 <div class="metric-chart-preview" aria-busy={loading}>
-  <div class="preview-heading"><div><h4>{title || 'Metric chart'}</h4><p>{METRIC_CHART_AGGREGATIONS.find(option => option.value === value.aggregation)?.label} · {model.intervalSeconds}s buckets · {model.series.length} of {model.totalSeries} series</p></div>
+  <div class="preview-heading"><div>{#if showTitle}<h4>{title || 'Metric chart'}</h4>{/if}<p>{METRIC_CHART_AGGREGATIONS.find(option => option.value === value.aggregation)?.label} · {model.intervalSeconds}s buckets · {model.series.length} of {model.totalSeries} series</p></div>
     {#if !['table','stat'].includes(value.chartType)}
       <Tabs tabs={[{id:'chart',label:'Chart'},{id:'data',label:'Data table'}]} bind:value={view} label="Metric preview view"/>
     {/if}

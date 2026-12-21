@@ -48,6 +48,10 @@ export { default as MetricCard } from "./design-system/components/MetricCard.sve
 export { default as MetricCardGroup } from './design-system/components/MetricCardGroup.svelte';
 export { default as MetricInlineDetails } from './design-system/components/MetricInlineDetails.svelte';
 export { default as MetricChartBuilder } from './design-system/components/MetricChartBuilder.svelte';
+export { default as MetricVisualizationPicker } from './design-system/components/MetricVisualizationPicker.svelte';
+export { default as MetricDashboardPanel } from './design-system/components/MetricDashboardPanel.svelte';
+export { default as MetricDashboardBuilder } from './design-system/components/MetricDashboardBuilder.svelte';
+export * from './design-system/metric-dashboard';
 export { default as MetricSelector } from './design-system/components/MetricSelector.svelte';
 export { default as MetricAggregationControls } from './design-system/components/MetricAggregationControls.svelte';
 export { default as MetricSeriesControls } from './design-system/components/MetricSeriesControls.svelte';

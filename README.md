@@ -41,6 +41,62 @@ deployment. The gallery runs on synthetic data and has no service bindings.
 
 See [the release guide](RELEASE.md) for package validation and publishing checks.
 
+## Metric charts and dashboards
+
+Open `/design-system/MetricDashboardBuilder/` in the local gallery for the
+complete chart-to-dashboard workflow. The example includes four synthetic
+metrics across three services, an empty starting state, browser-local
+save/restore, and a simulated save failure. Run `npm run test:metrics` for
+component interaction and saved-state tests, plus the usual `npm run check`,
+`npm run evals`, and `npm run build` checks.
+
+`MetricVisualizationPicker` provides illustrated line, area, bar, stacked-bar,
+value, and table choices. `MetricChartBuilder` exposes it beside the basic
+aggregation controls, with filters, grouping, axes, trims, and formulas under
+Advanced settings. An optional `onaddtodashboard` callback applies the preview
+first and hands the host an independent `MetricChartSnapshot`: title, chart
+configuration, source label, and fixed time bounds. Failed apply or promotion
+callbacks keep the editor available for retry.
+
+`MetricDashboardPanel` renders a chart with optional editing actions.
+`MetricDashboardBuilder` composes the chart editor and a responsive two-column
+dashboard, with edit, duplicate, half/full width, move earlier/later, remove,
+undo removal, and discard controls. Ordering and width use ordinary buttons
+accessible to keyboard users. Dashboards are limited to 12 panels. Saves are
+explicit; a rejected save keeps the draft. Without `onsave`, changes remain a
+preview. The gallery supplies its own local-storage adapter; library components
+do not store dashboard documents.
+
+```svelte
+<script lang="ts">
+  import { MetricDashboardBuilder, createMetricDashboard } from '@corridora/design-system';
+  // dataset and saveDashboard come from the owning application.
+  let { dataset, saveDashboard } = $props();
+  let dashboard = $state(createMetricDashboard('Service health'));
+</script>
+
+<MetricDashboardBuilder {dataset} bind:value={dashboard} onsave={saveDashboard} />
+```
+
+The host owns data loading, authorized scope, server validation, and persistent
+saves. Key the editor by the authorized project/workspace when changing scope.
+Attach the host's authorized scope to saved requests; a source label is not an
+authorization contract. Panels retain exact time bounds. Loading different
+bounds displays a mismatch instead of silently displaying another time range.
+Use `parseMetricDashboard(serialized, dataset)` to restore bounded presentation
+state; unavailable metrics/dimensions and unsupported filters are rejected
+instead of dropping saved constraints. Saved definitions contain configuration,
+not observations. Existing chart measurement, unit, gap, and truncation semantics
+are preserved.
+
+The interaction references are [Grafana's panel editor](https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/panel-editor-overview/),
+[Kibana Lens](https://www.elastic.co/docs/explore-analyze/visualize/lens), and
+[Grafana's Prometheus query builder](https://grafana.com/docs/grafana/latest/datasources/prometheus/query-editor/):
+visual selection, preview before applying, and return-to-dashboard authoring.
+The components use Corridora's existing observation model; they do not execute
+PromQL, Elasticsearch queries, or SQL. Production metrics-page integration and
+API-backed dashboard storage remain in `app.corridora`.
+
 Corridora-authored source is licensed under the [MIT License](LICENSE).
 Third-party licenses and attribution are documented in [NOTICE.md](NOTICE.md).
 
