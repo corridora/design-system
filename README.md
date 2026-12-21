@@ -45,8 +45,8 @@ See [the release guide](RELEASE.md) for package validation and publishing checks
 
 Open `/design-system/MetricDashboardBuilder/` in the local gallery for the
 complete chart-to-dashboard workflow. The example includes four listed synthetic
-metrics across three services plus an unlisted formula input, an empty starting state, browser-local
-save/restore, and a simulated save failure. Run `npm run test:metrics` for
+metrics across three services plus an unlisted formula input, an empty starting
+state, and discardable dashboard drafts. Run `npm run test:metrics` for
 component interaction and saved-state tests, plus the usual `npm run check`,
 `npm run evals`, and `npm run build` checks.
 
@@ -61,13 +61,16 @@ callbacks keep the editor available for retry.
 `MetricDashboardPanel` renders a chart with optional editing actions.
 `MetricDashboardBuilder` composes the chart editor and a responsive two-column
 dashboard, with edit, duplicate, half/full width, move earlier/later, remove,
-undo removal, and discard controls. Header buttons use shared compact outline
-styles; panel operations use the searchable Combobox with keyboard selection.
+undo removal, and discard controls. The header retains the unsaved-status badge;
+Add chart sits immediately before Discard dashboard changes in the footer.
+Chart Edit uses shared compact outline styles; panel operations use the
+searchable Combobox with keyboard selection.
 The action selection resets after use, and unavailable ordering options are
 disabled. Dashboards are limited to 12 panels. Saves are
 explicit; a rejected save keeps the draft. Without `onsave`, changes remain a
-preview. The gallery supplies its own local-storage adapter; library components
-do not store dashboard documents.
+preview. An optional host Save dashboard action appears in the footer when
+`onsave` is supplied. The gallery has no browser-save action or storage adapter;
+library components do not store dashboard documents.
 
 Adding or editing a widget opens a wide native modal. Its header follows the
 widget name; General, Filter, Group & Sort, Trim, Chart Axes, Formula, and Preview

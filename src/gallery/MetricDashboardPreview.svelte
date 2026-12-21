@@ -1,12 +1,9 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import MetricDashboardBuilder from '../lib/design-system/components/MetricDashboardBuilder.svelte';
-  import CheckboxField from '../lib/design-system/components/CheckboxField.svelte';
   import { createMetricChartConfig } from '../lib/design-system/metric-chart';
-  import { createMetricDashboard, parseMetricDashboard, type MetricDashboardDefinition } from '../lib/design-system/metric-dashboard';
+  import { createMetricDashboard, type MetricDashboardDefinition } from '../lib/design-system/metric-dashboard';
   import { computedDataset as analyticsDataset } from './fixtures';
 
-  const storageKey = 'corridora-gallery:metric-dashboard:v1';
   function example(): MetricDashboardDefinition {
     return {version:1,title:'Service health',description:'Latency and resource usage across checkout, payments, and API. Synthetic data for exploring chart authoring.',
       panels:[
@@ -27,29 +24,17 @@
           from:analyticsDataset.from,to:analyticsDataset.to,source:analyticsDataset.source};
       })};
   }
-  let value = $state(example()), revision = $state(0), failure = $state(false), message = $state('');
-  onMount(() => {
-    try {
-      const stored = localStorage.getItem(storageKey);
-      if (stored) {value = parseMetricDashboard(stored,analyticsDataset);revision++;message='Restored the dashboard saved in this browser.';}
-    } catch (error) {message=error instanceof Error?error.message:'The local dashboard could not be restored.';}
-  });
-  function save(dashboard: MetricDashboardDefinition) {
-    if (failure) throw new Error('Example save failed. Turn off “Simulate save failure” and retry; your draft has been kept.');
-    localStorage.setItem(storageKey,JSON.stringify(dashboard));
-    message='Saved in this browser. Reload this page to restore the dashboard.';
-  }
+  let value = $state(example()), revision = $state(0), message = $state('');
 </script>
 
 <div class="dashboard-demo">
   <div class="demo-toolbar" aria-label="Dashboard example controls">
     <span class="demo-label">Interactive example · synthetic data</span>
-    <button type="button" onclick={() => {value=createMetricDashboard();revision++;message='Started an empty draft. The browser save remains available on reload.';}}>Start empty</button>
-    <button type="button" onclick={() => {value=example();revision++;message='Example restored. The browser save remains available on reload.';}}>Reset example</button>
-    <CheckboxField label="Simulate save failure" bind:checked={failure}/>
+    <button type="button" onclick={() => {value=createMetricDashboard();revision++;message='Started an empty dashboard draft.';}}>Start empty</button>
+    <button type="button" onclick={() => {value=example();revision++;message='Example restored.';}}>Reset example</button>
   </div>
   {#if message}<p role="status">{message}</p>{/if}
-  {#key revision}<MetricDashboardBuilder dataset={analyticsDataset} bind:value onsave={save} saveLabel="Save in this browser"/>{/key}
+  {#key revision}<MetricDashboardBuilder dataset={analyticsDataset} bind:value/>{/key}
 </div>
 
 <style>
