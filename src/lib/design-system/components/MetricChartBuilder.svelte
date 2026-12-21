@@ -244,8 +244,10 @@
 <div class="metric-chart-builder">
   {#if presentation === 'modal'}
     <Modal bind:open={modalOpen} title={title.trim() || initialTitle || 'Untitled widget'} size="wide" showCloseAction={false} dismissible={!blocked} onclose={modalDismissed}>
-      <div class="widget-editor">
+      {#snippet navigation()}
         <Tabs tabs={[{id:'criteria',label:'Criteria'},{id:'preview',label:'Preview'}]} bind:value={editorTab} idPrefix={editorId} label="Widget editor" externalPanels/>
+      {/snippet}
+      <div class="widget-editor">
         <div id={`${editorId}-panel-criteria`} role="tabpanel" aria-labelledby={`${editorId}-tab-criteria`} hidden={editorTab !== 'criteria'}>
           {@render criteria()}
           {#if errors.length}<p class="feedback" role="alert">{errors.join(' ')}</p>{/if}

@@ -2,10 +2,12 @@
   import type { Snippet } from 'svelte';
   import ModalLayout from '../ui/ModalLayout.svelte';
 
-  let { open = $bindable(false), title, children, actions: footerActions, onclose, size = 'default', showCloseAction = true, dismissible = true }: {
+  let { open = $bindable(false), title, children, navigation, actions: footerActions, onclose, size = 'default', showCloseAction = true, dismissible = true }: {
     open?: boolean;
     title: string;
     children: Snippet;
+    /** Navigation outside the scrollable body in wide modals. */
+    navigation?: Snippet;
     actions?: Snippet;
     onclose?: () => void;
     size?: 'default' | 'wide';
@@ -29,7 +31,7 @@
 
 <dialog bind:this={dialog} class:wide={size === 'wide'} aria-labelledby={heading} onclose={closed} oncancel={event => {if(!dismissible)event.preventDefault();}}>
   {#if size === 'wide'}
-    <ModalLayout>
+    <ModalLayout {navigation}>
       {#snippet header()}<h2 id={heading}>{title}</h2>{/snippet}
       {@render children()}
       {#snippet actions()}
@@ -39,6 +41,7 @@
     </ModalLayout>
   {:else}
   <header><h2 id={heading}>{title}</h2></header>
+  {@render navigation?.()}
   {@render children()}
   <footer>
     {@render footerActions?.()}
