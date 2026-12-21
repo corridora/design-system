@@ -1,5 +1,14 @@
 # @corridora/design-system
 
+## 1.1.0-rc.0
+
+- Add metric visualization selection, chart authoring, and host-managed dashboard components.
+- Edit dashboard widgets in a tabbed modal with independent drafts and explicit save and discard actions.
+- Support independent computed metric inputs and aliases, including inputs absent from the plotted series.
+- Persist relative time-range presets and resolve them against the host's supplied dataset.
+- Keep chart tables within their panel height and hide zoom controls by default.
+- Add interaction and saved-state tests for metric chart and dashboard authoring.
+
 ## 1.0.3
 
 - Keep crowded metric status pills compact without changing their colors.
