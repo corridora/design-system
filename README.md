@@ -124,6 +124,9 @@ and available space; additional buckets are reached with the table pager.
 Switching tabs preserves chart zoom and the table page. Resizing keeps the
 current records on a reachable page, and hiding series clamps pagination to the
 remaining rows.
+Chart and data-table headers match their containing panel header's height,
+including its action controls. Standalone previews use the shared panel spacing
+tokens. Table pagination adjusts to the resulting header height.
 
 Corridora-authored source is licensed under the [MIT License](LICENSE).
 Third-party licenses and attribution are documented in [NOTICE.md](NOTICE.md).
