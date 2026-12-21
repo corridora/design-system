@@ -1,6 +1,6 @@
 {
   "name": "@corridora/design-system",
-  "version": "1.1.0-rc.0",
+  "version": "1.1.0-rc.1",
   "description": "Reusable Svelte 5 components, icons, themes, and design tokens",
   "keywords": [
     "svelte",
@@ -1089,6 +1089,27 @@
     "./metric-dashboard.ts": {
       "types": "./dist/design-system/metric-dashboard.d.ts",
       "default": "./dist/design-system/metric-dashboard.js"
+    },
+    "./origin-geography": {
+      "types": "./dist/design-system/origin-geography.d.ts",
+      "default": "./dist/design-system/origin-geography.js"
+    },
+    "./origin-geography.ts": {
+      "types": "./dist/design-system/origin-geography.d.ts",
+      "default": "./dist/design-system/origin-geography.js"
+    },
+    "./origin-geography-data": {
+      "types": "./dist/design-system/origin-geography-data.d.ts",
+      "default": "./dist/design-system/origin-geography-data.js"
+    },
+    "./origin-geography-data.ts": {
+      "types": "./dist/design-system/origin-geography-data.d.ts",
+      "default": "./dist/design-system/origin-geography-data.js"
+    },
+    "./components/RequestOriginGlobe.svelte": {
+      "types": "./dist/design-system/components/RequestOriginGlobe.svelte.d.ts",
+      "svelte": "./dist/design-system/components/RequestOriginGlobe.svelte",
+      "default": "./dist/design-system/components/RequestOriginGlobe.svelte"
     }
   },
   "main": "svelte.config.js",
@@ -1103,15 +1124,18 @@
     "build:gallery": "vite build --config vite.gallery.config.ts",
     "preview": "vite preview --config vite.gallery.config.ts --host 127.0.0.1 --port 8111",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "evals": "npm run test:metrics && node evals/components.mjs",
+    "evals": "npm run test:metrics && node --test evals/origin-geography.test.mjs && node evals/components.mjs",
     "prepack": "npm run build",
     "test:release": "node --test scripts/publish-package.test.mjs",
     "release": "node scripts/publish-package.mjs",
-    "test:metrics": "vitest run --config vitest.config.ts"
+    "test:metrics": "vitest run --config vitest.config.ts",
+    "test:geography": "vitest run --config vitest.config.ts evals/origin-globe.test.ts && node --test evals/origin-geography.test.mjs"
   },
   "dependencies": {
     "@corridora/waterfall": "0.1.3",
+    "@types/geojson": "7946.0.16",
     "bits-ui": "2.22.0",
+    "d3-geo": "3.1.2",
     "marked": "18.1.2",
     "sanitize-html": "2.18.1"
   },
@@ -1121,6 +1145,7 @@
     "@sveltejs/package": "3.0.3",
     "@sveltejs/vite-plugin-svelte": "7.3.1",
     "@testing-library/svelte": "5.4.2",
+    "@types/d3-geo": "3.1.1",
     "@types/node": "26.6.5",
     "@types/sanitize-html": "2.16.2",
     "jsdom": "31.3.0",

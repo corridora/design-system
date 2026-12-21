@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as DS from '../lib/index';
+  import { requestOriginExample } from './origin-geography';
   import BrandMark from '../lib/design-system/components/BrandMark.svelte';
   import Wordmark from '../lib/design-system/components/Wordmark.svelte';
   import CalendarDateSelect from '../lib/design-system/components/CalendarDateSelect.svelte';
@@ -197,6 +198,8 @@
     <DS.TimeSeriesChart data={fixture.points} unit="ms" seriesLabel="Latency" />
   {:else if name === 'MixedChart'}
     <DS.MixedChart leftUnit="ms" series={[{ id: 'latency', label: 'Request latency', type: 'line', color: 'var(--chart-1)', points: fixture.dataset.observations.map(point => ({ timestamp: point.timestamp, value: point.value })) }]} />
+  {:else if name === 'RequestOriginGlobe'}
+    <DS.RequestOriginGlobe data={requestOriginExample} />
   {:else if name === 'ExperienceActivityChart'}
     <DS.ExperienceActivityChart buckets={[{ from: fixture.timestamp, to: '2026-01-15T12:30:00Z', requests: 24, errors: 2 }]} />
   {:else if name === 'TraceWaterfall'}

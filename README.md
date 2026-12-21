@@ -43,6 +43,30 @@ See [the release guide](RELEASE.md) for package validation and publishing checks
 
 ## Metric charts and dashboards
 
+`RequestOriginGlobe` displays host-provided request counts with country →
+state/province → city drill-down, click-to-zoom, drag/keyboard rotation,
+breadcrumbs, location search and a city-level zoom limit. Try
+`/design-system/RequestOriginGlobe/` in the gallery.
+
+```svelte
+<script lang="ts">
+  import { RequestOriginGlobe, type OriginGlobeData } from '@corridora/design-system';
+  let { origins }: { origins: OriginGlobeData } = $props();
+</script>
+
+<RequestOriginGlobe data={origins} />
+```
+
+Supply `locations: { country, region, city, requests }[]`, `total_requests` and
+`omitted_requests`. Country identifiers can use ISO codes or known names;
+regions accept names or ISO subdivision codes. Reference boundaries and
+approximate city centers ship with the package and load as needed. Optional
+`loadGeography(signal)` and `loadRegions(country, signal)` callbacks allow host
+catalogs, and `onselect(selection)` reports navigation. The component does not
+call product APIs or handle authenticated scope. Missing or ambiguous locations
+remain counted without invented markers. Run `npm run test:geography` for
+geographic and interaction checks; these also run with `npm run evals`.
+
 Open `/design-system/MetricDashboardBuilder/` in the local gallery for the
 complete chart-to-dashboard workflow. The example includes four listed synthetic
 metrics across three services plus an unlisted formula input, an empty starting
