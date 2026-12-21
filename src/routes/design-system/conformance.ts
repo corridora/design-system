@@ -1,6 +1,7 @@
 import { components } from '../../gallery/catalog';
 
 export const conformance = {
+  requestOriginGlobe: 'The request-origin globe uses synthetic host-provided counts and locally packaged Natural Earth geography, with country, state/province and city selection, keyboard and drag rotation, breadcrumbs, search, explicit missing-location counts and a city-level zoom limit. It has no product API, authenticated scope or visitor coordinates.',
   metricRelativeRanges: 'General offers predefined relative time ranges only, without custom or absolute date inputs. Preview, table, exports, and snapshots use the selected bounds. Relative presets roll with the host-provided data end time and disclose incomplete loaded coverage.',
   metricZoomControls: 'Chart previews and dashboard plots hide zoom and pan controls by default and show the full queried time range, retaining pointer and keyboard value inspection.',
   metricAxisHints: 'Left/right axis minimum and maximum fields show Blank: automatic in label-adjacent tooltips while retaining accessible input descriptions.',

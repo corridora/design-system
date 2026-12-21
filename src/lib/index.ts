@@ -127,3 +127,7 @@ export { default as Modal } from './design-system/components/Modal.svelte';
 export type { NavigationGroup, NavigationOption } from './design-system/navigation-types.js';
 export { default as DestinationHeaders } from './design-system/components/DestinationHeaders.svelte';
 export type { DestinationHeaderRow } from './design-system/components/DestinationHeaders.svelte';
+
+export { default as RequestOriginGlobe } from "./design-system/components/RequestOriginGlobe.svelte";
+export * from "./design-system/origin-geography";
+export { loadOriginGeography, loadOriginRegions } from "./design-system/origin-geography-data";

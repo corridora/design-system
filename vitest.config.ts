@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [svelte(), svelteTesting()],
   test: {
     environment: 'jsdom',
-    include: ['evals/metric-authoring.test.ts'],
+    include: ['evals/metric-authoring.test.ts', 'evals/origin-globe.test.ts'],
     setupFiles: ['evals/metric-authoring.setup.ts'],
   },
 });

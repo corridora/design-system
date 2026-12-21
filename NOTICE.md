@@ -9,3 +9,7 @@ and MIT notice travel with the packaged source in
 
 The project uses the independently distributed Corridora Waterfall package.
 Its license and attribution are carried in that distribution.
+
+The request-origin globe includes public-domain Natural Earth boundary and
+populated-place data. Sources, simplification and attribution are documented in
+`dist/design-system/assets/geography/README.md`.
