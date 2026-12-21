@@ -140,7 +140,7 @@
 
 <style>
   .metric-dashboard-builder {display:grid;gap:var(--space-4);min-width:0;container-type:inline-size;}
-  .dashboard-fields {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--space-4);align-items:start;}
+  .dashboard-fields {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4);align-items:start;}
   .dashboard-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4);align-items:start;}
   .dashboard-cell {min-width:0;}
   .full {grid-column:1/-1;}
@@ -153,5 +153,5 @@
   .editor {display:grid;gap:var(--space-4);min-width:0;}
   .editor-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-3);}
   .editor-heading p {margin-top:var(--space-2);}
-  @container(max-width:850px) {.dashboard-grid,.dashboard-fields {grid-template-columns:minmax(0,1fr);}}
+  @container(max-width:850px) {.dashboard-grid {grid-template-columns:minmax(0,1fr);}}
 </style>

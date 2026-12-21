@@ -1,6 +1,7 @@
 import { components } from '../../gallery/catalog';
 
 export const conformance = {
+  dashboardFields: 'Dashboard name and description remain stacked in one column at every viewport width.',
   metricHeaderHeight: 'Chart preview and data-table column headers match the containing panel header height, including action controls and responsive changes; standalone previews use the panel spacing tokens.',
   metricTableHeight: 'Chart and data-table tabs share the same responsive visualization height. Table pages fit the available space, with bounded first/previous/next/last controls and a stable final page height.',
   computedMetrics: 'Computed series have independent metric inputs, exact-name entry beyond the loaded catalog, unique editable aliases, alias-based arithmetic, and saved-state restoration. Missing observations remain explicit gaps; formula-only inputs are not plotted.',
