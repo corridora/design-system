@@ -37,6 +37,9 @@ export { default as FormField } from "./design-system/components/FormField.svelt
 export { default as GaugeCard } from "./design-system/components/GaugeCard.svelte";
 export { default as HarWaterfall } from "./design-system/components/HarWaterfall.svelte";
 export type { HarWaterfallProps } from "./design-system/components/HarWaterfall.svelte";
+export { default as HarMediaWaterfall } from "./design-system/components/HarMediaWaterfall.svelte";
+export type { HarMediaWaterfallProps } from "./design-system/components/HarMediaWaterfall.svelte";
+export type { HarMediaFrame } from './design-system/har-media.js';
 export type { Har, HarEntry } from "@corridora/waterfall";
 export { default as Histogram } from "./design-system/components/Histogram.svelte";
 export { default as Icon } from "./design-system/components/Icon.svelte";

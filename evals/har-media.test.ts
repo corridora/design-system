@@ -1,0 +1,128 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import HarMediaWaterfall from '../src/lib/design-system/components/HarMediaWaterfall.svelte';
+import { frameAtTime, harMediaAxis } from '../src/lib/design-system/har-media';
+import { waterfallExample } from '../src/gallery/har-waterfall';
+
+const origin = Date.parse(waterfallExample.log.entries[0].startedDateTime);
+function capture() {
+  return { log: { ...waterfallExample.log,
+    pages: [{ id: 'page', startedDateTime: new Date(origin - 100).toISOString(), title: 'Example', pageTimings: {} }],
+    entries: waterfallExample.log.entries.map(entry => ({ ...entry, pageref: 'page', time: 1900 })),
+  } };
+}
+const frames = [100, 500, 1200].map(ms => ({ ms, src: `/frame-${ms}.png` }));
+let pending: Map<number, FrameRequestCallback>;
+let sequence = 0;
+beforeEach(() => {
+  pending = new Map();
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { pending.set(++sequence, callback); return sequence; });
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => pending.delete(id));
+  vi.spyOn(performance, 'now').mockReturnValue(0);
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+  Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
+});
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+describe('recorded time alignment', () => {
+  it('uses page origin, preserves the first-entry waterfall scale and prefers a step offset', () => {
+    const har = capture();
+    expect(harMediaAxis(har)).toEqual({ offsetMs: 100, durationMs: 1960 });
+    Object.assign(har.log.entries[0], { _stepStartOffsetMs: 450 });
+    expect(harMediaAxis(har)).toEqual({ offsetMs: 450, durationMs: 1960 });
+    expect(harMediaAxis(waterfallExample).offsetMs).toBeNull();
+    expect(harMediaAxis(null)).toEqual({ offsetMs: null, durationMs: 0 });
+  });
+  it('holds the recorded frame before the cursor without fabricating an earlier or future frame', () => {
+    expect(frameAtTime(frames, 0)).toBe(-1);
+    expect(frameAtTime(frames, 499)).toBe(0);
+    expect(frameAtTime(frames, 500)).toBe(1);
+    expect(frameAtTime(frames, 5000)).toBe(2);
+    expect(frameAtTime([], 1000)).toBe(-1);
+  });
+});
+
+describe('collapsible synchronized waterfall media', () => {
+  it('starts collapsed and synchronizes frame selection, keyboard seeking and the red marker', async () => {
+    await import('@corridora/waterfall');
+    const { container } = render(HarMediaWaterfall, { har: capture(), frames });
+    expect(screen.queryByRole('slider', { name: 'Media time' })).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Expand Video and filmstrip' }));
+    expect(screen.getByRole('slider', { name: 'Media time' })).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: 'Seek to captured frame at 0.500 s' }));
+    await waitFor(() => expect(container.querySelector<HTMLElement>('.har-media-cursor')?.dataset.timeMs).toBe('500'));
+    const marker = container.querySelector<HTMLElement>('.har-media-cursor')!;
+    expect(marker.hidden).toBe(false);
+    expect(parseFloat(marker.style.left)).toBeCloseTo(400 / 1960 * 100);
+    await fireEvent.click(container.querySelector<HTMLButtonElement>('.wf-open-drawer')!);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: /^Close / }));
+    await fireEvent.click(container.querySelector<HTMLButtonElement>('.wf-toggle-cols')!);
+    expect(container.querySelector('.har-media-cursor')).toBe(marker);
+    await fireEvent.keyDown(screen.getByRole('button', { name: 'Seek to captured frame at 0.500 s' }), { key: 'ArrowRight' });
+    expect((screen.getByRole('slider', { name: 'Media time' }) as HTMLInputElement).value).toBe('1200');
+    await fireEvent.click(screen.getByRole('button', { name: 'Collapse Video and filmstrip' }));
+    await waitFor(() => expect(marker.hidden).toBe(true));
+  });
+
+  it('plays a filmstrip without video and pauses on collapse or capture replacement', async () => {
+    const { rerender } = render(HarMediaWaterfall, { har: capture(), frames, expanded: true, durationMs: 3000 });
+    await fireEvent.click(screen.getByRole('button', { name: 'Play filmstrip' }));
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
+    const callback = pending.values().next().value!;
+    pending.clear();
+    await act(() => callback(750));
+    expect((screen.getByRole('slider', { name: 'Media time' }) as HTMLInputElement).value).toBe('750');
+    expect(screen.getByRole('button', { name: 'Seek to captured frame at 0.500 s' }).getAttribute('aria-pressed')).toBe('true');
+    await fireEvent.click(screen.getByRole('button', { name: 'Collapse Video and filmstrip' }));
+    expect(pending.size).toBe(0);
+    await rerender({ har: capture(), frames: [{ ms: 0, src: '/new.png' }], captureKey: 'new', expanded: true });
+    expect((screen.getByRole('slider', { name: 'Media time' }) as HTMLInputElement).value).toBe('0');
+    expect(screen.queryByRole('button', { name: 'Seek to captured frame at 0.500 s' })).toBeNull();
+  });
+
+  it('seeks real video from the slider and follows native video seeking', async () => {
+    const { container } = render(HarMediaWaterfall, { har: capture(), frames, expanded: true, videoSrc: '/recording.webm', durationMs: 5000 });
+    const video = container.querySelector('video')!;
+    Object.defineProperty(video, 'duration', { configurable: true, value: 3 });
+    Object.defineProperty(video, 'readyState', { configurable: true, value: 1 });
+    await fireEvent.loadedMetadata(video);
+    await fireEvent.input(screen.getByRole('slider', { name: 'Media time' }), { target: { value: '1200' } });
+    expect(video.currentTime).toBe(1.2);
+    video.currentTime = 0.6;
+    await fireEvent.seeked(video);
+    expect((screen.getByRole('slider', { name: 'Media time' }) as HTMLInputElement).value).toBe('600');
+    await fireEvent.input(screen.getByRole('slider', { name: 'Media time' }), { target: { value: '4500' } });
+    expect(video.currentTime).toBe(3);
+    await fireEvent.seeked(video);
+    expect((screen.getByRole('slider', { name: 'Media time' }) as HTMLInputElement).value).toBe('4500');
+    await fireEvent.error(video);
+    expect(screen.getByRole('button', { name: 'Play filmstrip' })).toBeTruthy();
+  });
+
+  it('retains usable diagnostics for missing media and unknown HAR alignment', async () => {
+    const { container } = render(HarMediaWaterfall, { har: waterfallExample, expanded: true });
+    expect(screen.getByRole('button', { name: 'Play filmstrip' }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByText(/Media-to-HAR alignment is unavailable/)).toBeTruthy();
+    await waitFor(() => expect(container.querySelector('.har-media-cursor')).toBeTruthy());
+    expect(container.querySelector<HTMLElement>('.har-media-cursor')!.hidden).toBe(true);
+  });
+
+  it('scrubs only user-initiated filmstrip scrolling and ignores automatic scroll events', async () => {
+    const { container } = render(HarMediaWaterfall, { har: capture(), frames, expanded: true });
+    const strip = screen.getByRole('region', { name: 'Recorded filmstrip' });
+    const buttons = strip.querySelectorAll<HTMLButtonElement>('.frame');
+    Object.defineProperty(strip, 'clientWidth', { configurable: true, value: 800 });
+    buttons.forEach((button, index) => Object.defineProperty(button, 'offsetLeft', { configurable: true, value: index * 100 }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Seek to captured frame at 0.500 s' }));
+    strip.scrollLeft = 200;
+    await fireEvent.scroll(strip);
+    expect((screen.getByRole('slider', { name: 'Media time' }) as HTMLInputElement).value).toBe('500');
+    await fireEvent.wheel(strip, { deltaX: 200 });
+    await fireEvent.scroll(strip);
+    expect((screen.getByRole('slider', { name: 'Media time' }) as HTMLInputElement).value).toBe('1200');
+    expect(container.querySelector<HTMLButtonElement>('.frame.selected')?.getAttribute('aria-label')).toContain('1.200 s');
+  });
+});
