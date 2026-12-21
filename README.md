@@ -70,8 +70,9 @@ preview. The gallery supplies its own local-storage adapter; library components
 do not store dashboard documents.
 
 Adding or editing a widget opens a wide native modal. Its header follows the
-widget name; Criteria and Preview tabs stay pinned below the header while their
-content scrolls, and retain the current draft when switching.
+widget name; General, Filter, Group & Sort, Trim, Chart Axes, Formula, and Preview
+tabs stay pinned below the header while their content scrolls. Each section exposes
+its controls directly and retains its draft when switching tabs.
 The footer contains Save and Cancel. Save applies the widget to the dashboard
 draft, while Cancel or Escape discards that edit and restores focus. The dashboard
 save remains a separate action. `MetricChartBuilder` also exposes this editor as
