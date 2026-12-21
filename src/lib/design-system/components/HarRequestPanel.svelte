@@ -168,7 +168,7 @@
 
 <style>
   .har-request-panel { box-sizing: border-box; pointer-events: auto; flex: 0 0 500px; width: 500px; height: 500px; min-width: 0; display: flex; flex-direction: column; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; }
-  header { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); border-bottom: 1px solid var(--line); cursor: grab; touch-action: none; user-select: none; }
+  header { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); border-bottom: 1px solid var(--line); background: var(--panel-header-bg); cursor: grab; touch-action: none; user-select: none; }
   .har-request-panel:global([data-dragging]) header { cursor: grabbing; }
   h2 { margin: 0; min-width: 0; font-size: var(--font-size-ui); font-weight: 600; overflow-wrap: anywhere; }
   .move-handle { border: 0; padding: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: inherit; overflow-wrap: anywhere; }
