@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     server: { deps: { inline: ['@corridora/waterfall'] } },
     environment: 'jsdom',
-    include: ['evals/metric-authoring.test.ts', 'evals/origin-globe.test.ts', 'evals/har-media.test.ts'],
+    include: ['evals/metric-authoring.test.ts', 'evals/origin-globe.test.ts', 'evals/har-media.test.ts', 'evals/har-comparison.test.ts'],
     setupFiles: ['evals/metric-authoring.setup.ts'],
   },
 });

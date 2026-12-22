@@ -1,5 +1,11 @@
 # @corridora/design-system
 
+## 1.1.0-rc.2
+
+- Add synchronized media comparison and measured runtime charts with a shared waterfall cursor.
+- Show measured visual progress beneath filmstrip frames and distinguish unaligned media.
+- Add versioned emulated-phone preset data and bounded capture-diagnostic readers.
+
 ## 1.1.0-rc.0
 
 - Add metric visualization selection, chart authoring, and host-managed dashboard components.

@@ -1,6 +1,9 @@
 import { components } from '../../gallery/catalog';
 
 export const conformance = {
+  captureDiagnostics: 'Versioned host-projected visual percentages and four runtime series preserve measured zero, missing alignment, unsupported collectors and bounded samples; gallery observations are explicitly illustrative.',
+  comparisonPlayback: 'Shared elapsed-time playback, rate and cursor controls coordinate authorized video, filmstrip and waterfall data. Shorter captures end without stretching; keys reset state and teardown cancels animation. Library components fetch no artifacts.',
+
   waterfallMedia: 'The collapsed media panel expands above the HAR waterfall, pins inside its scroll area and shows video or the selected recorded frame on the left with a horizontal filmstrip on the right. Shared time controls, keyboard frame selection and playback drive a red HAR cursor using recorded timestamps and known origin offsets. Missing media/alignment remains explicit; the gallery uses illustrative frames without fabricating a recording.',
   requestOriginGlobe: 'The request-origin globe uses synthetic host-provided counts and locally packaged Natural Earth geography, with country, state/province and city selection, keyboard and drag rotation, breadcrumbs, search, explicit missing-location counts and a city-level zoom limit. It has no product API, authenticated scope or visitor coordinates.',
   metricRelativeRanges: 'General offers predefined relative time ranges only, without custom or absolute date inputs. Preview, table, exports, and snapshots use the selected bounds. Relative presets roll with the host-provided data end time and disclose incomplete loaded coverage.',

@@ -1,6 +1,6 @@
 {
   "name": "@corridora/design-system",
-  "version": "1.1.0-rc.1",
+  "version": "1.1.0-rc.2",
   "description": "Reusable Svelte 5 components, icons, themes, and design tokens",
   "keywords": [
     "svelte",
@@ -1115,6 +1115,24 @@
       "types": "./dist/design-system/components/HarMediaWaterfall.svelte.d.ts",
       "svelte": "./dist/design-system/components/HarMediaWaterfall.svelte",
       "default": "./dist/design-system/components/HarMediaWaterfall.svelte"
+    },
+    "./components/HarRuntimeCharts.svelte": {
+      "types": "./dist/design-system/components/HarRuntimeCharts.svelte.d.ts",
+      "svelte": "./dist/design-system/components/HarRuntimeCharts.svelte",
+      "default": "./dist/design-system/components/HarRuntimeCharts.svelte"
+    },
+    "./components/HarMediaComparison.svelte": {
+      "types": "./dist/design-system/components/HarMediaComparison.svelte.d.ts",
+      "svelte": "./dist/design-system/components/HarMediaComparison.svelte",
+      "default": "./dist/design-system/components/HarMediaComparison.svelte"
+    },
+    "./capture-diagnostics": {
+      "types": "./dist/design-system/capture-diagnostics.d.ts",
+      "default": "./dist/design-system/capture-diagnostics.js"
+    },
+    "./mobile-presets": {
+      "types": "./dist/design-system/mobile-presets.d.ts",
+      "default": "./dist/design-system/mobile-presets.js"
     }
   },
   "main": "svelte.config.js",
