@@ -5,7 +5,7 @@
   import Wordmark from '../lib/design-system/components/Wordmark.svelte';
   import CalendarDateSelect from '../lib/design-system/components/CalendarDateSelect.svelte';
   import HarRequestPanel from '../lib/design-system/components/HarRequestPanel.svelte';
-  import { waterfallExample, mediaWaterfallExample, mediaFrames } from './har-waterfall';
+  import { waterfallExample, mediaWaterfallExample, mediaFrames, mediaTelemetry } from './har-waterfall';
   import DataUpdating from '../lib/design-system/components/DataUpdating.svelte';
   import ExpandableOverlay from '../lib/design-system/components/ExpandableOverlay.svelte';
   import EvidenceList from '../lib/design-system/components/EvidenceList.svelte';
@@ -208,6 +208,13 @@
     <DS.HarWaterfall har={waterfallExample} />
   {:else if name === 'HarMediaWaterfall'}
     <DS.HarMediaWaterfall har={mediaWaterfallExample} durationMs={3000} mediaNote="Illustrative frames; no recorded video." frames={mediaFrames}/>
+  {:else if name === 'HarMediaComparison'}
+    <DS.HarMediaComparison captures={[
+      { label: 'Baseline · illustrative', key: 'baseline', har: mediaWaterfallExample, frames: mediaFrames.map((frame, index) => ({ ...frame, completeness: index * 100 / Math.max(1, mediaFrames.length - 1) })), durationMs: 3000 },
+      { label: 'Comparison · illustrative', key: 'candidate', har: mediaWaterfallExample, frames: mediaFrames, durationMs: 2000 },
+    ]}/>
+  {:else if name === 'HarRuntimeCharts'}
+    <p>Illustrative runtime samples.</p><DS.HarRuntimeCharts data={mediaTelemetry} originEpochMs={mediaTelemetry.startedAtEpochMs} durationMs={3000}/>
   {:else if name === 'HarRequestPanel'}
     <DS.Button onclick={() => requestPanelOpen = true}>Open request details</DS.Button>
     {#if requestPanelOpen}<HarRequestPanel id="gallery-har-request" entry={fixture.har.log.entries[0]} onclose={() => requestPanelOpen = false} />{/if}

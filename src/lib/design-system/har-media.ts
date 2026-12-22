@@ -1,6 +1,6 @@
 import type { Har } from '@corridora/waterfall';
 
-export interface HarMediaFrame { src: string; ms: number; }
+export interface HarMediaFrame { src: string; ms: number; completeness?: number; }
 
 /** Match the published waterfall's first-entry origin, retaining known step offsets. */
 export function harMediaAxis(har: Har | null | undefined): { durationMs: number; offsetMs: number | null } {

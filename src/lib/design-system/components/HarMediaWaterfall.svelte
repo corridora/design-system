@@ -1,6 +1,7 @@
 <script module lang="ts">
   import type { Har } from '@corridora/waterfall';
   import type { HarMediaFrame } from '../har-media.js';
+  import type { BrowserTelemetry } from '../capture-diagnostics.js';
   export interface HarMediaWaterfallProps {
     har?: Har | null;
     frames?: HarMediaFrame[];
@@ -10,6 +11,15 @@
     label?: string;
     mediaNote?: string;
     expanded?: boolean;
+    cursorMs?: number;
+    controlled?: boolean;
+    playbackActive?: boolean;
+    playbackSpeed?: number;
+    ontimechange?: (ms: number) => void;
+    ondurationchange?: (durationMs: number) => void;
+    telemetry?: BrowserTelemetry | null;
+    originEpochMs?: number | null;
+    mediaAligned?: boolean;
   }
 </script>
 
@@ -17,14 +27,16 @@
   import { untrack } from 'svelte';
   import HarWaterfall from './HarWaterfall.svelte';
   import SubPanel from './SubPanel.svelte';
+  import HarRuntimeCharts from './HarRuntimeCharts.svelte';
   import ButtonGroup from './ButtonGroup.svelte';
   import { frameAtTime, harMediaAxis } from '../har-media.js';
 
   let { har = null, frames = [], videoSrc = null, durationMs = 0, captureKey = '',
-    label = 'Network request waterfall', mediaNote = '', expanded = $bindable(false) }: HarMediaWaterfallProps = $props();
+    label = 'Network request waterfall', mediaNote = '', expanded = $bindable(false), cursorMs, controlled = false, playbackActive = false, playbackSpeed = 1, ontimechange, ondurationchange, telemetry = null, originEpochMs = null, mediaAligned = true }: HarMediaWaterfallProps = $props();
   const uid = $props.id();
   const recorded = $derived(frames.filter(frame => frame.src && Number.isFinite(frame.ms) && frame.ms >= 0).toSorted((a, b) => a.ms - b.ms));
-  const axis = $derived(harMediaAxis(har));
+  const measuredAxis = $derived(harMediaAxis(har));
+  const axis = $derived(mediaAligned ? measuredAxis : { ...measuredAxis, offsetMs: null });
   let cursor = $state(0);
   let playing = $state(false);
   let video = $state<HTMLVideoElement>();
@@ -42,6 +54,7 @@
   let pendingVideoSeek: number | null = null;
   const end = $derived(Math.max(Number.isFinite(durationMs) ? durationMs : 0, recorded.at(-1)?.ms ?? 0, videoDuration, (axis.offsetMs ?? 0) + axis.durationMs));
   const selected = $derived(frameAtTime(recorded, cursor));
+  $effect(() => { const measured = end; untrack(() => ondurationchange?.(measured)); });
   const available = $derived(recorded.length > 0 || (!!videoSrc && !videoError));
   const time = (ms: number) => `${(ms / 1000).toFixed(3)} s`;
 
@@ -51,19 +64,20 @@
     video?.pause();
   }
 
-  function seek(ms: number, follow = true) {
+  function seek(ms: number, follow = true, notify = true) {
     cursor = Math.max(0, Math.min(end, ms));
+    if (notify) ontimechange?.(cursor);
     following = follow;
     if (follow) manualScroll = false;
     if (video && !videoError && video.readyState > 0) {
       const seconds = videoDuration > 0 ? Math.min(cursor, videoDuration) / 1000 : cursor / 1000;
-      if (videoDuration > 0 && cursor > videoDuration) pause();
-      if (Math.abs(video.currentTime - seconds) > 0.001) { pendingVideoSeek = seconds; video.currentTime = seconds; }
+      if (!controlled && videoDuration > 0 && cursor > videoDuration) pause();
+      if (Math.abs(video.currentTime - seconds) > (controlled && playbackActive ? 0.15 : 0.001)) { pendingVideoSeek = seconds; video.currentTime = seconds; }
     }
   }
 
   function videoSeeked() {
-    if (!video) return;
+    if (!video || controlled) return;
     // A recording can end before the HAR/frames; a clamped programmatic seek
     // must not pull the shared cursor back from the selected later time.
     if (pendingVideoSeek === null || Math.abs(video.currentTime - pendingVideoSeek) > 0.01) cursor = video.currentTime * 1000;
@@ -75,11 +89,13 @@
     cursor = video && !videoError ? Math.min(end, video.currentTime * 1000)
       : Math.min(end, cursor + (now - lastTick) * playbackRate);
     lastTick = now;
+    ontimechange?.(cursor);
     if (cursor >= end) { pause(); return; }
     animation = requestAnimationFrame(animate);
   }
 
   function startClock() {
+    if (controlled) return;
     if (!expanded) { pause(); return; }
     if (playing) return;
     following = true;
@@ -127,9 +143,17 @@
     void captureKey; void frames; void videoSrc;
     untrack(() => { pause(); cursor = 0; videoDuration = 0; videoError = false; failedFrames = []; following = true; manualScroll = false; pendingVideoSeek = null; });
   });
-  $effect(() => { if (!expanded) untrack(pause); });
+  $effect(() => { if (!expanded && !controlled) untrack(pause); });
+  $effect(() => { if (controlled && cursorMs !== undefined) untrack(() => seek(cursorMs, true, false)); });
   $effect(() => {
-    if (video) video.playbackRate = playbackRate;
+    if (!controlled || !video) return;
+    video.playbackRate = playbackSpeed;
+    if (playbackActive && expanded && !videoError && (videoDuration <= 0 || cursor < videoDuration)) {
+      if (video.paused) void video.play().catch(() => { videoError = true; });
+    } else video.pause();
+  });
+  $effect(() => {
+    if (video && !controlled) video.playbackRate = playbackRate;
   });
   $effect(() => {
     const index = selected;
@@ -156,9 +180,9 @@
       <div class="media-row">
         <div class="video-pane">
           {#if videoSrc && !videoError}
-            <video bind:this={video} src={videoSrc} controls preload="metadata" aria-label="Captured recording"
-              onloadedmetadata={() => { videoDuration = Number.isFinite(video!.duration) ? video!.duration * 1000 : 0; seek(cursor); }}
-              onplay={startClock} onpause={pause} onended={() => { if (cursor <= videoDuration) cursor = video!.currentTime * 1000; pause(); }} onseeked={videoSeeked}
+            <video bind:this={video} src={videoSrc} controls={!controlled} muted={controlled} preload="metadata" aria-label="Captured recording"
+              onloadedmetadata={() => { videoDuration = Number.isFinite(video!.duration) ? video!.duration * 1000 : 0; seek(cursor, true, !controlled); }}
+              onplay={startClock} onpause={() => { if (!controlled) pause(); }} onended={() => { if (controlled) return; if (cursor <= videoDuration) cursor = video!.currentTime * 1000; pause(); }} onseeked={videoSeeked}
               onerror={() => { pause(); videoError = true; }}><track kind="captions"/></video>
           {:else if selected >= 0 && !failedFrames.includes(recorded[selected].src)}
             <img class="selected-image" src={recorded[selected].src} alt={`Captured frame at ${time(recorded[selected].ms)}`}/>
@@ -176,11 +200,12 @@
               {#if failedFrames.includes(frame.src)}<span class="failed-frame">Frame unavailable</span>
               {:else}<img src={frame.src} alt="" loading="lazy" onerror={() => failedFrames = [...failedFrames, frame.src]}/>{/if}
               <span>{time(frame.ms)}</span>
+              {#if typeof frame.completeness === 'number'}<span class="completeness">{frame.completeness.toFixed(1)}% visual progress</span>{/if}
             </button>
           {:else}<p class="empty">No filmstrip frames available.</p>{/each}
         </section>
       </div>
-      <div class="playback">
+      {#if !controlled}<div class="playback">
         <ButtonGroup label="Media playback" compact align="start">
           <button type="button" onclick={play} disabled={!available || end <= 0}>{playing ? 'Pause' : videoSrc && !videoError ? 'Play video' : 'Play filmstrip'}</button>
           <button type="button" onclick={() => navigateFrame(selected - 1)} disabled={selected <= 0}>Previous frame</button>
@@ -191,11 +216,16 @@
             disabled={!available || end <= 0} oninput={event => seek(event.currentTarget.valueAsNumber)}/></label>
         <label class="speed">Speed<select aria-label="Playback speed" bind:value={playbackRate}><option value={0.25}>0.25×</option><option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option></select></label>
       </div>
+      {/if}
+      {#if controlled && cursorMs !== undefined && cursorMs > end}<p role="status" class="media-note">Capture ended at {time(end)}. The final recorded frame is held.</p>{/if}
       {#if axis.offsetMs === null && har}<p class="media-note">Media-to-HAR alignment is unavailable; the waterfall time marker is hidden.</p>{/if}
     </SubPanel>
   </div>
-  {#if har}<HarWaterfall {har} {label} cursorMs={expanded && available ? cursor : null} timeOffsetMs={axis.offsetMs} ontimeselect={ms => seek(ms)}/>
+  {#if har}<HarWaterfall {har} {label} cursorMs={expanded && available && !(controlled && cursorMs !== undefined && cursorMs > end) ? cursor : null} timeOffsetMs={axis.offsetMs} ontimeselect={ms => seek(ms)}/>
   {:else}<p class="empty">HAR data is unavailable for this capture.</p>{/if}
+  <SubPanel title="Runtime charts" collapsible>
+    <HarRuntimeCharts data={telemetry} originEpochMs={mediaAligned ? originEpochMs : null} durationMs={end} cursorMs={controlled ? cursorMs ?? cursor : cursor} ontimechange={ms => seek(ms)}/>
+  </SubPanel>
 </section>
 
 <style>

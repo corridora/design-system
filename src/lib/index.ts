@@ -134,3 +134,10 @@ export type { DestinationHeaderRow } from './design-system/components/Destinatio
 export { default as RequestOriginGlobe } from "./design-system/components/RequestOriginGlobe.svelte";
 export * from "./design-system/origin-geography";
 export { loadOriginGeography, loadOriginRegions } from "./design-system/origin-geography-data";
+
+export { default as HarRuntimeCharts } from "./design-system/components/HarRuntimeCharts.svelte";
+export { default as HarMediaComparison } from "./design-system/components/HarMediaComparison.svelte";
+export type { HarComparisonCapture } from "./design-system/components/HarMediaComparison.svelte";
+export type { BrowserTelemetry, VisualProgress } from "./design-system/capture-diagnostics.js";
+
+export { MOBILE_TEST_PRESETS } from "./design-system/mobile-presets.js";

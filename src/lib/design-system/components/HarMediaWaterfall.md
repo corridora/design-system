@@ -46,3 +46,13 @@ available independently of the red playback marker.
 The gallery uses synthetic HAR entries and illustrative frames. Interaction
 tests cover time origins, frame selection, video seeking, collapse/reset and
 unavailable media; the gallery alone does not prove actual capture alignment.
+
+Optional frame `completeness` values show measured visual-progress percentages.
+They must come from a versioned capture processor, not elapsed-time arithmetic.
+`telemetry` and `originEpochMs` display the four runtime charts on this capture's
+clock. The host must validate both artifacts before passing them.
+
+For shared playback, set `controlled`, `cursorMs`, `playbackActive`,
+`playbackSpeed` and `ontimechange`, or use `HarMediaComparison`. Controlled
+recordings are muted, defer their clock to the shared player and retain explicit
+ended states. Independent video controls are hidden in this mode.

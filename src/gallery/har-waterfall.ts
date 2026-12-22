@@ -39,3 +39,15 @@ export const mediaWaterfallExample: Har = {
 export const mediaFrames = Array.from({ length: 31 }, (_, index) => ({ ms: index * 100,
   src: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100"><rect width="160" height="100" fill="#eee"/><rect width="${index * 5}" height="20" y="70" fill="#6b4eff"/><text x="12" y="45">Example ${index * 100} ms</text></svg>`)}`,
 }));
+
+
+/** Illustrative data only; the gallery never claims these are measured samples. */
+export const mediaTelemetry = {
+  schemaVersion: 1 as const, collector: 'cdp-performance-v1' as const, scope: 'page-main-thread' as const,
+  startedAtEpochMs: Date.parse(mediaWaterfallExample.log.pages![0].startedDateTime), durationMs: 3000, intervalMs: 250,
+  status: 'ready' as const, cpuStatus: 'ready' as const, mainThreadStatus: 'ready' as const, bandwidthStatus: 'ready' as const,
+  longTasksStatus: 'ready' as const, clockUncertaintyMs: 3, dropped: 0,
+  samples: Array.from({ length: 12 }, (_, i) => ({ ms: (i + 1) * 250, durationMs: 250, cpuPercent: (i * 17) % 90,
+    mainThreadMs: (i * 37) % 250, receivedBytes: i < 7 ? (i + 1) * 10000 : 0 })),
+  longTasks: [{ ms: 400, durationMs: 120 }, { ms: 1000, durationMs: 180 }],
+};
