@@ -32,3 +32,29 @@ export function frameAtTime(frames: readonly HarMediaFrame[], ms: number): numbe
   }
   return low - 1;
 }
+
+export interface HarMediaMilestone { label: string; ms: number; }
+export interface HarMediaNavigationMetrics {
+  navigationTiming?: { startTime?: number; domContentLoadedEventEnd?: number; loadEventEnd?: number };
+  paintTiming?: { name: string; startTime: number }[];
+  largestContentfulPaint?: { startTime: number }[];
+}
+
+/** Recorded navigation entries only; interval captures and unknown media origins have no jumps. */
+export function navigationMediaMilestones(metrics: HarMediaNavigationMetrics | null | undefined, aligned: boolean, scope: 'navigation' | 'interval' = 'navigation'): HarMediaMilestone[] {
+  if (!aligned || scope !== 'navigation' || !metrics) return [];
+  const values: HarMediaMilestone[] = [];
+  const add = (label: string, ms: unknown, allowZero = false) => {
+    if (typeof ms === 'number' && Number.isFinite(ms) && (allowZero ? ms >= 0 : ms > 0)) values.push({ label, ms });
+  };
+  add('Navigation start', metrics.navigationTiming?.startTime, true);
+  add('DOMContentLoaded', metrics.navigationTiming?.domContentLoadedEventEnd);
+  add('Load', metrics.navigationTiming?.loadEventEnd);
+  const paints = Array.isArray(metrics.paintTiming) && metrics.paintTiming.length <= 10000 ? metrics.paintTiming : [];
+  add('FCP', paints.find(value => value?.name === 'first-contentful-paint')?.startTime, true);
+  const candidates = Array.isArray(metrics.largestContentfulPaint) && metrics.largestContentfulPaint.length <= 10000 ? metrics.largestContentfulPaint : [];
+  let lastLcp = -1;
+  for (const value of candidates) if (value && typeof value.startTime === 'number' && Number.isFinite(value.startTime) && value.startTime >= 0) lastLcp = Math.max(lastLcp, value.startTime);
+  if (lastLcp >= 0) add('LCP', lastLcp, true);
+  return values.sort((a, b) => a.ms - b.ms);
+}

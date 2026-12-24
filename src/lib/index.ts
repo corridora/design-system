@@ -141,3 +141,6 @@ export type { HarComparisonCapture } from "./design-system/components/HarMediaCo
 export type { BrowserTelemetry, VisualProgress } from "./design-system/capture-diagnostics.js";
 
 export { MOBILE_TEST_PRESETS } from "./design-system/mobile-presets.js";
+
+export { navigationMediaMilestones } from './design-system/har-media.js';
+export type { HarMediaMilestone, HarMediaNavigationMetrics } from './design-system/har-media.js';

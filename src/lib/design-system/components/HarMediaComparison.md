@@ -16,3 +16,10 @@ Keyboard range controls and mobile stacking retain both sides' labels and
 unavailable states. Synchronized saved-run viewing does not create a controlled
 A/B experiment or statistical confidence. The gallery uses illustrative data
 with differing durations and no external bindings.
+
+
+Each capture may supply measured `milestones`. Selecting a milestone updates the
+shared elapsed clock without converting the other capture's timestamps. A
+recording is replaced with its capture identity; ended/error states leave
+captured frame inspection available. Representative-run selection and statistical
+aggregation belong to host-defined cohorts, not this playback component.

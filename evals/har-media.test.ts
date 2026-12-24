@@ -4,7 +4,7 @@ import HarMediaWaterfall from '../src/lib/design-system/components/HarMediaWater
 import HarRuntimeCharts from '../src/lib/design-system/components/HarRuntimeCharts.svelte';
 import { readBrowserTelemetry } from '../src/lib/design-system/capture-diagnostics';
 import telemetryFixture from './fixtures/browser-telemetry-v2.json';
-import { frameAtTime, harMediaAxis } from '../src/lib/design-system/har-media';
+import { frameAtTime, harMediaAxis, navigationMediaMilestones } from '../src/lib/design-system/har-media';
 import { waterfallExample } from '../src/gallery/har-waterfall';
 
 const origin = Date.parse(waterfallExample.log.entries[0].startedDateTime);
@@ -132,7 +132,7 @@ describe('collapsible synchronized waterfall media', () => {
     const strip = screen.getByRole('region', { name: 'Recorded filmstrip' });
     const buttons = strip.querySelectorAll<HTMLButtonElement>('.frame');
     Object.defineProperty(strip, 'clientWidth', { configurable: true, value: 800 });
-    buttons.forEach((button, index) => Object.defineProperty(button, 'offsetLeft', { configurable: true, value: index * 100 }));
+    buttons.forEach((button, index) => Object.defineProperties(button, { offsetLeft: { configurable: true, value: index * 100 }, offsetWidth: { configurable: true, value: 100 } }));
     await fireEvent.click(screen.getByRole('button', { name: 'Seek to captured frame at 0.500 s' }));
     strip.scrollLeft = 200;
     await fireEvent.scroll(strip);
@@ -142,4 +142,48 @@ describe('collapsible synchronized waterfall media', () => {
     expect((screen.getByRole('slider', { name: 'Media time' }) as HTMLInputElement).value).toBe('1200');
     expect(container.querySelector<HTMLButtonElement>('.frame.selected')?.getAttribute('aria-label')).toContain('1.200 s');
   });
+});
+
+
+it('offers only observed navigation milestones, preserving measured zero and hiding unknown/interval clocks', async () => {
+  const metrics = { navigationTiming: {startTime:0, domContentLoadedEventEnd: 1200, loadEventEnd: 0}, paintTiming: [{name:'first-contentful-paint',startTime:0}], largestContentfulPaint:[{startTime:500},{startTime:900}] };
+  const milestones = navigationMediaMilestones(metrics,true);
+  expect(milestones.map(value=>[value.label,value.ms])).toEqual([['Navigation start',0],['FCP',0],['LCP',900],['DOMContentLoaded',1200]]);
+  expect(navigationMediaMilestones(metrics,false)).toEqual([]);
+  expect(navigationMediaMilestones(metrics,true,'interval')).toEqual([]);
+  expect(navigationMediaMilestones({paintTiming:{},largestContentfulPaint:[null]} as never,true)).toEqual([]);
+  expect(navigationMediaMilestones({largestContentfulPaint:Array.from({length:10001},()=>({startTime:0}))},true)).toEqual([]);
+  render(HarMediaWaterfall,{frames,expanded:true,durationMs:2000,milestones});
+  await fireEvent.click(screen.getByRole('button',{name:'Jump to LCP at 0.900 s'}));
+  expect((screen.getByRole('slider',{name:'Media time'}) as HTMLInputElement).value).toBe('900');
+  expect(screen.queryByRole('button',{name:/Jump to Load /})).toBeNull();
+});
+
+it('bounds live thumbnails for 2400 frames while seeking and keyboard navigation reach the whole capture', async () => {
+  const many = Array.from({length:2400},(_,index)=>({ms:index*100,src:`/large-${index}.png`}));
+  const component=render(HarMediaWaterfall,{frames:many,expanded:true});
+  expect(component.container.querySelectorAll('.frame')).toHaveLength(64);
+  await fireEvent.input(screen.getByRole('slider',{name:'Media time'}),{target:{value:'230000'}});
+  const selected=screen.getByRole('button',{name:'Seek to captured frame at 230.000 s'});
+  expect(selected.getAttribute('aria-pressed')).toBe('true');
+  await fireEvent.keyDown(selected,{key:'End'});
+  await waitFor(()=>expect((screen.getByRole('slider',{name:'Media time'}) as HTMLInputElement).value).toBe('239900'));
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Seek to captured frame at 239.900 s');
+  expect(component.container.querySelectorAll('.frame')).toHaveLength(64);
+  component.unmount();
+  expect(pending.size).toBe(0);
+});
+
+
+it('ignores rejected play promises from recordings removed during replacement', async () => {
+  let rejectPlay: (reason: Error) => void = () => {};
+  vi.spyOn(HTMLMediaElement.prototype,'play').mockImplementation(()=>new Promise<void>((_resolve,reject)=>{rejectPlay=reject;}));
+  const component=render(HarMediaWaterfall,{frames,videoSrc:'/old.webm',captureKey:'old',expanded:true});
+  const old=component.container.querySelector('video');
+  await fireEvent.click(screen.getByRole('button',{name:'Play video',exact:true}));
+  await component.rerender({frames,videoSrc:'/new.webm',captureKey:'new',expanded:true});
+  expect(component.container.querySelector('video')).not.toBe(old);
+  await act(()=>rejectPlay(new Error('Old recording removed')));
+  expect(screen.queryByText('Recording unavailable. Filmstrip controls remain available.')).toBeNull();
+  expect(screen.getByRole('button',{name:'Play video',exact:true})).toBeTruthy();
 });

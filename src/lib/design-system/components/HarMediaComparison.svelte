@@ -1,10 +1,10 @@
 <script module lang="ts">
   import type { Har } from '@corridora/waterfall';
-  import type { HarMediaFrame } from '../har-media.js';
+  import type { HarMediaFrame, HarMediaMilestone } from '../har-media.js';
   import type { BrowserTelemetry } from '../capture-diagnostics.js';
   export interface HarComparisonCapture {
     label: string; key: string; har?: Har | null; frames: HarMediaFrame[]; videoSrc?: string | null;
-    durationMs?: number; note?: string; telemetry?: BrowserTelemetry | null; originEpochMs?: number | null; mediaAligned?: boolean;
+    milestones?: HarMediaMilestone[]; durationMs?: number; note?: string; telemetry?: BrowserTelemetry | null; originEpochMs?: number | null; mediaAligned?: boolean;
   }
 </script>
 <script lang="ts">
@@ -62,7 +62,7 @@
         <HarMediaWaterfall har={capture.har} frames={capture.frames} videoSrc={capture.videoSrc} durationMs={capture.durationMs}
           captureKey={capture.key} mediaNote={capture.note} label={`${capture.label} network waterfall`} expanded
           controlled cursorMs={cursor} playbackActive={playing} playbackSpeed={rate} ontimechange={seek}
-          telemetry={capture.telemetry} originEpochMs={capture.originEpochMs} mediaAligned={capture.mediaAligned ?? true}
+          milestones={capture.milestones} telemetry={capture.telemetry} originEpochMs={capture.originEpochMs} mediaAligned={capture.mediaAligned ?? true}
           ondurationchange={duration => { if (Number.isFinite(duration) && duration > 0 && observedEnds[capture.key] !== duration) observedEnds = { ...observedEnds, [capture.key]: duration }; }}/>
       </section>
     {/each}
