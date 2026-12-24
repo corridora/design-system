@@ -1,6 +1,6 @@
 {
   "name": "@corridora/design-system",
-  "version": "1.1.0-rc.5",
+  "version": "1.1.0-rc.6",
   "description": "Reusable Svelte 5 components, icons, themes, and design tokens",
   "keywords": [
     "svelte",
@@ -1137,6 +1137,24 @@
     "./har-media": {
       "types": "./dist/design-system/har-media.d.ts",
       "default": "./dist/design-system/har-media.js"
+    },
+    "./components/CaptureStatistics.svelte": {
+      "types": "./dist/design-system/components/CaptureStatistics.svelte.d.ts",
+      "svelte": "./dist/design-system/components/CaptureStatistics.svelte",
+      "default": "./dist/design-system/components/CaptureStatistics.svelte"
+    },
+    "./components/LighthouseAuditDetails.svelte": {
+      "types": "./dist/design-system/components/LighthouseAuditDetails.svelte.d.ts",
+      "svelte": "./dist/design-system/components/LighthouseAuditDetails.svelte",
+      "default": "./dist/design-system/components/LighthouseAuditDetails.svelte"
+    },
+    "./capture-statistics": {
+      "types": "./dist/design-system/capture-statistics.d.ts",
+      "default": "./dist/design-system/capture-statistics.js"
+    },
+    "./lighthouse-audit": {
+      "types": "./dist/design-system/lighthouse-audit.d.ts",
+      "default": "./dist/design-system/lighthouse-audit.js"
     }
   },
   "main": "svelte.config.js",

@@ -1,0 +1,81 @@
+import type { CaptureObservation } from '../lib/design-system/capture-statistics';
+import type { LighthouseAuditDetails } from '../lib/design-system/lighthouse-audit';
+export const statisticObservations: CaptureObservation[] = [700, 900, 1100, 1400].map(
+  (lcp, index) => ({
+    id: `illustrative-capture-${index + 1}`,
+    capturedAt: `2026-12-01T00:00:0${index}Z`,
+    state: 'completed',
+    provenance: 'native',
+    scope: 'navigation',
+    step: 'first',
+    conditions: {
+      target: 'Synthetic fixture',
+      browser: 'Chromium',
+      browserVersion: '140.0.0.0',
+      engine: 'chromium',
+      location: 'Gallery fixture',
+      viewport: '360×780',
+      cpuSlowdown: 6,
+      shaping: 'illustrative conservative mobile',
+      cache: 'cold',
+    },
+    metrics: {
+      lcp,
+      fcp: lcp / 2,
+      ttfb: 100,
+      load: lcp + 200,
+      cls: 0,
+      requestCount: 10,
+      transferBytes: 100000,
+    },
+    definitions: {
+      lcp: 'native-navigation-lcp-v1',
+      fcp: 'native-navigation-fcp-v1',
+      ttfb: 'navigation-to-response-start',
+      load: 'navigation-to-load-end',
+      cls: 'session-window',
+      requestCount: 'verified-har-entry-count-v1',
+      transferBytes: 'har-observed-transfer',
+    },
+  }),
+);
+export const auditEvidence: LighthouseAuditDetails = {
+  schemaVersion: 1,
+  source: 'lighthouse',
+  scope: 'separate-desktop-url-audit',
+  status: 'completed',
+  version: '13.6.0',
+  truncated: false,
+  rules: [
+    {
+      id: 'button-name',
+      title: 'Buttons do not have an accessible name',
+      category: 'accessibility',
+      status: 'failed',
+      score: 0,
+      description: 'Give the control a descriptive accessible name.',
+      elementCount: 1,
+      impact: null,
+      evidence: [
+        {
+          selector: '#illustrative-button',
+          snippet: '<button id="illustrative-button"></button>',
+          explanation: 'Synthetic element evidence; no live page is scanned.',
+        },
+      ],
+      truncated: false,
+    },
+    {
+      id: 'logical-tab-order',
+      title: 'The page has a logical tab order',
+      category: 'accessibility',
+      status: 'manual',
+      score: null,
+      description: 'Review keyboard navigation in the actual page states.',
+      elementCount: null,
+      impact: null,
+      evidence: [],
+      truncated: false,
+    },
+  ],
+};

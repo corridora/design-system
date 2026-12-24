@@ -144,3 +144,8 @@ export { MOBILE_TEST_PRESETS } from "./design-system/mobile-presets.js";
 
 export { navigationMediaMilestones } from './design-system/har-media.js';
 export type { HarMediaMilestone, HarMediaNavigationMetrics } from './design-system/har-media.js';
+
+export {default as CaptureStatistics} from './design-system/components/CaptureStatistics.svelte';
+export {default as LighthouseAuditDetails} from './design-system/components/LighthouseAuditDetails.svelte';
+export * from './design-system/capture-statistics.js';
+export {readLighthouseAuditDetails} from './design-system/lighthouse-audit.js';
