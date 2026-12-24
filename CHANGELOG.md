@@ -1,5 +1,11 @@
 # @corridora/design-system
 
+## 1.1.0-rc.4
+
+- Add measured navigation milestone jumps and bounded filmstrip rendering with full-range scrolling and keyboard access.
+- Reset native recordings on capture changes, handle ended recordings, and keep independent/shared playback clocks aligned.
+- Qualify unavailable visual completion without changing RGB-difference-v1 into a WPT metric.
+
 ## 1.1.0-rc.2
 
 - Add synchronized media comparison and measured runtime charts with a shared waterfall cursor.

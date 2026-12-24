@@ -1,6 +1,6 @@
 {
   "name": "@corridora/design-system",
-  "version": "1.1.0-rc.3",
+  "version": "1.1.0-rc.4",
   "description": "Reusable Svelte 5 components, icons, themes, and design tokens",
   "keywords": [
     "svelte",
@@ -1133,6 +1133,10 @@
     "./mobile-presets": {
       "types": "./dist/design-system/mobile-presets.d.ts",
       "default": "./dist/design-system/mobile-presets.js"
+    },
+    "./har-media": {
+      "types": "./dist/design-system/har-media.d.ts",
+      "default": "./dist/design-system/har-media.js"
     }
   },
   "main": "svelte.config.js",

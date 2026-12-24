@@ -56,3 +56,24 @@ For shared playback, set `controlled`, `cursorMs`, `playbackActive`,
 `playbackSpeed` and `ontimechange`, or use `HarMediaComparison`. Controlled
 recordings are muted, defer their clock to the shared player and retain explicit
 ended states. Independent video controls are hidden in this mode.
+
+
+Measured navigation milestones can be supplied as `milestones: {label, ms}[]`.
+`navigationMediaMilestones(metrics, aligned, scope)` from
+`@corridora/design-system/har-media` accepts recorded Navigation/Paint/LCP entries.
+It preserves measured zero, excludes unset zero load events, takes the last LCP
+candidate and returns no jumps for action intervals or unknown media clocks.
+Jumps outside the loaded media/HAR interval are omitted, never clamped into a
+fabricated milestone. The same controls update a comparison's shared clock.
+
+The filmstrip keeps at most 64 frame buttons mounted. Spacers retain the full
+horizontal extent; scrolling, keyboard End/Home and timeline seeking reach all
+retained samples. Pointer/wheel intent takes control from automatic following.
+Recording elements are keyed by capture identity and replaced on view changes;
+late play-promise failures cannot mark a newer recording unavailable. A recording
+ending before the HAR is labeled; later filmstrip playback uses actual frames.
+
+Local Chrome acceptance measures drift, retained heap and replacement costs with
+2,400 illustrative frames, 1,000 HAR entries and a silent synthetic recording.
+Those measurements do not establish managed-host capacity or browser-wide
+performance. The gallery's explicit illustrative labels remain required.

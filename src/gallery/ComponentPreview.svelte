@@ -207,7 +207,7 @@
   {:else if name === 'HarWaterfall'}
     <DS.HarWaterfall har={waterfallExample} />
   {:else if name === 'HarMediaWaterfall'}
-    <DS.HarMediaWaterfall har={mediaWaterfallExample} durationMs={3000} mediaNote="Illustrative frames; no recorded video." frames={mediaFrames}/>
+    <DS.HarMediaWaterfall har={mediaWaterfallExample} durationMs={3000} milestones={[{label: 'FCP', ms: 500}, {label: 'Load', ms: 1800}]} mediaNote="Illustrative frames; no recorded video." frames={mediaFrames}/>
   {:else if name === 'HarMediaComparison'}
     <DS.HarMediaComparison captures={[
       { label: 'Baseline · illustrative', key: 'baseline', har: mediaWaterfallExample, frames: mediaFrames.map((frame, index) => ({ ...frame, completeness: index * 100 / Math.max(1, mediaFrames.length - 1) })), durationMs: 3000 },
