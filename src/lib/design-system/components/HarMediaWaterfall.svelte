@@ -161,7 +161,7 @@
     untrack(() => { pause(); cursor = 0; videoDuration = 0; videoError = false; failedFrames = []; following = true; manualScroll = false; pendingVideoSeek = null; windowStart = 0; clockSource = 'frames'; if (video && video.readyState > 0) { pendingVideoSeek = 0; video.currentTime = 0; } });
   });
   $effect(() => { if (!expanded && !controlled) untrack(pause); });
-  $effect(() => { if (controlled && cursorMs !== undefined) untrack(() => seek(cursorMs, true, false)); });
+  $effect(() => { void captureKey; void frames; if (cursorMs !== undefined) untrack(() => seek(cursorMs, true, false)); });
   $effect(() => {
     if (!controlled || !video) return;
     video.playbackRate = playbackSpeed;

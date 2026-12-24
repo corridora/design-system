@@ -77,3 +77,8 @@ Local Chrome acceptance measures drift, retained heap and replacement costs with
 2,400 illustrative frames, 1,000 HAR entries and a silent synthetic recording.
 Those measurements do not establish managed-host capacity or browser-wide
 performance. The gallery's explicit illustrative labels remain required.
+
+A host may pass `cursorMs` without `controlled` for a one-time seek when that prop
+changes. Local play, frame and slider controls remain available. Host context/view
+changes should clear the request; use the known clock mapping before converting
+native document times to this capture's elapsed media time.

@@ -1,5 +1,9 @@
 # @corridora/design-system
 
+## 1.1.0-rc.5
+
+- Accept a host-provided one-time media cursor seek while retaining local playback controls, for correlated native timing navigation.
+
 ## 1.1.0-rc.4
 
 - Add measured navigation milestone jumps and bounded filmstrip rendering with full-range scrolling and keyboard access.

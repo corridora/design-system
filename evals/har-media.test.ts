@@ -187,3 +187,16 @@ it('ignores rejected play promises from recordings removed during replacement', 
   expect(screen.queryByText('Recording unavailable. Filmstrip controls remain available.')).toBeNull();
   expect(screen.getByRole('button',{name:'Play video',exact:true})).toBeTruthy();
 });
+
+
+it('accepts a host seek without replacing independent media playback controls',async()=>{
+  const component=render(HarMediaWaterfall,{frames,expanded:true,cursorMs:500});
+  expect((screen.getByRole('slider',{name:'Media time'}) as HTMLInputElement).value).toBe('500');
+  expect(screen.getByRole('button',{name:'Play filmstrip',exact:true})).toBeTruthy();
+  await fireEvent.input(screen.getByRole('slider',{name:'Media time'}),{target:{value:'750'}});
+  expect((screen.getByRole('slider',{name:'Media time'}) as HTMLInputElement).value).toBe('750');
+  await component.rerender({frames:[...frames],expanded:true,cursorMs:500});
+  expect((screen.getByRole('slider',{name:'Media time'}) as HTMLInputElement).value).toBe('500');
+  await component.rerender({frames,expanded:true,cursorMs:1200});
+  expect((screen.getByRole('slider',{name:'Media time'}) as HTMLInputElement).value).toBe('1200');
+});
