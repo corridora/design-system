@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import HarMediaWaterfall from '../src/lib/design-system/components/HarMediaWaterfall.svelte';
+import HarRuntimeCharts from '../src/lib/design-system/components/HarRuntimeCharts.svelte';
+import { readBrowserTelemetry } from '../src/lib/design-system/capture-diagnostics';
+import telemetryFixture from './fixtures/browser-telemetry-v2.json';
 import { frameAtTime, harMediaAxis } from '../src/lib/design-system/har-media';
 import { waterfallExample } from '../src/gallery/har-waterfall';
 
@@ -27,6 +30,20 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('recorded time alignment', () => {
+  it('renders v2 diagnostics and boundary gauges without private identity, with gaps between document segments', async () => {
+    const data=readBrowserTelemetry(telemetryFixture);
+    if (!data) throw new Error('Invalid runtime fixture');
+    const { container }=render(HarRuntimeCharts,{data,originEpochMs:1000,durationMs:1000});
+    expect(screen.getByText('Memory, DOM and rendering diagnostics')).toBeTruthy();
+    await fireEvent.click(screen.getByText('Memory, DOM and rendering diagnostics'));
+    expect(screen.getByRole('region',{name:'JavaScript heap used'})).toBeTruthy();
+    expect(container.textContent).not.toMatch(/private-|secret\.invalid/);
+    expect(screen.getByText('Boundary snapshots · 1 markers')).toBeTruthy();
+    expect(container.textContent).toContain('1.91 MiB');
+    const cpu=screen.getByRole('button',{name:'Seek using CPU utilization · page main thread'});
+    expect(cpu.querySelector('path.series')?.getAttribute('d')).not.toContain('L');
+    expect(container.textContent).toContain('not subtracted');
+  });
   it('uses page origin, preserves the first-entry waterfall scale and prefers a step offset', () => {
     const har = capture();
     expect(harMediaAxis(har)).toEqual({ offsetMs: 100, durationMs: 1960 });
