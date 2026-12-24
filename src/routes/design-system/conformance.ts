@@ -22,6 +22,7 @@ export const conformance = {
   requestValueCopy: 'HAR request panels provide keyboard-accessible value copying with live success/error feedback across metadata, timing, headers, parameters and captured body text; unavailable or redacted-only values have no copy action.',
   destinationHeaders: 'Editable and disabled header rows demonstrate add/remove, sensitive masking, and keep/replace stored values with host-owned serialization.',
   fieldHelp: 'Field previews demonstrate label tooltips with accessible descriptions; inline help remains supported.',
+  captureEvidence: 'Synthetic bounded capture cohorts demonstrate descriptive quartiles, real representative selection, explicit missing-condition exclusions and local JSON export. Lighthouse evidence is host-provided text with filters and manual review prompts; the gallery scans no page and makes no product API calls.',
   purpose: 'Explore shared components with synthetic examples',
   components: components.map(component => component.name),
 } as const;

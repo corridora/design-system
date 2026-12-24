@@ -1,5 +1,9 @@
 # @corridora/design-system
 
+## 1.1.0-rc.6
+
+Add host-fed descriptive capture statistics and bounded private Lighthouse rule evidence, including explicit exclusions, real representative selection and manual-review prompts.
+
 ## 1.1.0-rc.5
 
 - Accept a host-provided one-time media cursor seek while retaining local playback controls, for correlated native timing navigation.
