@@ -1,5 +1,13 @@
 # @corridora/design-system
 
+## 1.1.7
+
+Promote `1.1.0-rc.6` to stable with no component changes. Highlights since `1.0.3` include
+
+- Metric chart and dashboard editors, computed series, and a request origin globe.
+- Capture playback synchronized with HAR waterfalls, runtime charts, and navigation milestones.
+- Saved capture statistics and Lighthouse audit details with manual review prompts.
+
 ## 1.1.0-rc.6
 
 Add host-fed descriptive capture statistics and bounded private Lighthouse rule evidence, including explicit exclusions, real representative selection and manual-review prompts.

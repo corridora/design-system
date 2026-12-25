@@ -199,4 +199,4 @@ for measured-step selection and freshly authorized export. `LighthouseAuditDetai
 accepts bounded private rule/node data and a host-owned on-demand load callback.
 Both have synthetic gallery examples and require no product API or storage adapter.
 The components preserve unavailable values, recorded scope and manual-review limits.
-These additions are packaged in `1.1.0-rc.6`.
+These components are available in the stable `1.1.7` release.
