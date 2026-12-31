@@ -1,5 +1,10 @@
 # @corridora/design-system
 
+## 1.2.0-rc.0
+
+- Add `TelemetryCorrelation` to show browser requests, navigation milestones and backend spans on a shared timeline.
+- Show a collapsible server trace inside a HAR request when its trace and client span IDs match the supplied spans. Media waterfalls and comparisons support the same links.
+
 ## 1.1.7
 
 Promote `1.1.0-rc.6` to stable with no component changes. Highlights since `1.0.3` include

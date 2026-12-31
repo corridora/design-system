@@ -1,6 +1,8 @@
 import { components } from '../../gallery/catalog';
 
 export const conformance = {
+  harServerTrace: 'Expanded HAR rows show a collapsible server timeline above request details only for an exact trace and client-parent match. Unlinked requests retain their original details and the separate request panels stay independent.',
+  telemetryCorrelation: 'The synthetic checkout template aligns normalized records, browser phases, LCP and nested backend spans on one navigation clock. Only a matching full client trace ID links backend spans. The host supplies all timing data.',
   captureDiagnostics: 'Versioned host-projected visual percentages and four runtime series preserve measured zero, missing alignment, unsupported collectors and bounded samples; gallery observations are explicitly illustrative.',
   comparisonPlayback: 'Shared elapsed-time playback, rate and cursor controls coordinate authorized video, filmstrip and waterfall data. Shorter captures end without stretching; keys reset state and teardown cancels animation. Library components fetch no artifacts.',
 

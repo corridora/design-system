@@ -1,7 +1,8 @@
 <script module lang="ts">
 import type { Har } from "@corridora/waterfall";
+import type { HarServerOptions } from '../har-server.js';
 
-export interface HarWaterfallProps {
+export interface HarWaterfallProps extends HarServerOptions {
   /** HAR data takes priority over src. Replace the object to refresh the chart. */
   har?: Har | null;
   /** Fetch a HAR document when data is not supplied directly. */
@@ -21,6 +22,10 @@ import { onMount, tick } from "svelte";
 import type { HarEntry, WaterfallChart } from "@corridora/waterfall";
 import { iconPaths } from '../icons.js';
 import HarRequestPanel from './HarRequestPanel.svelte';
+import SubPanel from './SubPanel.svelte';
+import { telemetryTimeline } from './TelemetryCorrelation.svelte';
+import { serverTimeline } from '../telemetry-correlation.js';
+import { harServerTraces } from '../har-server.js';
 import { harMediaAxis } from '../har-media.js';
 import "@corridora/waterfall/waterfall.css";
 
@@ -32,6 +37,8 @@ let {
   cursorMs = null,
   timeOffsetMs,
   ontimeselect,
+  serverSpans,
+  requestContext,
 }: HarWaterfallProps = $props();
 let ready = $state(false);
 let failed = $state(false);
@@ -42,6 +49,8 @@ const data = $derived(har ?? remote);
 const uid = $props.id();
 interface RequestPanel { index: number; entry: HarEntry; trigger: HTMLButtonElement; }
 let panels = $state<RequestPanel[]>([]);
+let inlineBodies = $state.raw<HTMLElement[]>([]);
+const serverTraces = $derived(harServerTraces(data, serverSpans, requestContext));
 let chart = $state<HTMLElement>();
 const axis = $derived(harMediaAxis(data));
 const offset = $derived(timeOffsetMs === undefined ? axis.offsetMs : timeOffsetMs);
@@ -106,6 +115,13 @@ function closePanel(index: number) {
     panel.trigger.removeAttribute('aria-controls');
     panel.trigger.focus();
   }
+}
+
+// The chart owns the inline panel and its two-column body. Keep the Svelte
+// disclosure between the panel title and that grid, with its own lifetime.
+function beforeRequest(node: HTMLElement, body: HTMLElement) {
+  body.before(node);
+  return { destroy() { node.remove(); } };
 }
 
 function enhanceChart(node: HTMLElement, capture: Har) {
@@ -179,14 +195,23 @@ function enhanceChart(node: HTMLElement, capture: Har) {
   decorate();
   chart = node;
   const observer = new MutationObserver(records => {
-    // Playback updates its label every animation frame; do not rescan all HAR
-    // controls for mutations inside our own overlay.
-    if (records.every(record => record.target instanceof Element && record.target.closest('.har-media-overlay'))) return;
+    // Media playback and inline details can update without changing the set of open rows.
+    if (records.every(record => record.target instanceof Element && record.target.closest('.har-media-overlay, .wf-panel--inline'))) return;
+    if (records.some(record => record.target instanceof Element && record.target.matches('.wf-row'))) {
+      inlineBodies = Array.from(node.querySelectorAll<HTMLElement>('.wf-panel--inline > .wf-panel-body'));
+    }
     decorate();
   });
   observer.observe(node, { childList: true, subtree: true });
   node.addEventListener('click', click, true);
-  return { destroy() { observer.disconnect(); node.removeEventListener('click', click, true); if (chart === node) chart = undefined; } };
+  return { destroy() {
+    observer.disconnect();
+    node.removeEventListener('click', click, true);
+    if (chart === node) {
+      chart = undefined;
+      inlineBodies = [];
+    }
+  } };
 }
 </script>
 
@@ -200,6 +225,23 @@ function enhanceChart(node: HTMLElement, capture: Har) {
   {:else}
     {#key data}
       <waterfall-chart use:enhanceChart={data}></waterfall-chart>
+      {#each inlineBodies as body (body)}
+        {@const spans = serverTraces.get(Number(body.parentElement?.dataset.panelIndex))}
+        {#if spans?.length}
+          {@const timeline = serverTimeline(spans)}
+          <div hidden>
+            <div class="server-trace" use:beforeRequest={body}>
+              <SubPanel title="Server trace" collapsible>
+                <div class="trace-context">
+                  <span>Time from earliest span</span>
+                  <span>Trace ID <code>{spans[0].traceId}</code></span>
+                </div>
+                {@render telemetryTimeline(timeline.rows, timeline.domain)}
+              </SubPanel>
+            </div>
+          </div>
+        {/if}
+      {/each}
     {/key}
   {/if}
   {#if panels.length}
@@ -215,6 +257,31 @@ function enhanceChart(node: HTMLElement, capture: Har) {
   .har-waterfall {
     min-width: 0;
     color: var(--ink);
+  }
+  .server-trace {
+    container-type: inline-size;
+    padding: var(--space-3) 0.875rem;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--font-size-ui);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--line-height-ui);
+  }
+  .trace-context {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    justify-content: space-between;
+    margin-bottom: var(--space-2);
+    color: var(--muted);
+    font-size: var(--font-size-nested);
+  }
+  /* The upstream ruler chooses ticks by duration, even for narrow request columns. */
+  .har-waterfall :global(.wf-ruler) { container: har-ruler / inline-size; }
+  @container har-ruler (max-width: 240px) {
+    .har-waterfall :global(.wf-tick:nth-child(odd)) { display: none; }
+  }
+  @container har-ruler (max-width: 120px) {
+    .har-waterfall :global(.wf-tick:not(:nth-child(4n))) { display: none; }
   }
   .har-waterfall :global(.har-media-overlay) { position: absolute; top: 0; left: 0; width: calc(100% - var(--wf-dur-label-w, 3.5rem)); height: var(--wf-overlay-h, 100%); pointer-events: none; z-index: 4; }
   .har-waterfall :global(.har-media-cursor) { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--har-cursor-color, var(--theme-danger)); }

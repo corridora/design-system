@@ -2,6 +2,7 @@
 import {statisticObservations,auditEvidence} from "./cbt-evidence";
   import * as DS from '../lib/index';
   import { requestOriginExample } from './origin-geography';
+  import { checkoutJourney } from './telemetry-correlation';
   import BrandMark from '../lib/design-system/components/BrandMark.svelte';
   import Wordmark from '../lib/design-system/components/Wordmark.svelte';
   import CalendarDateSelect from '../lib/design-system/components/CalendarDateSelect.svelte';
@@ -203,10 +204,15 @@ import {statisticObservations,auditEvidence} from "./cbt-evidence";
     <DS.RequestOriginGlobe data={requestOriginExample} />
   {:else if name === 'ExperienceActivityChart'}
     <DS.ExperienceActivityChart buckets={[{ from: fixture.timestamp, to: '2026-01-15T12:30:00Z', requests: 24, errors: 2 }]} />
+  {:else if name === 'TelemetryCorrelation'}
+    <DS.TelemetryCorrelation journey={checkoutJourney}
+      title="One checkout journey, three ways to inspect it"
+      subtitle="Synthetic telemetry • normalized records, browser network timing and distributed trace" />
   {:else if name === 'TraceWaterfall'}
     <DS.TraceWaterfall spans={fixture.spans} />
   {:else if name === 'HarWaterfall'}
-    <DS.HarWaterfall har={waterfallExample} />
+    <p>Expand <code>/api/checkout</code> to inspect its server trace. The other requests show HAR data only.</p>
+    <DS.HarWaterfall har={waterfallExample} serverSpans={checkoutJourney.spans} />
   {:else if name === 'HarMediaWaterfall'}
     <DS.HarMediaWaterfall har={mediaWaterfallExample} durationMs={3000} milestones={[{label: 'FCP', ms: 500}, {label: 'Load', ms: 1800}]} mediaNote="Illustrative frames; no recorded video." frames={mediaFrames}/>
   {:else if name === 'CaptureStatistics'}

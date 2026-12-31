@@ -2,7 +2,8 @@
   import type { Har } from '@corridora/waterfall';
   import type { HarMediaFrame, HarMediaMilestone } from '../har-media.js';
   import type { BrowserTelemetry } from '../capture-diagnostics.js';
-  export interface HarMediaWaterfallProps {
+  import type { HarServerOptions } from '../har-server.js';
+  export interface HarMediaWaterfallProps extends HarServerOptions {
     har?: Har | null;
     frames?: HarMediaFrame[];
     videoSrc?: string | null;
@@ -32,7 +33,7 @@
   import ButtonGroup from './ButtonGroup.svelte';
   import { frameAtTime, harMediaAxis } from '../har-media.js';
 
-  let { har = null, frames = [], videoSrc = null, durationMs = 0, captureKey = '',
+  let { har = null, serverSpans, requestContext, frames = [], videoSrc = null, durationMs = 0, captureKey = '',
     label = 'Network request waterfall', mediaNote = '', expanded = $bindable(false), cursorMs, controlled = false, playbackActive = false, playbackSpeed = 1, ontimechange, ondurationchange, telemetry = null, originEpochMs = null, mediaAligned = true, milestones = [] }: HarMediaWaterfallProps = $props();
   const uid = $props.id();
   const recorded = $derived(frames.filter(frame => frame.src && Number.isFinite(frame.ms) && frame.ms >= 0).toSorted((a, b) => a.ms - b.ms));
@@ -250,7 +251,7 @@
       {#if axis.offsetMs === null && har}<p class="media-note">Media-to-HAR alignment is unavailable; the waterfall time marker is hidden.</p>{/if}
     </SubPanel>
   </div>
-  {#if har}<HarWaterfall {har} {label} cursorMs={expanded && available && !(controlled && cursorMs !== undefined && cursorMs > end) ? cursor : null} timeOffsetMs={axis.offsetMs} ontimeselect={ms => seek(ms)}/>
+  {#if har}<HarWaterfall {har} {label} {serverSpans} {requestContext} cursorMs={expanded && available && !(controlled && cursorMs !== undefined && cursorMs > end) ? cursor : null} timeOffsetMs={axis.offsetMs} ontimeselect={ms => seek(ms)}/>
   {:else}<p class="empty">HAR data is unavailable for this capture.</p>{/if}
   <SubPanel title="Runtime charts" collapsible>
     <HarRuntimeCharts data={telemetry} originEpochMs={mediaAligned ? originEpochMs : null} durationMs={end} cursorMs={controlled ? cursorMs ?? cursor : cursor} ontimechange={ms => seek(ms)}/>

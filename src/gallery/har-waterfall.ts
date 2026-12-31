@@ -1,5 +1,6 @@
 import type { BrowserTelemetry } from '../lib/design-system/capture-diagnostics';
 import type { Har, HarEntry } from '@corridora/waterfall';
+import { checkoutTraceparent } from './telemetry-correlation';
 
 const entry = (path: string, offset: number, response: string): HarEntry => ({
   startedDateTime: new Date(Date.UTC(2026, 0, 1, 12, 0, 0, offset)).toISOString(),
@@ -20,10 +21,16 @@ const entry = (path: string, offset: number, response: string): HarEntry => ({
   timings: { blocked: 12, _blocked_queueing: 4, dns: 8, connect: 15, ssl: 10, send: 5, wait: 165, receive: 35 },
 });
 
+const checkout = entry('/api/checkout', 0, '<p>Order received.</p>');
+checkout.request.headers.push({ name: 'traceparent', value: checkoutTraceparent });
+checkout.time = 420;
+checkout.timings = { blocked: 10, dns: 0, connect: 0, send: 5, wait: 377, receive: 28 };
+
 export const waterfallExample: Har = {
   log: {
     version: '1.2', creator: { name: 'Gallery', version: '1' },
     entries: [
+      checkout,
       entry('/checkout/orders/confirmation/details?mode=preview', 0, '<h3>Order confirmed</h3><p>Your example order is ready.</p>'),
       entry('/api/inventory', 30, '<p>Example inventory is available.</p>'),
       entry('/api/shipping', 60, '<p>Example shipping quote is ready.</p>'),

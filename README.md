@@ -41,6 +41,37 @@ deployment. The gallery runs on synthetic data and has no service bindings.
 
 See [the release guide](RELEASE.md) for package validation and publishing checks.
 
+## Correlating browser requests and backend spans
+
+Open `/design-system/TelemetryCorrelation/` in the gallery for the
+[synthetic checkout template](src/gallery/telemetry-correlation.ts). The table,
+browser waterfall and backend trace share a clock starting at navigation.
+
+```svelte
+<script lang="ts">
+  import { TelemetryCorrelation, type TelemetryJourney } from '@corridora/design-system';
+  let { journey }: { journey: TelemetryJourney } = $props();
+</script>
+
+<TelemetryCorrelation {journey} title="Checkout journey" />
+```
+
+Supply request and span starts in milliseconds relative to navigation. Pass
+consecutive phase durations in `timing` and the optional LCP milestone in
+`lcpMs`. Set a request’s `record` to `navigation`, `resource` or `client` to
+include it in the table. A backend span can use `label` for its chart name and
+`showInTable: false` to appear only in the trace.
+
+The first client is selected initially. If there are several, select a client
+name in either view to switch traces. The optional `onselect` callback receives
+the request. Only full, nonempty trace IDs match. Span parent IDs determine
+nesting. Hover or focus a bar for timing details and full IDs.
+
+For a single HAR request, pass `serverSpans` to
+[`HarWaterfall`](src/lib/design-system/components/HarWaterfall.md).
+Expand a request in `/design-system/HarWaterfall/` to see its collapsible
+server trace when the trace and client span IDs match.
+
 ## Metric charts and dashboards
 
 `RequestOriginGlobe` displays host-provided request counts with country →
