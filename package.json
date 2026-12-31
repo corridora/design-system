@@ -1,6 +1,6 @@
 {
   "name": "@corridora/design-system",
-  "version": "1.2.0-rc.0",
+  "version": "1.2.0",
   "description": "Reusable Svelte 5 components, icons, themes, and design tokens",
   "keywords": [
     "svelte",

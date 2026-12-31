@@ -43,6 +43,7 @@ See [the release guide](RELEASE.md) for package validation and publishing checks
 
 ## Correlating browser requests and backend spans
 
+Available in `@corridora/design-system` 1.2.0.
 Open `/design-system/TelemetryCorrelation/` in the gallery for the
 [synthetic checkout template](src/gallery/telemetry-correlation.ts). The table,
 browser waterfall and backend trace share a clock starting at navigation.
