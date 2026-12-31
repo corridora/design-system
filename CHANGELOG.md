@@ -1,5 +1,9 @@
 # @corridora/design-system
 
+## 1.2.0
+
+Promote the tested release candidate with no component changes. Use `TelemetryCorrelation` to compare browser and backend timings, or expand a linked HAR request to inspect its server trace.
+
 ## 1.2.0-rc.0
 
 - Add `TelemetryCorrelation` to show browser requests, navigation milestones and backend spans on a shared timeline.
