@@ -4,6 +4,24 @@
 the upstream filters, timing phases, event markers, caret expansion, and inline
 header copying, with surface and text colors mapped to the design-system tokens.
 
+Pass `serverSpans` to show a **Server trace** above the inline request details.
+The section opens with the row and collapses independently. If the request
+has no matching server span, the entire section stays hidden. Try expanding
+`/api/checkout` and `/api/inventory` in the gallery to compare the two states.
+
+The default match uses the request's W3C version 00 `traceparent` header.
+For a headerless capture, supply `requestContext(entry, index)` returning
+`{ traceId, spanId }` for the recorded browser client, or `null` for no link.
+This callback replaces header lookup. The request context must be unique in the
+capture. A server span must share the trace ID and have the client span ID as
+its parent. The timeline includes that server's descendants and excludes
+unrelated work on the same trace.
+
+Use authorized `Span` objects with start offsets and durations in milliseconds
+on one server clock. The inline ruler starts at the earliest linked span.
+`HarMediaWaterfall` and individual `HarMediaComparison` captures accept the
+same optional props.
+
 The browser icon beside each URL opens an independent request panel. Multiple
 panels can remain open for comparison without blocking the waterfall or changing
 inline expansion. Each panel has General, Network timing, Request, and Response
@@ -31,11 +49,11 @@ missing or undecodable bodies show an unavailable state.
 
 ```svelte
 <script lang="ts">
-  import { HarWaterfall, type Har } from '@corridora/design-system';
-  let { har }: { har: Har } = $props();
+  import { HarWaterfall, type Har, type Span } from '@corridora/design-system';
+  let { har, serverSpans }: { har: Har; serverSpans?: Span[] } = $props();
 </script>
 
-<HarWaterfall {har} label="Page load requests" />
+<HarWaterfall {har} {serverSpans} label="Page load requests" />
 ```
 
 To fetch a HAR document instead, use `<HarWaterfall src="/api/page-load.har" />`.

@@ -37,6 +37,7 @@ export { default as FormField } from "./design-system/components/FormField.svelt
 export { default as GaugeCard } from "./design-system/components/GaugeCard.svelte";
 export { default as HarWaterfall } from "./design-system/components/HarWaterfall.svelte";
 export type { HarWaterfallProps } from "./design-system/components/HarWaterfall.svelte";
+export type { HarServerOptions } from './design-system/har-server.js';
 export { default as HarMediaWaterfall } from "./design-system/components/HarMediaWaterfall.svelte";
 export type { HarMediaWaterfallProps } from "./design-system/components/HarMediaWaterfall.svelte";
 export type { HarMediaFrame } from './design-system/har-media.js';
@@ -80,6 +81,8 @@ export { default as StatusBadge } from "./design-system/components/StatusBadge.s
 export { default as StitchCard } from "./design-system/components/StitchCard.svelte";
 export { default as SubPanel } from "./design-system/components/SubPanel.svelte";
 export { default as Tabs } from "./design-system/components/Tabs.svelte";
+export { default as TelemetryCorrelation } from './design-system/components/TelemetryCorrelation.svelte';
+export type { TelemetryJourney, TelemetryRequest } from './design-system/telemetry-correlation.js';
 export { default as TextAreaField } from "./design-system/components/TextAreaField.svelte";
 export { default as TextField } from "./design-system/components/TextField.svelte";
 export { default as StitchExplorer } from "./design-system/components/StitchExplorer.svelte";

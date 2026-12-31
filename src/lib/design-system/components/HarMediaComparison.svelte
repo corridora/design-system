@@ -2,7 +2,8 @@
   import type { Har } from '@corridora/waterfall';
   import type { HarMediaFrame, HarMediaMilestone } from '../har-media.js';
   import type { BrowserTelemetry } from '../capture-diagnostics.js';
-  export interface HarComparisonCapture {
+  import type { HarServerOptions } from '../har-server.js';
+  export interface HarComparisonCapture extends HarServerOptions {
     label: string; key: string; har?: Har | null; frames: HarMediaFrame[]; videoSrc?: string | null;
     milestones?: HarMediaMilestone[]; durationMs?: number; note?: string; telemetry?: BrowserTelemetry | null; originEpochMs?: number | null; mediaAligned?: boolean;
   }
@@ -60,6 +61,7 @@
       <section aria-label={capture.label}>
         <h3>{capture.label}</h3>
         <HarMediaWaterfall har={capture.har} frames={capture.frames} videoSrc={capture.videoSrc} durationMs={capture.durationMs}
+          serverSpans={capture.serverSpans} requestContext={capture.requestContext}
           captureKey={capture.key} mediaNote={capture.note} label={`${capture.label} network waterfall`} expanded
           controlled cursorMs={cursor} playbackActive={playing} playbackSpeed={rate} ontimechange={seek}
           milestones={capture.milestones} telemetry={capture.telemetry} originEpochMs={capture.originEpochMs} mediaAligned={capture.mediaAligned ?? true}
